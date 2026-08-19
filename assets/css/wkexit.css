@@ -85,7 +85,10 @@ html[data-fin] .wkx__rig .work__seed__veil { z-index: 3; }
    work.js's setEnv when the shader beat opens; the rotate(180deg) that used to
    cancel the turn goes with the turn. */
 html[data-fin] .wkx__rig .work__seed__img {
-  transform: scale(var(--px-zoom, 1.02));
+  /* 1.08 is K.envZoom, the value setEnv starts the recede FROM and settles back
+     to 1 over the beat. The fallback has to be that number and not something
+     near it, or the photograph steps on the first frame the envelope writes. */
+  transform: scale(var(--px-zoom, 1.08));
   z-index: 1;
 }
 

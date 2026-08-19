@@ -89,14 +89,18 @@
      work.js hands over one number across the release AND the exit — see rigP()
      there — so the rig rises through the same scroll that carries the
      television away, as one continuous move rather than two beats. */
-  var last = -1, priced = false;
+  var last = -1, lastShift = 0, priced = false;
 
-  function set(q) {
+  /* `shift` is work.js's envelope give-back — see the note at the call site.
+     Both terms go on ONE transform: the rig cannot have two writers, and the
+     arrival and the envelope overlap by a frame at the hand-over. */
+  function set(q, shift) {
     if (q < 0) q = 0; else if (q > 1) q = 1;
-    if (Math.abs(q - last) < 0.0002) return;
-    last = q;
+    shift = shift || 0;
+    if (Math.abs(q - last) < 0.0002 && Math.abs(shift - lastShift) < 0.05) return;
+    last = q; lastShift = shift;
 
-    var y = K.frame - (K.frame + K.bridge) * q;
+    var y = K.frame - (K.frame + K.bridge) * q + shift;
     rig.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
 
     /* The one piece of state, and it exists for OTHER modules: pxenv.js reads
@@ -109,6 +113,8 @@
 
   window.WKEXIT = {
     set: set, K: K,
-    state: function () { return { q: +last.toFixed(4), priced: priced }; }
+    state: function () {
+      return { q: +last.toFixed(4), shift: +lastShift.toFixed(1), priced: priced };
+    }
   };
 })();

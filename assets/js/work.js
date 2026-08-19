@@ -1902,7 +1902,22 @@
     /* FIN: the new transition. work.js keeps the band arithmetic and wkexit.js
        owns what it looks like — and it is handed rigP(), not exitP(), because
        the rig's travel spans both bands. */
-    if (FIN && window.WKEXIT) window.WKEXIT.set(rigP());
+    /* THE SECOND ARGUMENT IS THE ENVELOPE'S GIVE-BACK, and without it the
+       pricing frame is carried off the top the moment the beat opens.
+
+       The stage moves the whole column at K.envRate through the envelope. The
+       old seed lived inside #wkLens and setEnv counter-translates that element
+       by (envRate - envPar), so the frame's NET travel was envPar — 0.10, i.e.
+       almost still while the front eats it. wkexit.js's rig is a child of the
+       COLUMN, not of the lens, so it never saw that give-back: measured, at the
+       end of the beat the rig was at -3847 and the pricing frame at -3207, long
+       gone off the top with the shader eating empty stage.
+
+       Handed the same number instead of re-parenting into #wkLens, which is a
+       125% padded box for a filter that no longer runs and would put the rig in
+       a different coordinate space for no reason. One transform, one writer. */
+    if (FIN && window.WKEXIT)
+      window.WKEXIT.set(rigP(), (K.envRate - K.envPar) * envPx * K.envAmt);
     else setExit(exitP());
     /* AFTER setExit, and it has to be. setExit early-returns while exitP is
        unchanged, and exitP is pinned at 1 for the whole envelope — so the beat
