@@ -33,6 +33,16 @@
 (function () {
   var root = document.documentElement;
   if (!root.hasAttribute('data-fin')) return;
+  /* AND STANDS DOWN UNDER data-tr. Figma 990:4328 replaces this whole beat —
+     the rig, the bridge and the scrub — with a triggered zoom out of the CRT
+     into the pricing frame. assets/js/wktrans.js is that; this file is the
+     previous reading of the same hand-off and is kept runnable beside it, the
+     way index.html is kept beside finhopefully.html.
+
+     Returning here rather than not loading the file, so the two paths differ by
+     one attribute and nothing else. work.js branches on `window.WKEXIT` being
+     absent — see the note at its call site. */
+  if (root.hasAttribute('data-tr')) return;
 
   var seedEl = document.getElementById('wkSeed');
   var col    = document.getElementById('wkCol');

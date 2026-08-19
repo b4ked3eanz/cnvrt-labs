@@ -64,6 +64,9 @@
         not move it by a pixel. The item switching is downstream of `itemT()`
         and is not touched at all. */
   var FIN = root.hasAttribute('data-fin');
+  /* Figma 990:4328's rebuilt hand-off — see assets/js/wktrans.js. Implies FIN
+     and only ever narrows what FIN does; nothing branches on TR alone. */
+  var TR  = root.hasAttribute('data-tr');
 
   /* ---------------------------------------------------------------- knobs ---
      Live-tunable: window.WORK_TUNE is read on every measure, so a value poked
@@ -76,7 +79,21 @@
   knob('hold',   0.45);   // fraction of a segment that is dead hold (demon 2.4)
   knob('release',
        document.documentElement.hasAttribute('data-fin') ? 1.30 : 1.00);  // viewport heights the copy + construction take to leave
-  knob('relFade', 1.05);  // the copy's fade over the release; >1 keeps it readable, drops late
+  /* THE COPY'S FADE OVER THE RELEASE, and it had to come down with secLift.
+
+     1.05 was demon.md's own curve: an exponent just over 1 holds the text
+     readable through the first HALF of the release and drops it late. That was
+     right while the device outran the copy — they never met, so the copy could
+     stay up as long as it liked. The copy LEADS now, and `.work__content` sits
+     at frame y 593 against a device box starting at 0, so leading means going
+     straight over the screen. Measured at 1.05: relP 0.27 put the headline
+     across the picture at 0.75 opacity, which is the same defect the retired
+     devLift note records at 0.62 and the reason it was ever set to 1.55.
+
+     Under 1 the curve inverts: it drops fast and trails off, so the copy is
+     half gone by the bezel and a ghost by the screen. It costs nothing
+     readable — the whole pin is at fade 1 and this is only the exit. */
+  knob('relFade', 0.55);
   /* 4.50 is demon.md's own ~4.48 — the 180deg turn needed that much scroll to
      read as one continuous rotation. FIN has no turn: the section scrolls away
      and the pricing frame eases in on a clock. What this band has to be is
@@ -105,8 +122,18 @@
   knob('hold1',   0.00);   // viewport heights, index only
   knob('hold1px', 40);     // FIN: absolute px between the frame landing and
                            // the envelope opening — see budget()
-  /* the television's share of the release travel — see the note in place() */
-  knob('devLift', 1.55);
+  /* THE SECTION'S OWN TRAVEL ACROSS THE RELEASE. The device and the
+     construction both ride this; the copy does not, and that is the whole
+     point — see the note in place().
+
+     RETIRED: `devLift` 1.55, the television's PRIVATE share of the release.
+     It gave the device a rate of its own, faster than everything around it, so
+     the piece slid upward inside its own frame while the section stood still.
+     Recorded rather than deleted because the measurement that set it still
+     holds: at 0.62 the copy overtook the device and climbed over the screen.
+     The answer to that is not a faster device, it is a copy that leads a
+     section moving as one object. */
+  knob('secLift', 0.88);
   /* Multipliers, live, so the two expensive channels can be switched off and
      the frame-time census can say which one is actually paying. 1 = shipped. */
   knob('lensAmt', 1);     // the chromatic lens
@@ -1809,40 +1836,73 @@
     /* TWO ELEMENTS, NOT THE COLUMN. work.css:129 and :828 are the only rules
        that name it — .wcons and .work__content — and they are siblings, so
        there is no ancestor to put it on that is smaller than the column. */
-    var parPx = par.toFixed(2) + 'px';
-    if (contentEl) contentEl.style.setProperty('--wk-par', parPx);
-    if (consEl)    consEl.style.setProperty('--wk-par', parPx);
+    /* TWO RATES NOW, AND THE COPY IS THE FAST ONE.
 
-    /* ------------------------------------------- FIN: THE DEVICE GOES TOO ---
+       Both of these used to take `parAt()` — one number, so the copy and the
+       construction left together while the television took a third rate of its
+       own on top. The section therefore had three things moving at three
+       speeds and read as coming apart rather than leaving.
+
+       The copy keeps `parAt()`: `K.parallax * itemT()` through the pin and then
+       1:1 with the release, 1404px at a 1080 viewport. The construction gets
+       the pin creep and then the SECTION's rate, which is what the device is
+       also given below — so everything that is the frame travels as one body
+       and only the type runs ahead of it. At 0.88 that is 950px against the
+       copy's 1404, a lead opening 0 -> 454 across the release. */
+    var creep = K.parallax * itemT();
+    var secPx = relP() * K.secLift * vh;
+    if (contentEl) contentEl.style.setProperty('--wk-par', par.toFixed(2) + 'px');
+    if (consEl)    consEl.style.setProperty('--wk-par', (creep + secPx).toFixed(2) + 'px');
+
+    /* ----------------------------------------- FIN: THE SECTION GOES TOO ---
        978:2390 ends the section by scrolling it away, not by turning it: work
        at y 0, 640 of empty frame, then pricing. So the television leaves with
-       the rest of it — and at its OWN rate, which is the "different scroll
-       speeds" in the brief.
+       the rest of it.
 
        The pin is what made the device the one thing on this stage that does not
-       move: `--wk-par` carries the copy and the construction while the piece
-       sits still, which is what let the old turn rotate it against a fixed
+       move: `--wk-par` carried the copy and the construction while the piece
+       sat still, which is what let the old turn rotate it against a fixed
        frame. There is no turn any more, so the reason is gone.
 
-       THE DEVICE LEADS, and it has to be the one in front. Measured, `--wk-par`
-       carries the copy 1488px across the release; at devLift 0.62 the
-       television moved only 837 of that, so the copy OVERTOOK it and climbed
-       over the screen on its way out — the headline sitting across the picture
-       at relP 0.32. The television is the foreground here, so it is the thing
-       that should move more.
+       WHAT IT IS NOT, AND WHY. This was `devLift`, a rate for the television
+       ALONE — 1.55 * vh against the copy's 1488, the device deliberately the
+       fastest thing on the stage because it is the foreground. It was set that
+       way off a real measurement: at 0.62 the copy overtook it and the headline
+       sat across the picture at relP 0.32. But a device outrunning its own
+       frame slides inside it, and three elements on three rates read as the
+       section coming apart rather than leaving.
 
-       1.55 * vh is 1674 against the copy's 1488. The gap between them opens
-       from 430 to 616 across the release and the copy never reaches the screen;
-       both are clear of the top by relP 1. Written to #wkExit,
-       and NOT to #wkLens. setEnv() owns the lens element: it shifts it for the
-       envelope, and its own hand-back clears that transform on every frame the
-       envelope is shut — which is every frame of the release. Two writers, and
-       whichever runs later in place() wins, so the lift would be wiped the
-       frame after it was written. #wkExit is free now that there is no turn and
-       no zoom on it. */
+       So the fast thing is the copy and everything else is the section. The
+       device and the construction share one number; nothing moves relative to
+       the frame; the copy runs ahead and is gone before it can climb over
+       anything. The old failure cannot come back because the copy no longer
+       has to beat the device — it only has to leave. */
+    /* THE SAME NUMBER THE CONSTRUCTION TOOK, and that is the change: the
+       television has no rate of its own any more. It does not move relative to
+       the frame it sits in - the frame moves, and it goes with it.
+
+       Still written to #wkExit and NOT to #wkLens. setEnv() owns the lens
+       element: it shifts it for the envelope and its own hand-back clears that
+       transform on every frame the envelope is shut, which is every frame of
+       the release. Two writers, and whichever runs later in place() wins, so
+       this would be wiped the frame after it was written. */
+    /* THE DEVICE STAYS UNDER data-tr, AND ONLY THE COPY LEAVES.
+
+       990:4329 says "the content bits move up" and says nothing about the
+       television, and 990:3136 — the frame the zoom starts from — draws the
+       monitor at its ordinary (-109, -98), not lifted. It has to stay, because
+       the beat that follows is a zoom out of that screen: a device already
+       950px up the page zooms about a point 950px off, and the photograph it
+       uncovers lands 950 above the pricing frame's copy of the same
+       photograph, so the switch that is supposed to be invisible is a jump.
+       Measured before this line existed: the two `.wkt-pine` boxes came back at
+       y -1026 and y -76, and 950.4 is exactly K.secLift * vh.
+
+       `--wk-par` still carries the copy and the construction away; this only
+       stops the SECTION's own travel being applied to the piece. */
     if (FIN && exitElT) {
-      var lift = -relP() * K.devLift * vh;
-      exitElT.style.transform = lift ? 'translate3d(0,' + lift.toFixed(2) + 'px,0)' : '';
+      exitElT.style.transform =
+        (secPx && !TR) ? 'translate3d(0,' + (-secPx).toFixed(2) + 'px,0)' : '';
     }
 
     /* THE COPY FADES AS IT LEAVES, and it has to. `.work__content` sits at frame
@@ -1916,15 +1976,29 @@
        Handed the same number instead of re-parenting into #wkLens, which is a
        125% padded box for a filter that no longer runs and would put the rig in
        a different coordinate space for no reason. One transform, one writer. */
+    /* THREE PATHS, AND THE MIDDLE ONE IS EASY TO MISS. Under data-tr the whole
+       work->pricing beat is wktrans.js's (Figma 990:4328) and wkexit.js has
+       returned early, so `window.WKEXIT` is absent — but this must NOT then
+       fall through to setExit(), which is index.html's 180deg turn. Falling
+       through was the first thing this branch did and it played the retired
+       rotation underneath the new zoom. setExit() early-returns on FIN as well,
+       so the turn cannot come back either way; this is belt and braces on a
+       branch that has already been wrong once. */
     if (FIN && window.WKEXIT)
       window.WKEXIT.set(rigP(), (K.envRate - K.envPar) * envPx * K.envAmt);
-    else setExit(exitP());
+    else if (!FIN) setExit(exitP());
     /* AFTER setExit, and it has to be. setExit early-returns while exitP is
        unchanged, and exitP is pinned at 1 for the whole envelope — so the beat
        cannot live inside it and needs its own call. Ordered after so that on the
        way back up setExit's hand-back runs first and this one writes over it,
        never the reverse. */
-    setEnv(envPx);
+    /* AND THE ENVELOPE WAITS FOR THE POP UNDER data-tr. 990:4335: "then a 400ms
+       delay and the plus frame and pricing cards pop up ... and then FROM THIS
+       POINT ON the shader can start eating from the bottom". Held at 0 rather
+       than shifted, so the beat still begins where the budget says it does and
+       only its permission is withheld — a delayed START would move envLen and
+       the splice with it, and studio's hand-over is solved off that number. */
+    setEnv(window.WKT && !window.WKT.done() ? 0 : envPx);
 
     if (contentEl) {
       contentEl.style.opacity = fade.toFixed(4);
@@ -2203,8 +2277,12 @@
      nothing moves on the way in. The construction is then simply invisible
      until drawCons() releases it. */
   var pending = [];
+  /* [element, its <mask> node] for every dashed stroke, so the wipes can be
+     SHED once they have finished wiping. See shedWipes(). */
+  var wipes = [];
   function armCons() {
     pending = [];
+    wipes = [];
     if (reduced) return;
     var defs = mk('defs', {});
     consEl.insertBefore(defs, consEl.firstChild);
@@ -2267,6 +2345,7 @@
         m.appendChild(cp);
         defs.appendChild(m);
         el.setAttribute('mask', 'url(#' + id + ')');
+        wipes.push([el, m]);
         target = cp;
       }
       target.style.transition = 'none';
@@ -2297,6 +2376,32 @@
      carries the dash pattern — so they get a reveal MASK instead: a fat stroked
      copy of the same path, dash-animated to wipe it in. Same two-masks-on-one-
      element arrangement section 2 needs for `Line 278`. */
+  /* ---- SHEDDING THE WIPES --------------------------------------------------
+     A wipe mask is a fat stroked copy of its own path, dash-animated to reveal
+     the line under it. It has a job for exactly as long as the draw runs. When
+     the dash offset reaches 0 the mask is a solid 6px stroke over a 1px one —
+     it covers everything it could ever cover, and removing it changes nothing
+     that can be seen. What it does not stop doing is costing a mask compositing
+     pass, per stroke, on every frame for the rest of the document.
+
+     Ablated with tools/ablate-gpu.mjs across the work pin, canary steady at
+     21-33ms: killing every per-stroke wipe mask on the page is -48.6 ms of
+     frame and -52.6 ms of GPU per tick. The four FIELD masks on the wrapping
+     groups, measured separately in the same run, are -1.4 — noise. It is
+     these, and only these.
+
+     SAFE AGAINST EVERY REBUILD, because buildCons() constructs the masks from
+     nothing: resize, the fonts landing and WK.redraw() all go back through it
+     and get a fresh set. Nothing here has to put them back. */
+  function shedWipes() {
+    for (var i = 0; i < wipes.length; i++) {
+      var el = wipes[i][0], m = wipes[i][1];
+      if (el) el.removeAttribute('mask');
+      if (m && m.parentNode) m.parentNode.removeChild(m);
+    }
+    wipes = [];
+  }
+
   var drawn = false;
   function drawCons() {
     if (drawn || reduced) return;
@@ -2343,6 +2448,7 @@
       sec.classList.remove('is-drawing');
       col.classList.add('is-settled');
       sec.classList.add('is-settled');
+      shedWipes();
     }, LAST + 60);
   }
 
@@ -2402,6 +2508,11 @@
     pending.forEach(function (q) { q[0].style.transition = 'none'; q[0].style[q[1]] = q[2]; });
     col.classList.remove('is-drawing'); sec.classList.remove('is-drawing');
     col.classList.add('is-settled');    sec.classList.add('is-settled');
+    /* AFTER the loop, never before: it writes the end state THROUGH the mask
+       clones, and shedding first would leave it writing to detached nodes. This
+       path lands on the settled state without a clock, so the wipes are as
+       spent here as they are at the end of the draw. */
+    shedWipes();
   }
 
   addEventListener('resize', function () {
