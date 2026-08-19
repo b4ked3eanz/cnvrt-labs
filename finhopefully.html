@@ -25,6 +25,8 @@
 <link rel="stylesheet" href="assets/css/footer.css">
 <link rel="stylesheet" href="assets/css/wkexit.css">
 <link rel="stylesheet" href="assets/css/loader.css">
+<link rel="stylesheet" href="assets/css/nav.css">
+<link rel="stylesheet" href="assets/css/sidepanel.css">
 
 <!-- ==========================================================================
      THE ABLATION HOOK — dev only, and inert unless asked for.
@@ -83,6 +85,126 @@
     wc:     '*,*::before,*::after{will-change:auto!important}',
     shadow: '*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}',
     clip:   '*,*::before,*::after{clip-path:none!important;-webkit-clip-path:none!important;mask:none!important;-webkit-mask:none!important}',
+    /* CLIP BISECT. `clip` above is the largest single lever measured on this
+       page — -74.1 ms of GPU per tick against a steady canary — but it kills
+       clip-path AND mask together, so on its own it cannot say which. These
+       four partition it. c-glow + c-screen + c-other should add up to c-clip,
+       and c-mask is the rest of the `clip` number.
+
+         c-glow    the three room-bloom plates. Each is clipped to the exact
+                   hand-drawn CRT bezier and then blurred at 135.5 / 17 / 10.5,
+                   which is precision computed and immediately destroyed: a
+                   135px blur cannot resolve the path's 14px bulge.
+         c-screen  the glass itself. This one is visible and has to stay exact.
+         c-other   every other clip-path on the page.
+         c-mask    every mask, with clip-path left alone. */
+    'c-glow':   '.work__glow i>b{clip-path:none!important;-webkit-clip-path:none!important}',
+    'c-screen': '.work__screen{clip-path:none!important;-webkit-clip-path:none!important}',
+    'c-other':  '*,*::before,*::after{clip-path:none!important;-webkit-clip-path:none!important}'
+              + '.work__glow i>b,.work__screen{clip-path:var(--wk-screen-path)!important}',
+    'c-clip':   '*,*::before,*::after{clip-path:none!important;-webkit-clip-path:none!important}',
+    'c-mask':   '*,*::before,*::after{mask:none!important;-webkit-mask:none!important}',
+    /* MASK BISECT. c-mask is the whole -75 ms of GPU per tick that `clip` was
+       wrongly credited with; c-clip alone reads flat. These three partition it.
+
+         m-group   the four construction FIELD masks. Each is one alpha mask on
+                   a <g> wrapping that section's entire geometry — work,
+                   offerings, studio, faq. A radial gradient supplying the
+                   opacity level, static between state changes.
+         m-stroke  the per-dashed-line WIPE masks (#wkm<i> and their siblings):
+                   a fat stroked copy of the path, dash-animated to reveal it.
+                   Needed while drawing; a no-op once the draw has finished, and
+                   still a compositing pass per stroke forever after.
+         m-css     every mask declared in a stylesheet rather than as an SVG
+                   attribute: the hero grid fade, offerings' ga-clip, the
+                   pricing badge icons. */
+    'm-group':  'g[mask]{mask:none!important}',
+    'm-stroke': 'path[mask],line[mask],circle[mask],rect[mask],polyline[mask]{mask:none!important}',
+    'm-css':    '*,*::before,*::after{-webkit-mask-image:none!important;mask-image:none!important}',
+    /* THE HERO IS position:fixed AND NOTHING EVER HIDES IT: its panel parks at
+       viewport rows -244..756 and stays there for all 18600px of this document,
+       carrying a full-viewport masked grid and a logostrip with a 16.8px
+       backdrop-filter. It looks like the obvious place for m-css to live.
+
+       IT IS NOT, and both halves are closed. h-mask reads -0.1 frame / +0.2 GPU
+       against paired baselines - the two masks are free. And h-panel is not even
+       safe to consider: hiding the panel changes 1% of the pixels at the work
+       pin, max delta 233, so it genuinely shows through. Kept so this is priced
+       once rather than every time somebody notices the fixed panel.
+
+       g-rim is where the -22 actually is. offerings.css:417 puts a TWO-LAYER
+       mask with mask-composite:subtract on .glasset__hi and .glasset__lo, and
+       offerings.js's placeSection - subscribed to SY, so it runs on every scroll
+       frame of the whole document with no visibility gate - rewrites
+       --ga-lx/--ga-ly every one of them. A moving mask-position on a subtractive
+       two-layer mask is a re-rasterisation per frame, and it happens inside
+       .offerings__frame: the layer the census put at 9.02 Mpx with 24 paints,
+       the most-repainted layer on the page. */
+    'h-mask':   '.hero__grid,.logostrip{-webkit-mask-image:none!important;mask-image:none!important}',
+    'h-panel':  '.hero__panel{visibility:hidden!important}',
+    'g-rim':    '.glasset__hi,.glasset__lo{-webkit-mask-image:none!important;mask-image:none!important}',
+    /* The travelling nav. It is a promoted layer that sweeps the WHOLE
+       document, and Chrome promotes content that overlaps a composited layer —
+       `#footZone` and `#faqCol` are already in the census promoted by Overlap
+       and nothing else. This prices whether the bar drags a train of new
+       layers behind it as it crosses each band. */
+    nav:        '.topnav{display:none!important}',
+    /* THE ENVELOPE PASS ITSELF. Priced over its own band (13547..14957) this
+       says what the whole full-viewport shader costs the GPU per tick, paired
+       against baselines either side so a drifting box cancels instead of
+       accumulating. Frame-time sweeps of `?pxenv=` on a loaded machine came
+       back non-monotonic — 0.4 Mpx slower than 1.5 — which is scatter, not
+       physics; this row is the one to trust. */
+    pxenv:      'canvas#pxenv{display:none!important}',
+    /* THE TEXT REVEALS, and they are 17 of the 29 masked elements a census at
+       sy 6000 finds (tools/probe-maskcensus.js). textreveal.js installs an SVG
+       <mask> per sentence as an inline style.mask, so a stylesheet !important
+       is what takes it off.
+
+         m-text  all of them.
+         m-pre   only the ones whose section has NOT revealed yet at the work
+                 pin - studio and the footer, 13 elements, masked from build
+                 time and sitting there for the whole document before anything
+                 they hide is near the screen. This is the half a lazy install
+                 would remove; the other four are offerings', which has already
+                 revealed and shed by here. */
+    'm-text':   '.offerings__lede,.offerings__head,.offerings__note-t,.offerings__note-b,'
+              + '.studio__head,.studio__note,.studio__line,'
+              + '.footer__line,.footer__closer,.footer__meta'
+              + '{-webkit-mask:none!important;mask:none!important}',
+    'm-pre':    '.studio__head,.studio__note,.studio__line,'
+              + '.footer__line,.footer__closer,.footer__meta'
+              + '{-webkit-mask:none!important;mask:none!important}',
+    /* EVERY MASKED THING ON THE PAGE, NAMED. Not `*` - that is the point.
+
+       m-css reads -21.7 GPU and the disjoint families under it sum to about 8:
+       m-group -1.4, m-stroke -6.7 (post-shed), m-pre -0.5, h-mask and g-rim
+       flat. Something is wrong with one of those two figures, and the suspect
+       is m-css itself: it is a `*,*::before,*::after` rule, all three of its
+       runs came back at canary 48-49 against their own baselines' 21-24, and a
+       universal !important selector is expensive to MATCH. A slower renderer
+       submits fewer frames, and fewer frames is less GPU per tick - which would
+       make -21.7 a property of the selector rather than of masks.
+
+       m-all kills exactly the 29 elements tools/probe-maskcensus.js enumerates,
+       by name, with no universal selector. If it lands near -21 the masks really
+       do cost that and the per-family numbers were each measured noisy. If it
+       lands near -8 then m-css has been measuring itself. */
+    /* OFFERINGS' FOUR, the one family never cleanly priced - m-text's only run
+       came back at canary 109. TR is the instance that is NOT `once` (it drains
+       on the way back out), so unlike work's TR3 its masks are never shed, and
+       by the work pin they have long since finished revealing. Each is an SVG
+       <mask> plus two feComponentTransfer primitives, live for the life of the
+       page - the exact thing paint()'s own note describes as "costing a filter
+       pass per frame on a page whose frame is already GPU-bound". */
+    'm-off':    '.offerings__lede,.offerings__head,.offerings__note-t,.offerings__note-b'
+              + '{-webkit-mask:none!important;mask:none!important}',
+    'm-all':    'g[mask],path[mask],line[mask],circle[mask],rect[mask],polyline[mask],'
+              + '.hero__grid,.logostrip__bar,.glasset__hi,.glasset__lo,'
+              + '.offerings__lede,.offerings__head,.offerings__note-t,.offerings__note-b,'
+              + '.studio__head,.studio__note,.studio__line,'
+              + '.footer__line,.footer__closer,.footer__meta'
+              + '{-webkit-mask:none!important;mask:none!important}',
     gl:     'canvas{visibility:hidden!important}',
     img:    '*,*::before,*::after{background-image:none!important}img{visibility:hidden!important}',
     svg:    'svg{visibility:hidden!important}',
@@ -961,8 +1083,125 @@ BANGALORE - 560103</p>
      runway the three beats need on top of it. -->
 <section class="footer" id="footer" aria-label="Footer"></section>
 
+<!-- ==========================================================================
+     NAV - Figma 979:2542. The file draws this bar TWICE, at `000` and at `023`,
+     which is one component in two counter states rather than two rows.
+
+     A DIRECT CHILD OF <body> ON PURPOSE. It is fixed site chrome and has to
+     resolve its z-index against the ROOT stacking context; dropped into the
+     stage instead it would be subject to the same trap wkexit.css:17 records.
+     See nav.css.
+     ======================================================================= -->
+<header class="topnav" id="topnav">
+  <!-- THE MENU GLYPH IS A BUTTON NOW, and it had to become one. It was an
+       <img>: not focusable, not reachable by keyboard, announcing nothing - and
+       it is the control that opens the side panel (Figma 984:2879). The UA
+       button styling is reset in nav.css for exactly the reason nav.css:149
+       already spells out for `Deck` - left on, Chrome gives it padding, a
+       border and a grey face, and this bar's space-between would then push
+       every other child off the file's grid. -->
+  <button class="topnav__menu" id="navMenu" type="button" aria-label="Menu"
+          aria-expanded="false" aria-controls="sidePanel">
+    <img src="assets/img/nav/menu.svg" alt="" aria-hidden="true"
+         width="16" height="16">
+  </button>
+
+  <!-- the 1600 row - `--content-w`, the column the rest of the site sticks to -->
+  <div class="topnav__row">
+    <a class="topnav__logo" href="#hero" aria-label="cnvrt labs - back to top">
+      <img class="topnav__mark" src="assets/img/nav/mark.svg" alt=""
+           width="22.502" height="22.5">
+      <span class="topnav__word"><span class="topnav__cnvrt">cnvrt</span><span class="topnav__labs">labs</span></span>
+    </a>
+
+    <div class="topnav__end">
+      <!-- The counter. `000` is the file's own resting state and is also the
+           value nav.js overwrites on its first call, so the markup and the
+           script agree at rest. aria-hidden: it is a position readout, not
+           content, and reading it aloud on every tick would be noise. -->
+      <span class="topnav__pct" id="navPct" aria-hidden="true">000</span>
+
+      <!-- DESTINATION NOT SPECIFIED. 979:2542 gives `Deck` no link and there is
+           no deck asset or anchor anywhere in this repo, so this is a button
+           rather than an <a> to an invented href - it is focusable and
+           keyboard-reachable, and it does not claim to go somewhere it cannot.
+           Swap to <a href="..."> the moment the real destination exists. -->
+      <button class="topnav__deck" type="button">Deck</button>
+
+    </div>
+  </div>
+
+  <!-- THE TAIL, 117 wide (990:3024). Contact and the corner mark USED to live
+       inside the content row; the updated file lifts them out into their own
+       group pinned flush to the outer right edge. 85 + 10 + 22 = 117. -->
+  <div class="topnav__tail">
+    <!-- 85x29, radius 7 at cornerSmoothing 1.0 - probed, a SQUIRCLE, so
+         clip-path and not border-radius. The same button as `.footer__cta`.
+         mailto is the site's own contact, the one footer.css already uses. -->
+    <a class="topnav__cta" href="mailto:kl@cnvrtlabs.com"
+       data-squircle="7" data-smoothing="1">Contact</a>
+    <img class="topnav__corner" src="assets/img/nav/corner.svg" alt=""
+         width="22.002" height="20">
+  </div>
+</header>
+
+<!-- ============================================================ SIDE PANEL ===
+     Figma 984:2879 ("side nav"). Opens from the nav's leftmost glyph.
+
+     THERE IS DELIBERATELY NO LIST IN HERE. The rows are generated by
+     sidepanel.js from work.js's own ITEMS array, so the panel indexes the work
+     section rather than carrying a second copy of it that somebody has to
+     remember to update. The file draws six placeholder names; the page shows
+     the real six.
+
+     Geometry, colours and the five corrections the Figma probe made to the
+     written brief are in assets/css/sidepanel.css. The ring buffer, the cursor
+     velocity, the active item and the jump are in assets/js/sidepanel.js.
+     ======================================================================= -->
+<div class="sp" id="sidePanel" role="dialog" aria-modal="true"
+     aria-label="Jump to a case study" hidden>
+  <i class="sp__scrim" aria-hidden="true"></i>
+
+  <div class="sp__col">
+    <div class="sp__head">
+      <!-- 990:3112. 28x28, radius 6 at cornerSmoothing 1.0 - probed, a
+           SQUIRCLE, so data-squircle and not border-radius. The cross is
+           EXPORTED (990:3109): it is a pixel-stepped stair of 1.667px blocks,
+           not the smooth X anybody would draw. -->
+      <button class="sp__close" type="button" aria-label="Close"
+              data-squircle="6" data-smoothing="1">
+        <img class="sp__cross" src="assets/img/nav/cross.svg" alt=""
+             aria-hidden="true" width="20" height="20">
+      </button>
+      <span class="sp__jump">Jump to:</span>
+    </div>
+
+    <div class="sp__body">
+      <!-- 41 ticks at a 17 pitch, drawn as one repeating gradient. The brief
+           said 24; the node data says 41, and 40 gaps x 17 = 680 is the
+           ruler's own height, so the count and the pitch check each other. -->
+      <i class="sp__ruler" aria-hidden="true"></i>
+
+      <!-- 990:3104. Three copies of one exported triangle: solid, then
+           0.7 SCREEN blur 5.33, then 0.7 LINEAR_DODGE blur 26.67. DOM order is
+           paint order and it is the file's own - the widest, softest copy sits
+           on top. -->
+      <i class="sp__marker" aria-hidden="true"><i class="m-base"></i><i class="m-near"></i><i class="m-far"></i></i>
+
+      <!-- two lanes go in here, sharp over soft. See the depth-of-field note
+           in sidepanel.css: the file does NOT encode this, its render does. -->
+      <div class="sp__list"></div>
+    </div>
+  </div>
+</div>
+
+
 <script src="assets/js/squircle.js"></script>
 <script src="assets/js/glass.js"></script>
+<script src="assets/js/nav.js"></script>
+<!-- AFTER work.js, which publishes window.WK.ITEMS - the panel builds its
+     rows from that array and returns early without it. -->
+<script src="assets/js/sidepanel.js" defer></script>
 
 <!-- Ordering is load-bearing: SY and docTop() must exist before shader.js runs,
      and .sec2 must be in the DOM before measureOffTop() reads it. -->
@@ -991,6 +1230,7 @@ BANGALORE - 560103</p>
      second copy of the geometry. ftrstars.js needs the vendored three above it;
      ftrlens.js is raw WebGL and needs none of it, deliberately: the HUD is the
      footer's structure and has no business waiting on a 766KB bundle. -->
+<script src="assets/js/ftr-hudfull.js"></script>
 <script src="assets/js/ftr-hudfont.js"></script>
 <script src="assets/js/ftrstars.js"></script>
 <script src="assets/js/ftrlens.js"></script>

@@ -40,8 +40,22 @@
 
      `#wkCol.is-priced` is the same moment by another name: the frame wkexit.js
      hands off to the pricing state is the frame the cards exist to be touched.
-     `is-cold` has no FIN equivalent because the envelope no longer eats a card
-     stack that is still being drawn — the pop is over long before it opens. */
+
+     `is-cold` DOES have a FIN equivalent and this comment used to deny it.
+     work.js:1577-1578 adds the class to the COLUMN on the frame the envelope
+     opens — it has to go there rather than on the seed, because wkexit.js moved
+     the card stack out of #wkSeed and this gate reads the column. Without it
+     the three wave grids ran on through the faq and the footer: +66% and +55%
+     on two bands that have no cards in them at all. The claim that it had no
+     equivalent sent one investigation down a blind alley; it is deleted rather
+     than corrected in place so it cannot be half-read again. */
+  /* THE PARK SIGNAL. `cnvrt:hold` / `cnvrt:release` — see the note beside the
+     tick's gate. Registered here rather than inside the loadTHREE promise so
+     the flag is already right if the panel is opened before three lands. */
+  var HELD = false;
+  addEventListener('cnvrt:hold',    function () { HELD = true;  });
+  addEventListener('cnvrt:release', function () { HELD = false; });
+
   var finCol = document.documentElement.hasAttribute('data-fin')
              ? document.getElementById('wkCol') : null;
   function live() {
@@ -254,7 +268,35 @@
     zone.addEventListener('pointerleave', function () { last = null; }, { passive: true });
 
     var prev = performance.now();
-    return function render(now) {
+    /* ---- WARM ---------------------------------------------------------------
+       three's WebGLRenderer does NOT build a program when the material is
+       created. It builds it on the first render that uses it, and this module
+       only renders while `live()` — which is `#wkCol.is-priced`, the frame the
+       pricing state arrives. Measured with every GL entry point hooked from the
+       first byte: nothing at all until 8.5s, then SIX linkProgram and TWELVE
+       compileShader in one burst, 4s after the loader had already closed and
+       with the page mid-scroll.
+
+       `renderer.compile(scene, cam)` is three's own answer to exactly this: it
+       walks the scene and builds every program without drawing a frame. Called
+       from the loader, so the burst lands where nothing is moving. */
+    render.warm = function () {
+      try {
+        renderer.compile(scene, cam);
+        /* AND ONE REAL DRAW, because compile() does not reach the background.
+           `scene.background` is a CanvasTexture and three draws it with an
+           internal program of its own that compile() does not walk to —
+           measured: compile() alone took the burst from 6 linkProgram to 3, one
+           left per canvas, which is exactly the three backgrounds.
+
+           Safe to draw here: `.price__cv` is opacity 0 until the closure below
+           adds `is-live`, and this does not add it. The frame goes into an
+           invisible canvas 20000px down the page with the loader still up. */
+        renderer.render(scene, cam);
+      } catch (e) {}
+    };
+    return render;
+    function render(now) {
       var dt = Math.min(0.05, (now - prev) / 1000);   // a stall cannot make it jump
       prev = now;
       var expiry = FADE * 4;
@@ -286,7 +328,15 @@
       try { waves.push(build(THREE, c)); } catch (e) { /* no WebGL context */ }
     });
     if (!waves.length) return;
-    window.PW = { waves: waves, COLS: COLS, ROWS: ROWS, N: N, bloom: null };
+    window.PW = { waves: waves, COLS: COLS, ROWS: ROWS, N: N, bloom: null,
+      /* called by loader.js while the loader is still up — see the note in
+         build(). Returns the count so the loader's tick has something to fail
+         on rather than silently warming nothing. */
+      warm: function () {
+        var n = 0;
+        waves.forEach(function (w) { if (w.warm) { w.warm(); n++; } });
+        return n;
+      } };
 
     /* Reduced motion: one frame, then never again — a static grid with the
        breath frozen, rather than nothing at all. */
@@ -303,7 +353,13 @@
          already off them, so there is nothing here left to serve. A
          classList lookup costs the same order as the string read beside it and
          saves three contexts' worth of drawing for the whole beat. */
-      if (live() && !document.hidden) {
+      /* AND `HELD`, which is the side panel being open. Same instruction as
+         `document.hidden` and it belongs in the same condition: nothing behind
+         a 34px backdrop blur is worth three WebGL contexts and 1950 instanced
+         cubes a frame. Broadcast by sidepanel.js in the shape offerings.js
+         already uses for `cnvrt:cons`, so this module needs no reference to it
+         and any future overlay gets the same behaviour free. */
+      if (live() && !document.hidden && !HELD) {
         waves.forEach(function (w) { w(now); });
       }
       requestAnimationFrame(tick);

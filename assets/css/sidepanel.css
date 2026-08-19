@@ -1,0 +1,525 @@
+/* ========================================================= THE SIDE PANEL ===
+   Figma 984:2879 ("side nav"). Opens from the nav's leftmost glyph.
+
+   THE FRAME IS 1920 x 1239 AND THE VIEWPORT IS THE TOP 1080 OF IT. That is not
+   inferred: 984:2882 is a 1px LINE the designer named `100vh line`, sitting at
+   frame y 1080, and 984:2881 is a `vignette region` below it. Both are
+   annotation — they say where the fold falls in a frame drawn taller than the
+   screen so the list could be shown running past it. Neither is built.
+
+   984:2880 is not built either. It is a 2404x1357 IMAGE fill of the page
+   itself, bleeding out of the frame on every side: the designer's stand-in for
+   whatever is behind the glass. The real page is behind the glass here.
+
+   WHAT THE PROBE CHANGED ABOUT THE WRITTEN BRIEF. PICKUP-2026-08-20.md's 4b was
+   written from the render and got five things wrong; every one below is off the
+   node data (figma_probe.py / REST), not off a screenshot:
+
+     ruler        41 ticks, not 24. Pitch 17 either way, and 40 gaps x 17 = 680,
+                  which is the ruler's own height to the pixel.
+     tracking     ls 1.92 on twelve of the thirteen rows. The -0.64 in the brief
+                  is row 1 alone, which is also the only row at that value.
+     depth of field  the brief says the file holds "two stacked copies ...
+                  cross-faded by a vertical mask (990:3133 / 990:3071)". Those
+                  two are NESTED, not stacked: 990:3133 (LAYER_BLUR 0) contains
+                  990:3071 (LAYER_BLUR 14) contains all thirteen rows. So the
+                  file does not encode the effect at all — but the render of
+                  984:2879 plainly shows it, top and bottom rows soft and the
+                  middle band sharp. The brief read the INTENT correctly and the
+                  MECHANISM wrongly. Built below as the two copies it describes.
+     marker bloom the two blurred copies are also at opacity 0.7, which the
+                  brief does not mention. Without it the marker reads as a solid
+                  orange lozenge rather than a point with a halo.
+     001's font   the brief offers "SF Mono or VCR OSD Mono" as substitutes for
+                  PP NeueBit Bold. There is nothing to choose: ftr-hudfont.js:3
+                  records that SF Mono Regular ALREADY replaced VCR OSD Mono as
+                  this page's mono. Following a decision, not making one.
+
+   AND TWO THINGS IN THE FILE ARE SCRATCH. Rows 12 and 13 are set in
+   `OffBitTrial-DotBold` in capitals — a dot-matrix face that is not in this
+   repo and that no other row uses. The pill's exported path carries a 0.11
+   degree tilt (0.357px of drift across 181px of width). Both are left behind.
+
+   Companion to assets/js/sidepanel.js, which owns the ring buffer, the cursor
+   velocity, the active item and the jump.
+   ========================================================================== */
+
+/* ------------------------------------------------------------- THE SHELL ---
+   A direct child of <body>, like `.topnav`, and for the same reason nav.css:43
+   gives at length: fixed and parented to <body> means the z-index resolves
+   against the ROOT stacking context, where it means what it says. 60 clears the
+   bar's 50 and stays under the loader's 9999 — the panel has no business being
+   visible while the first-time work is still held up.
+
+   visibility, not opacity, for the shut state. work.js:1903 records the rule:
+   an opacity-0 element is still in the tab order, and this one holds a close
+   button and six links. `visibility: hidden` takes the whole subtree out of it
+   and out of hit-testing in one declaration. */
+.sp {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  visibility: hidden;
+  /* THE FADE IS ON THE SHELL AND NOT ON THE SCRIM, and that is deliberate. The
+     scrim carries a 34px backdrop-filter; animating the OPACITY of an element
+     that has one is a composite of an already-rasterised layer, while animating
+     the filter's own strength re-reads and re-blurs the whole viewport on every
+     frame of the transition. Same picture, and the difference is a full-screen
+     blur pass per frame for ~360ms. */
+  opacity: 0;
+  transition: opacity 360ms cubic-bezier(.22, 1, .36, 1),
+              visibility 0s linear 360ms;
+}
+.sp.is-open {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 360ms cubic-bezier(.22, 1, .36, 1),
+              visibility 0s linear 0s;
+}
+
+/* ---- the scrim, 984:2883 --------------------------------------------------
+   Probed: GRADIENT_LINEAR, handles (0.5,0) -> (0.5,1), so vertical, black at
+   0.38 falling to black at 0.52, over a BACKGROUND_BLUR of 34.
+
+   34 AND NOT 17, AND THE DISAGREEMENT IS WORTH RECORDING. Figma's own SVG
+   exporter writes `backdrop-filter: blur(17px)` for this node — it halves the
+   radius, because SVG's feGaussianBlur takes a standard deviation and Figma's
+   "blur" field is about twice one. CSS `blur()` is also a standard deviation,
+   so by that reading 17 is the honest conversion. Built at 34 because that is
+   the number the brief recorded and the figure the rest of this site reads off
+   Figma unhalved; if a pixel-diff against the file's own render says otherwise,
+   this is the line to change and there is only one of it. */
+.sp__scrim {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .38) 0%, rgba(0, 0, 0, .52) 100%);
+  -webkit-backdrop-filter: blur(34px);
+          backdrop-filter: blur(34px);
+}
+
+/* ---- the column, 990:3117 ------------------------------------------------
+   444 x 803 at (27, 104) in the 1920 frame. Left-inset rather than centred, so
+   it is pinned to the left edge in px and does not need the stage's 1920-wide
+   design space — nothing in this panel is laid out against `--content-w`. */
+.sp__col {
+  position: absolute;
+  left: 27px;
+  top: 104px;
+  width: 444px;
+  height: 803px;
+}
+
+/* ---- the header, 990:3116 ------------------------------------------------
+   164 x 43. Two children and one gap: a 28 button and a 116 label 20 apart.
+   28 + 20 + 116 = 164, so the width is the content and not a chosen box. */
+.sp__head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 164px;
+  height: 43px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+/* 990:3112. 28x28, radius 6 at cornerSmoothing 1.0 — probed, a SQUIRCLE, so
+   data-squircle and never border-radius. footer.css:207 and nav.css:208 carry
+   the same note for the Contact pill; squircle.js is the machinery.
+
+   The fill is white at FOUR PERCENT. That is a layer at full opacity with a
+   fills[0].opacity of 0.04, which is the distinction ffsbruh's checklist item 5
+   exists for — read only the layer opacity and this button comes out solid
+   white. It is 7px down from the header's top because the row is 43 tall (the
+   label's line box) and the button is 28: (43 - 28) / 2 = 7.5, and the file
+   has it at 7.5. */
+.sp__close {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 7.5px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* the UA button reset, exactly as nav.css:149 spells out for `Deck` */
+  appearance: none;
+  -webkit-appearance: none;
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(255, 255, 255, .04);
+  cursor: pointer;
+  transition: background 220ms ease;
+}
+.sp__close:hover { background: rgba(255, 255, 255, .10); }
+
+/* 990:3109/990:3110. EXPORTED, not drawn — and the export is the reason: it is
+   a PIXEL-STEPPED cross built out of 1.667px blocks in a stair, not the smooth
+   X anybody would have written. faq.css:183 records the identical trap for the
+   chevron, which is a boolean union of 2x2 blocks. 20x20 inside the 28 box. */
+.sp__cross { display: block; width: 20px; height: 20px; }
+
+/* 990:3114. OT Scholar 350 32/43.2 ls -0.64 at half opacity — byte-identical to
+   faq.css:215's answer copy, which is where the site solved this face, and the
+   brief says so. Reused rather than re-derived. */
+.sp__jump {
+  flex: 0 0 auto;
+  width: 116px;
+  font: 350 32px/43.2px 'OT Scholar', Georgia, serif;
+  letter-spacing: -.64px;
+  color: #fff;
+  opacity: .5;
+  white-space: nowrap;
+}
+
+/* ---- the list block, 990:3113 --------------------------------------------
+   444 x 736 at column y 67, which is the header's 43 plus a 24 gap. The same 24
+   the rows are spaced by, so the header sits on the list's own rhythm. */
+.sp__body {
+  position: absolute;
+  left: 0;
+  top: 67px;
+  width: 444px;
+  height: 736px;
+}
+
+/* ---- the ruler, 990:3026 / 990:3027 --------------------------------------
+   41 LINE nodes in a VERTICAL auto-layout at itemSpacing 17, each 12 wide and
+   1px, white at 0.2. 40 gaps x 17 = 680, which is the ruler frame's height, so
+   the count and the pitch check each other and neither is guessed.
+
+   Drawn as a repeating-linear-gradient rather than as 41 elements. Identical
+   pixels, one node instead of forty-one, and nothing here ever needs to address
+   an individual tick — the marker is a separate element that travels over them.
+   The gradient's period is 17 with 1px of ink at the top of each period, and
+   the box is 681 tall so the 41st rule has its own pixel to sit on. */
+.sp__ruler {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 681px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, .2) 0px,
+    rgba(255, 255, 255, .2) 1px,
+    transparent 1px,
+    transparent 17px);
+  pointer-events: none;
+}
+
+/* ---- the marker, 990:3104 ------------------------------------------------
+   20x20, and the file puts it at x -5 — it pokes five pixels out to the LEFT of
+   the column, which is the sort of negative offset ffsbruh's checklist item 2
+   exists to stop you tidying away. Its apex then lands on the ticks' right edge
+   rather than beside them.
+
+   THREE COPIES OF ONE TRIANGLE (990:3105/3106/3107), and the two on top are at
+   opacity 0.7 as well as blurred, which the brief omits:
+
+       base    solid #FF5126
+       near    0.7, mix-blend-mode SCREEN,        blur 5.333
+       far     0.7, mix-blend-mode LINEAR_DODGE,  blur 26.667
+
+   LINEAR_DODGE is Figma's name for `plus-lighter`. It is NOT `screen`: over a
+   dark ground screen tops out at the source colour while plus-lighter keeps
+   adding, which is the whole difference between a halo and a smudge.
+
+   `isolation: isolate` on the marker box. The two copies must blend against the
+   marker's own stack and the panel's glass, and NOT against whatever the page
+   happens to have behind the scrim at that scroll position — an un-isolated
+   plus-lighter over a bright frame of the work section would blow out to white.
+   The same trap work.css records for the screen bloom plates. */
+.sp__marker {
+  position: absolute;
+  left: -5px;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  isolation: isolate;
+  pointer-events: none;
+  /* placed by sidepanel.js — translate3d so the travel is a compositor move */
+  will-change: transform, opacity;
+  transition: opacity 200ms ease;
+}
+.sp__marker i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: url(../img/nav/marker.svg) center / contain no-repeat;
+}
+.sp__marker .m-near {
+  opacity: .7;
+  mix-blend-mode: screen;
+  filter: blur(5.333px);
+}
+.sp__marker .m-far {
+  opacity: .7;
+  mix-blend-mode: plus-lighter;     /* Figma LINEAR_DODGE */
+  filter: blur(26.667px);
+}
+
+/* ---- the list viewport, 990:3071 -----------------------------------------
+   406 x 736 at x 15, clipping. 15 is the ruler frame's own width, so the list
+   starts where the ruler ends with no gap of its own. */
+.sp__list {
+  position: absolute;
+  left: 15px;
+  top: 0;
+  width: 406px;
+  height: 736px;
+  overflow: hidden;
+}
+
+/* THE DEPTH OF FIELD.
+
+   Two copies of the same list on one transform: a soft one underneath at
+   blur(14px), and a sharp one over it masked to a middle band. Where the mask
+   is opaque you see the sharp copy; where it falls away the soft one shows
+   through. One blur layer, one mask, and the two can never drift because
+   sidepanel.js writes ONE transform value that both lanes read through
+   --sp-y.
+
+   The file does not contain this. 990:3133 (blur 0) contains 990:3071 (blur 14)
+   contains every row, which would blur the whole list including the active
+   pill — and the render of 984:2879 shows the opposite: `Abacor` at the top and
+   the last `Thesys` soft, everything between them sharp. The nesting is a
+   leftover; the render is the design. Built to the render.
+
+   14px, from 990:3071's own LAYER_BLUR. */
+.sp__lane {
+  position: absolute;
+  inset: 0;
+  /* both lanes ride the same number, written once per frame by the module */
+  transform: translate3d(0, var(--sp-y, 0px), 0);
+  will-change: transform;
+}
+.sp__lane--soft {
+  filter: blur(14px);
+}
+
+/* THE MASK IS ON THIS WRAPPER AND NOT ON THE SHARP LANE, AND THAT IS THE WHOLE
+   REASON THE WRAPPER EXISTS.
+
+   It was on `.sp__lane--sharp` first, which is the element the ring's transform
+   is written to — so the mask TRAVELLED WITH THE CONTENT. The band of sharpness
+   is supposed to be a fixed property of the viewport, a plane of focus the rows
+   move through; on the lane it became a property of the rows, and the same rows
+   stayed sharp forever while the band slid off the box.
+
+   Measured with the ring anchored at --sp-y -322: the band should have been at
+   list-y 132..603 and was at -190..281, so the top three rows were sharp and
+   the bottom three blurred — a depth of field with only one side, and exactly
+   backwards from the file's render, which blurs its TOP row.
+
+   Static, inset 0, no transform. The lane moves inside it. */
+.sp__band {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(180deg,
+    transparent 0%, #000 18%, #000 82%, transparent 100%);
+          mask-image: linear-gradient(180deg,
+    transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+/* ---- a row ---------------------------------------------------------------
+   84 tall on a 108 pitch: 10 + 64 + 10 padding around a 64px line, then a 24
+   gap. Every one of those four numbers is the file's, taken off the nine rows
+   that agree rather than the four that do not.
+
+   THE FILE IS INCONSISTENT HERE AND THE INCONSISTENCY IS NOT A SYSTEM. Rows 2
+   to 5 carry a line-height of 51.2 against 64 on the other nine, which makes
+   them 71 tall on a 95 pitch. It is not symmetric about the active row — row 1
+   above it is 64 and row 6 below it is 64 — so it cannot be a focus ramp, and a
+   list whose rows change height as the active item moves would reflow under the
+   cursor on every switch. Normalised to 64, and this note is why.
+
+   The consequence to know about: the file's own pill measures 68 tall because
+   its row is one of the 51.2 ones. At 64 the same 10px padding gives 84. The
+   PADDING is the system — it is 10 and 14 on every row in the file — so the
+   pill grows with the row rather than the padding shrinking to keep the pill at
+   68. It reads a shade chunkier than the mock and the alternative was rows that
+   jump. */
+.sp__row {
+  position: absolute;
+  left: 24px;                       /* the file's row inset inside the 406 */
+  display: flex;
+  align-items: flex-start;
+  /* the UA button reset again — these are real buttons */
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* the part that HUGS. The pill is `inset: 0` on this, so "the pill is the text
+   plus 14 a side and 10 top and bottom" is expressed once, as padding, and the
+   pill cannot disagree with it. 990:3073 is 202 wide against a 174 `Nurix`,
+   which is 174 + 14 + 14, and that is the whole rule. */
+/* NO `isolation: isolate` HERE, AND IT WAS TRIED.
+
+   It was on, to give the pill's two SCREEN copies a group of their own to blend
+   against. That is the wrong reading of the file: in Figma 990:3076 and
+   990:3078 are plain children of the row, so they blend against everything
+   beneath them in the frame — the scrim, and the page through it — and not
+   against a group containing only themselves. Isolated, the halo composites
+   over transparent black and comes back as flat orange instead of light.
+
+   The marker keeps its isolation, and the difference is worth being clear
+   about: that one carries plus-lighter, which does not saturate, so it has to
+   be kept off whatever bright frame of the page happens to be behind it. */
+.sp__hit {
+  position: relative;
+  display: inline-flex;
+  padding: 10px 14px;
+}
+
+/* 990:3082 &c. OT Marmo Book 450 64/64 ls 1.92, #FFF1E9 at 0.8 — and the 0.8 is
+   a FILL opacity, not the layer's, so it belongs in the colour and not on the
+   element. Putting it on the element would take the pill down with it. */
+.sp__name {
+  position: relative;
+  z-index: 2;
+  font: 450 64px/64px 'OT Marmo', Georgia, serif;
+  letter-spacing: 1.92px;
+  color: rgba(255, 241, 233, .8);
+  white-space: nowrap;
+  transition: color 220ms ease;
+}
+.sp__row:hover .sp__name,
+.sp__row:focus-visible .sp__name { color: rgba(255, 241, 233, 1); }
+
+/* ---- the active pill, 990:3073 -------------------------------------------
+   A BOOLEAN_OPERATION UNION in the file, which the brief says to export as one
+   SVG. It is not exported here, and the reason is that it has to RESIZE: 202
+   fits `Nurix`, and `Superreach` is half as wide again. A fixed path stretched
+   to fit would stretch its corners with it.
+
+   So it is rebuilt from the path's own numbers instead. The export runs
+   `C ... C ...` at every corner with no arc between the two curves, which is
+   squircle.js's description of cornerSmoothing 1.0 ("at smoothing 1 the arc
+   vanishes and it is all bezier"), and each corner consumes 8px along the edge.
+   A smoothed corner eats (1 + s) x R, so 8 = 2R and R = 4. data-squircle="4"
+   data-smoothing="1", and squircle.js re-solves the path on resize.
+
+   Fill, stroke and glass are the node's: a HORIZONTAL gradient (handles
+   (0,0.5) -> (1,0.5)), a 1px centred stroke, and a BACKGROUND_BLUR of 34. */
+.sp__pill,
+.sp__bloom {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: linear-gradient(90deg,
+    rgba(255, 66, 8, .27) 0%, rgba(255, 90, 39, .8) 100%);
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(.22, 1, .36, 1);
+}
+/* 990:3073 CARRIES A BACKGROUND_BLUR OF 34 AND IT IS NOT REPRODUCED. Recorded
+   rather than silently dropped, because it is in the node data and the next
+   person will find it there.
+
+   In Figma the pill sits over the raw page artwork, so its 34 is what gives it
+   any glass at all. On the page it sits over `.sp__scrim`, which is ALREADY
+   blurring that same page at exactly 34 across the whole viewport. Blurring an
+   already-34px-blurred surface by another 34 changes almost nothing you can
+   see, and it costs a second full backdrop pass on a moving element — the most
+   expensive single declaration in this panel, spent on a difference that does
+   not survive the scrim in front of it.
+
+   There is a structural obstacle as well, and it is the reason this is not
+   worth another attempt: `.sp__band` carries a mask and `.sp__lane--soft`
+   carries a filter, and both of those make their subtree a backdrop root. A
+   `backdrop-filter` inside one has no page behind it to sample — only its own
+   group, which is transparent. Getting the pill its real backdrop would mean
+   lifting it out of the lane that scrolls it, which is a far larger change than
+   the effect is worth.
+
+   The stroke and the gradient are the node's own and they carry the glass. */
+.sp__pill {
+  z-index: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 66, 8, .4);
+}
+/* 990:3076 and 990:3078 — the same shape again, twice, both SCREEN. They sit
+   UNDER the pill so the halo spreads outward from behind it. */
+.sp__bloom { z-index: 0; mix-blend-mode: screen; }
+.sp__bloom--a { filter: blur(10px); }
+.sp__bloom--b { filter: blur(30px); }
+
+.sp__row.is-active .sp__pill,
+.sp__row.is-active .sp__bloom { opacity: 1; }
+.sp__row.is-active .sp__name  { color: #FFF1E9; }
+
+/* The SCREEN copies come off in the soft lane. `filter: blur()` on the lane
+   makes it a stacking context, so a blend mode inside it composites against the
+   lane's own backdrop rather than against the scrim these were drawn over — and
+   what it produces is not a dimmer version of the sharp lane's bloom, it is a
+   different colour. The soft copy is 14px out of focus; a plain gradient at the
+   same opacity is indistinguishable down there and cannot go wrong. */
+.sp__lane--soft .sp__bloom { mix-blend-mode: normal; }
+
+/* ---- the index, 990:3080 -------------------------------------------------
+   18x12, and the file puts it at row-local (204, -2): two pixels to the right
+   of a 202 pill and two pixels ABOVE the row's own top edge. Both offsets are
+   in the file and both look like mistakes until you see it — it hangs off the
+   pill's shoulder like a callout rather than sitting in the row.
+
+   PP NeueBit Bold 15/12 ls 0.9 in the file. Substituted with SF Mono, which is
+   not a choice made here: ftr-hudfont.js:3 records SF Mono Regular replacing
+   VCR OSD Mono as this page's mono, and footer.css:184 records the same
+   substitution for MD Therm. Recorded the way faq.css:158 records Neue
+   Montreal's missing bold, so the day PPNeueBit-Bold.woff2 lands the declaration
+   is already the right shape. */
+.sp__idx {
+  flex: 0 0 auto;
+  margin-left: 2px;
+  margin-top: -2px;
+  font: 700 15px/12px 'PP NeueBit', 'SF Mono', ui-monospace, monospace;
+  font-synthesis-weight: none;
+  font-synthesis: none;
+  letter-spacing: .9px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+.sp__row.is-active .sp__idx { opacity: .5; }
+
+/* ---- the open stagger ----------------------------------------------------
+   The rows rise a short distance as the shell fades in. The delay is written by
+   sidepanel.js as --sp-d, per row, because the stagger has to follow the RING's
+   order and the ring is rebuilt whenever the list wraps — a CSS nth-child would
+   number the buffer rather than the list.
+
+   Transform only, and only while opening: the ring's own scrolling writes the
+   lane's transform every frame, and a transition on the row underneath it would
+   turn each wrap into an 8px slide. Removed by the module once it has run. */
+.sp .sp__row { transform: translate3d(0, 14px, 0); opacity: 0; }
+.sp.is-open .sp__row {
+  transform: none;
+  opacity: 1;
+  transition: transform 520ms cubic-bezier(.22, 1, .36, 1) var(--sp-d, 0ms),
+              opacity   380ms ease var(--sp-d, 0ms);
+}
+/* once the stagger has played, the rows must be inert so scrolling is free */
+.sp.is-settled .sp__row { transition: none; }
+
+/* ---- reduced motion ------------------------------------------------------
+   scroll.js:30 sets its own EASE to 1 under this query, so the jump is already
+   a cut rather than a travel with no work here. What is left is the panel's own
+   motion: the stagger goes, the fade shortens to something that still reads as
+   a state change rather than a flash. The depth of field STAYS — it is not
+   motion, it is how the list is drawn. */
+@media (prefers-reduced-motion: reduce) {
+  .sp,
+  .sp.is-open { transition: opacity 120ms linear, visibility 0s linear 0s; }
+  .sp .sp__row,
+  .sp.is-open .sp__row { transform: none; opacity: 1; transition: none; }
+  .sp__marker { transition: none; }
+}

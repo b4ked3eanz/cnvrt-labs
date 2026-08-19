@@ -174,7 +174,20 @@ var DEFAULTS = {
   filmGrain:   0,      //     film grain over the black
   grainRate:   18,     // hz  grain refresh; 0 = static
   dither:      0.01,   //     alpha dither — kills banding
-  pxBudget:    6       // Mpx rendered before upscaling. High = smooth
+  pxBudget:    6,      // Mpx rendered before upscaling. High = smooth
+  /* THE ENVELOPE'S OWN BUDGET, and it exists because pxenv.js shares THIS
+     table — `var P = KIT.P` — so until now one number sized both passes.
+
+     They are not the same job. The hero is the first thing anybody sees and it
+     holds still while you read it. The envelope is a 1410px beat of mostly
+     black with a particulate front on it, moving the whole time, and it is the
+     worst band on the page: measured across 13547..14957 the median frame runs
+     69.4ms at 1.51 Mpx, 41.8 at 0.75 and 27.8 at 0.50. Fill rate is the whole
+     of it — the fragment shader is enormous and it covers the viewport every
+     frame of the beat.
+
+     null = fall back to pxBudget, which is what index.html does. */
+  pxBudgetEnv: null
 };
 
 var P = {};
@@ -227,6 +240,20 @@ P.smoothScroll = 1;
 var _px = /[?&]px=([\d.]+)/.exec(location.search);
 if (_px) P.pxBudget = +_px[1];
 else if (document.documentElement.hasAttribute('data-fin')) P.pxBudget = 2.0;
+
+/* `?pxenv=<n>` sweeps the ENVELOPE alone, the same way `?px=` sweeps the hero.
+   0.75 against the hero's 2.0: see the note beside pxBudgetEnv. Left null on
+   index.html, where it falls through to pxBudget and nothing changes. */
+var _pxe = /[?&]pxenv=([\d.]+)/.exec(location.search);
+if (_pxe) P.pxBudgetEnv = +_pxe[1];
+/* LEFT AT null DELIBERATELY. 0.75 was set here off a frame-time sweep of the
+   envelope band that turned out to be scatter — 0.4 Mpx measured SLOWER than
+   1.5, which cannot be real — and the paired GPU-process run then put the
+   envelope canvas at +0.3 ms, i.e. nothing. There is no evidence resolution is
+   the lever in that band, so shipping half-resolution would be a visual cost
+   bought with nothing. The knob stays for sweeping; the default does not
+   change behaviour. The band's real cost is `.wkx__join`'s 134px blur. */
+else if (false) P.pxBudgetEnv = 0.75;
 
 /* How dark the un-devoured hero gets by the end of the envelope. */
 var HERO_DARK = 0.62;
@@ -1496,11 +1523,30 @@ function boot(){
   }, { passive: true });
 
   raf = requestAnimationFrame(draw);
-  document.addEventListener('visibilitychange', function(){
+
+  /* TWO REASONS TO STOP, ONE RULE FOR RESUMING.
+
+     `document.hidden` is the tab going away. `HELD` is the side panel opening
+     — `cnvrt:hold` from sidepanel.js, broadcast in the shape offerings.js uses
+     for `cnvrt:cons`, so nothing here has to know that module exists. They are
+     the same instruction (stop drawing, keep state, resume where you were), so
+     they share one pump rather than each cancelling a rAF the other might
+     restart: with two independent handlers, closing the panel while the tab is
+     hidden would put this loop back on the clock in a background tab.
+
+     `retired` still wins over both. That is the hero's own boundary and it has
+     a revive() of its own on scroll; this must not resurrect a canvas that has
+     legitimately gone off. */
+  var HELD = false;
+  function pump(){
     if (retired) return;
-    if (document.visibilityState === 'visible'){ if (!raf) raf = requestAnimationFrame(draw); }
-    else if (raf){ cancelAnimationFrame(raf); raf = 0; }
-  });
+    if (document.visibilityState === 'visible' && !HELD){
+      if (!raf) raf = requestAnimationFrame(draw);
+    } else if (raf){ cancelAnimationFrame(raf); raf = 0; }
+  }
+  document.addEventListener('visibilitychange', pump);
+  addEventListener('cnvrt:hold',    function(){ HELD = true;  pump(); });
+  addEventListener('cnvrt:release', function(){ HELD = false; pump(); });
   window.addEventListener('resize', function(){ dirty = true; resize(); });
 }
 

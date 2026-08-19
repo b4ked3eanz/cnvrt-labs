@@ -225,7 +225,11 @@ function resize() {
   var dpr  = Math.min(window.devicePixelRatio || 1, 2);
   var rw = Math.max(1, Math.round(cssW*dpr));
   var rh = Math.max(1, Math.round(cssH*dpr));
-  var k  = Math.min(1, Math.sqrt(P.pxBudget*1e6 / Math.max(1, rw*rh)));
+  /* THE ENVELOPE'S BUDGET, NOT THE HERO'S. `P` is shader.js's live table and
+     `pxBudget` sizes the hero; this pass is the worst band on the page and can
+     afford far less. Falls back when unset, so index.html is untouched. */
+  var budget = P.pxBudgetEnv != null ? P.pxBudgetEnv : P.pxBudget;
+  var k  = Math.min(1, Math.sqrt(budget*1e6 / Math.max(1, rw*rh)));
   var w  = Math.max(1, Math.round(rw*k));
   var h  = Math.max(1, Math.round(rh*k));
   if (cv.width !== w || cv.height !== h) {
@@ -280,7 +284,34 @@ function beatAt(y) {
   return { envT: envT, frontY: frontY, stTop: stTop, gap: gap, raw: raw };
 }
 
+/* THE PARK SIGNAL, and it is checked BEFORE the loop re-arms itself.
+
+   `cnvrt:hold` is the side panel opening (sidepanel.js), broadcast the way
+   offerings.js broadcasts `cnvrt:cons`. It is the same instruction the
+   visibilitychange handlers elsewhere on this page act on — stop drawing, keep
+   your state, resume where you were — and this band is where it is worth the
+   most: measured over 13547..14957 the envelope costs 60.09 ms/tick of GPU
+   against 19.33 of main, the most expensive stretch on the page. None of it is
+   visible through a 34px backdrop blur.
+
+   Dropping the rAF rather than early-returning inside it, because the whole
+   point is to stop asking for frames — an early return still wakes the module
+   sixty times a second to decide it has nothing to do. park() as well as the
+   cancel, so the compositor drops the full-viewport layer too, exactly as the
+   note on park() below describes. */
+var HELD = false;
+addEventListener('cnvrt:hold', function () {
+  HELD = true;
+  if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  park();
+});
+addEventListener('cnvrt:release', function () {
+  HELD = false;
+  if (!raf) raf = requestAnimationFrame(draw);
+});
+
 function draw(now) {
+  if (HELD) { raf = 0; return; }
   raf = requestAnimationFrame(draw);
 
   var st = beatAt(SY.y);

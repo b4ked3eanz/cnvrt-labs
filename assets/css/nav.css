@@ -1,0 +1,278 @@
+/* ============================================================== THE NAV ===
+   Figma 979:2542 ("offerings"). The frame draws the bar TWICE — at y 20 and
+   at y 244 — and the two are not two rows: they are ONE component in two
+   states, `000` and `023`, which is the file's way of showing the counter
+   moving. Everything below is the single bar.
+
+   THE TWO BOXES THE BRIEF NAMES.
+
+     the full-width row   1880.002 x 29 at x 20 in a 1920 frame, i.e. the frame
+                          inset 20px a side. Auto-layout, space-between, three
+                          children: a 16px menu glyph, the content row, and a
+                          22x20 mark.
+     the 1600 row         the middle child, and 1600 is not a magic number —
+                          it is `--content-w` (hero.css:17), the column every
+                          other section on this site already sticks to.
+
+   16 + 64.5 + 1618 + 64.5 + 117 = 1880, which is exactly what space-between
+   resolves to at a 1920 stage. That is why the 1600 row reads as centred
+   without being centred, and why it is written as space-between rather than as
+   three measured offsets: at any other width the gaps flex and the row stays
+   put, which is the behaviour the auto-layout describes.
+
+   AND THE WHOLE ROW TRAVELS. This is not a bar pinned to the top — the two
+   rows in 979:2542 at y 20 and y 244 are two POSITIONS of one bar, not two
+   states of a counter. It starts inset 20 from the top and rides down the
+   viewport as the page scrolls, reaching the bottom-most inset exactly as the
+   footer ends. The digits are the same number said twice: the bar's height
+   down the screen IS the progress, and `000`..`100` is it in figures.
+
+   Travel is therefore `100vh - 20 - 29 - 20` = 1011px at a 1080 viewport, and
+   it is written by nav.js as a TRANSFORM. See the note there for why it is
+   rounded to whole pixels.
+   ========================================================================= */
+.topnav {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  top: 20px;
+  height: 29px;
+  display: flex;
+  align-items: center;          /* menu glyph at y 6.5 = (29-16)/2, mark at 4.5 */
+  justify-content: space-between;
+  /* SITE CHROME, AND THE ONE PLACE ON THIS PAGE WHERE A z-index IS THE RIGHT
+     ANSWER RATHER THAN A BUG.
+
+     wkexit.css:17 is the standing warning: `.wkx__rig` carried `z-index: 8`,
+     and because `.work__col` is deliberately NOT a stacking context that 8
+     resolved against the STAGE and put the pricing frame in front of the
+     shader. The rule that came out of it is that a z-index inside the stage is
+     almost always wrong, and DOM order is the z-order there.
+
+     This is the other case. `.topnav` is a direct child of <body> and
+     position:fixed, so it resolves against the ROOT stacking context and 50
+     means what it says. Nothing in the stage goes above 8. The loader is 9999
+     and therefore still covers this, which is correct — the bar has no business
+     being visible while the first-time work is held up. */
+  z-index: 50;
+  /* IT MOVES EVERY FRAME THE PAGE DOES, so unlike the rest of this site's
+     will-change (all of it gated behind `is-near`, because those layers are
+     only live for one band) there is no window to gate this to — the bar is on
+     screen and travelling for the whole document. The promoted layer is
+     1880x29, about 0.05 Mpx, which is nothing against the 9.02 Mpx stage. */
+  will-change: transform;
+  /* THE BAR IS MOSTLY NOTHING. It spans the full width but only four small
+     things in it are real, and a 1880x29 strip pinned over the hero would eat
+     every click along the top of the page — including the hero's own cards.
+     Off here, back on for the leaves that are actually hit. */
+  pointer-events: none;
+}
+.topnav__row { pointer-events: none; }
+.topnav__menu,
+.topnav__corner,
+.topnav__logo,
+.topnav__deck,
+.topnav__cta { pointer-events: auto; }
+
+/* ---- the two end glyphs --------------------------------------------------
+   Exported, not redrawn. menu.svg is three 1.6px round-capped strokes at
+   y 0.8 / 7.2 / 13.6; corner.svg is three filled triangles. Both are given
+   their own intrinsic box rather than a shared icon size — 16x16 and
+   22.002x20 are different assets and one global rule would stretch one. */
+/* THE MENU GLYPH IS A <button> AND THEREFORE NEEDS THE UA RESET, exactly as
+   `Deck` does below and for the identical measured reason: left alone Chrome
+   gives a button ~6px of side padding, a 2px border and a grey face, and this
+   bar is `space-between` — so a 16px glyph rendering at 30-odd would drag the
+   1618 row and the tail off the file's grid. It opens the side panel
+   (984:2879), which is why it stopped being an <img>: an image cannot be
+   focused, cannot be reached by keyboard, and announces nothing.
+
+   The 16x16 belongs to the IMG inside it now; the button is sized by it. */
+.topnav__menu {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.topnav__menu img { display: block; width: 16px; height: 16px; }
+.topnav__corner { display: block; width: 22.002px; height: 20px; }
+
+/* ---- the 1618 row --------------------------------------------------------
+   NOT `--content-w`. The site's column is 1600 and this row is 1618 - probed,
+   not guessed. Written as a literal so the divergence is visible: if it ever
+   goes back to matching the column, that is a decision somebody makes, not
+   something that happens silently because a token moved underneath it.
+
+   It HUGS at 22.5 - the logo lockup's height - rather than filling the 29, and
+   is centred in it ((29 - 22.5)/2 = 3.25, and the file has it at 3.2). Its
+   children are top-aligned, which is why the counter and `Deck` sit 4.3px above
+   the logo's own words rather than on their baseline. */
+.topnav__row {
+  flex: 0 0 auto;
+  width: 1618px;
+  align-self: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* ---- the tail, 990:3024 --------------------------------------------------
+   117 wide and the full 29 tall, its two children centred in it. The gap is
+   the remainder and not a chosen number: 117 - 85 - 22 = 10. */
+.topnav__tail {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+}
+
+/* ---- the lockup ----------------------------------------------------------
+   22.502x22.5 mark, 5px gap, then two words set in two different faces — the
+   file uses OT Marmo for `cnvrt` and OT Scholar for `labs`, both at 18/0.8,
+   with `labs` tracked -0.36. They are separate <span>s because they are
+   separate typefaces, not because of the 2.615px between them. */
+.topnav__logo {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+.topnav__mark { display: block; width: 22.502px; height: 22.5px; }
+.topnav__word {
+  display: flex;
+  align-items: flex-start;
+  gap: 2.615px;
+  color: #fff;
+  white-space: nowrap;
+}
+.topnav__cnvrt { font: 400 18px/.8 'OT Marmo',   Georgia, serif; }
+.topnav__labs  { font: 350 18px/.8 'OT Scholar', Georgia, serif;
+                 letter-spacing: -.36px; }
+
+/* ---- the right-hand cluster ----------------------------------------------
+   THE BUTTON IS NOT IN HERE ANY MORE. 979:2688 leaves this holding only the
+   counter and `Deck` - 30 + 84 + 39 = 153 - and moves Contact into the tail.
+   The 84 gap is unchanged and is still measured from the digits' RIGHT edge,
+   which is what keeps `Deck` still while the number changes width. */
+.topnav__end {
+  display: flex;
+  align-items: flex-start;
+  gap: 84px;
+}
+
+/* `Deck` IS A <button>, so the user agent's own button styling has to come off
+   first. Left on, Chrome gives it ~6px of side padding, a border and a grey
+   face: measured, it rendered 53.63 x 18.8 against the file's 39 x 13, and
+   because the cluster is RIGHT-aligned that 14.63px of slack pushed the digits,
+   `Deck` and the pill 11.75px to the left of where 979:2542 puts them. The
+   cluster's right edge stayed correct at 1600 throughout, which is what made
+   the cause obvious. */
+.topnav__deck {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* THE TYPE, AND THE BOLD THAT DOES NOT EXIST.
+
+   The file asks for NeueMontreal-Bold 16 at 0.32 tracking and leading 0.8,
+   which is 12.8px. `fonts.css` ships ONE Neue Montreal face, weight 500. This
+   is settled elsewhere on the site — faq.css:158 and footer.css:235 carry the
+   full reasoning — and the settled answer is: declare 700 so the day a real
+   NeueMontreal-Bold.woff2 lands it resolves on its own, and turn synthesis OFF
+   so Chrome does not smear the 500 outline wider in the meantime. A fake bold
+   is worse than the substitution it was meant to stand in for. */
+.topnav__pct,
+.topnav__deck,
+.topnav__cta {
+  font: 700 16px/12.8px 'Neue Montreal', sans-serif;
+  font-synthesis-weight: none;
+  font-synthesis: none;                /* older Chrome/Safari spelling */
+  letter-spacing: .32px;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* THE COUNTER, AND WHY IT HAS A FIXED BOX.
+
+   Figma gives `000` a width of 33 and `023` a width of 30, and puts them at
+   x 1275 and x 1278 — so the LEFT edge moves and the right edge is 1308 in
+   both. That is the whole reason `Deck` can be at 1392 in both states: the
+   cluster is measured from the digits' right edge, not their left.
+
+   Reproduced as a right-aligned 33px box, which is the file's own geometry AND
+   the only version that is safe to animate. Left to size itself, the counter
+   would be re-measured on every tick and would shove `Deck` and the button
+   sideways by a pixel or three all the way down the page — the file only shows
+   two frozen states, so it never has to answer for that.
+
+   opacity .5 is the file's (`opacity-50`); the digits read grey against Deck's
+   white in the render because of it, not because of a different colour. */
+.topnav__pct {
+  width: 33px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: .5;
+}
+
+/* ---- the Contact pill ----------------------------------------------------
+   85x29, radius 7. THE SAME BUTTON AS `.footer__cta`, from the same file and
+   the same design system: same 29 height, same radius 7, same 16/12.8 at 0.32.
+   footer.css:207 records that one as probed at `cornerSmoothing: 1.0` — a
+   SQUIRCLE — which is why this carries `data-squircle="7" data-smoothing="1"`
+   and not `border-radius`. get_design_context returns `rounded-[7px]` for it
+   and that is the codegen flattening a squircle into a plain radius; at r7 on
+   a 29px box the difference is small but it is visible, and the site already
+   owns the machinery to do it properly (squircle.js).
+
+   THE STROKE IS NOT IN THE CODEGEN AT ALL. It comes back as
+   `bg-[rgba(0,0,0,0)] rounded-[7px]` with no border, and the render plainly has
+   one. Measured off Figma's own 85x29 export, against the #141414 ground:
+
+       top    83  -> +0.268      just inside the top    13 -> -0.030
+       left   82  -> +0.264      ...fading to 0 over ~10px
+       bottom 69  -> +0.209      just inside the bottom 26 -> +0.026
+       right  70  -> +0.213      centre                 20 ->  0.000
+
+   So: a light rim all round, brighter on the top and left than the bottom and
+   right; a dark inset falling away from the top edge; a light one rising to the
+   bottom edge; and a fill that is genuinely transparent — the centre reads the
+   page ground exactly, which is also why the codegen's rgba(0,0,0,0) is right
+   even though everything around it was wrong. That is the glass material's
+   bevel, the same thing footer.css:222 describes as "the GLASS material's rim".
+
+   `.footer__cta` uses .28/.14 for its top and bottom. These are .27/.21,
+   measured on THIS button, and the bottom is the real difference — this one is
+   lit more evenly. */
+.topnav__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 29px;
+  padding: 0 12px;              /* 12 + 61 + 12 = 85, the file's own width */
+  background: transparent;
+  box-shadow:
+    inset  0    1px  0 rgba(255, 255, 255, .27),
+    inset  1px  0    0 rgba(255, 255, 255, .26),
+    inset  0   -1px  0 rgba(255, 255, 255, .21),
+    inset -1px  0    0 rgba(255, 255, 255, .21),
+    inset  0   11px 11px -11px rgba(0,   0,   0,   .30),
+    inset  0  -11px 11px -11px rgba(255, 255, 255, .05);
+  cursor: pointer;
+}
+
+/* ---- reduced motion ------------------------------------------------------
+   Nothing here animates, so there is nothing to switch off — the counter is a
+   readout of where the page already is, not a motion. Left deliberately empty
+   so the next person does not go looking for the branch. */
