@@ -1,0 +1,403 @@
+/* ============================================================================
+   SECTION 4 — "studio", Figma 903:15880.
+
+   THE FIGMA FRAME IS A SPEC SHEET, NOT A SECTION. 903:15880 holds two copies
+   of the same row — focus on line 1 (903:15746) and focus on line 2
+   (903:15811) — plus `image 11164`, a screenshot of the easing panel. There is
+   no 1920x1080 "studio" frame anywhere in the file.
+
+   Which is why --st-top exists. The `stufio` frame is 1920x576 and it is a
+   CROP: the dashed rectangle inside it is 636 tall and the dashed vertical is
+   797, both authored against something taller than 576. Solve each for
+   symmetry inside a 1080 panel and you get 246, 252.5 and 268.5; 252 is the
+   value that sits inside all three. Derived, not dialled.
+   ==========================================================================*/
+
+/* ---------------------------------------------------------------- spacer ---
+   `.studio` is a plain in-flow spacer, exactly as `.work` is: it supplies
+   scroll length and the #studio anchor, nothing visible. The visible panel
+   lives in the shared stage, which is position:fixed and out of flow.
+
+   No pin here — the focus ladder rides the stage's own travel — so the whole
+   budget is the runway that carries studio's 1080 panel off the top at
+   LANDED = 0.60: 1080 / 0.6 = 1800. */
+.studio {
+  position: relative;
+  height: 1800px;
+  background: transparent;
+}
+
+/* ----------------------------------------------------------------- panel ---
+   Third panel on the shared stage. top:2160px is the ENTIRE offset, the same
+   way .work__col's top:1080px is.
+
+   2450 IS A SPLICE POINT. Studio is not the section after work — the panel
+   work transforms into goes between them. Moving studio is this number,
+   STAGE_3 in studio.js, and the stage's own height in offerings.css.
+
+   IT WAS 2160, WHICH PUT STUDIO'S TOP EXACTLY ON THE FOLD at the moment the
+   pricing frame finishes forming: --sec2-y is -1080 there, so studio's top
+   (stage y 2160) sat at viewport 1080. 2450 is that plus HERO_GAP, the 290
+   design px the envelope's front leads the section it hands off to. With it,
+   the front is born on the pricing frame's bottom edge at the first frame of
+   the beat and draws nothing, and alpha reaches 0 on the same frame studio's
+   top lands on the screen top. Derived from the gap, not chosen. */
+.studio__col {
+  /* THE BAND'S TOP, and it is 231 — the same number studio.js carries.
+     252 was the old 1080 frame's. The file's `stufio` frame (951:2879 inside
+     952:2990) is 824 tall and the band came up 21px with it. studio.js was
+     corrected to 231 and THIS WAS NOT, so the construction drew at the file's
+     y and every piece of content sat 21px below it — measured against Figma's
+     own render, the heading's ink band at 381..431 against the file's 360..410
+     and all three list lines the same 21 out.
+     Derived three ways from the file, nothing nudged: the heading is authored
+     at y 347 and sits at +116, `Not everyone` at 422 and sits at +191, the
+     list at 452 and sits at +221. 347-116 = 422-191 = 452-221 = 231. */
+  --st-top: 231px;
+  --st-line: rgba(255,255,255,.2);   /* kept for the HUD ticks and brackets */
+  /* `image 11164`, the one pic in the Figma frame. x1=0 is the vertical
+     departure tangent (the snap); y2=1.14 IS the overshoot. Focus bit ONLY —
+     the construction lines use section 2's curve. */
+  --st-ease: cubic-bezier(0, .93, .15, 1.14);
+  position: absolute;
+  top: 2450px;
+  left: 0;
+  width: 1920px;
+  /* 824, THE FRAME'S OWN HEIGHT — not 1080. The wrapper 952:2990 is 1837 tall
+     and holds exactly 824 + 1013, so studio's bottom edge IS the faq's top
+     edge with nothing between them. Held at 1080 this panel painted 256px of
+     itself over the faq's first 256px and broke every vertical at the seam. */
+  height: 824px;
+}
+
+/* ------------------------------------------------------------------ head ---
+   Figma 903:15765, 424x67 at (260,116). Neue Montreal 500 56/67.2. */
+.studio__head {
+  position: absolute;
+  left: 260px;
+  top: calc(var(--st-top) + 116px);
+  width: 424px;
+  height: 67px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 56px/67.2px 'Neue Montreal', sans-serif;
+  letter-spacing: -0.56px;
+  color: #fff;
+}
+/* 903:15767 is a 44x52 wrapper with 8px of top padding round a 44x44 instance,
+   which is what sits the mark 4px below the optical centre of the line. */
+.studio__faceid { width: 44px; height: 44px; display: block; flex: 0 0 auto; }
+.studio__faceid img { width: 44px; height: 44px; display: block; }
+
+/* ----------------------------------------------------------------- alert ---
+   903:15771. THREE stacked copies of the whole 36x36 box: base, 4px-blur over
+   SCREEN, 25px-blur over LINEAR_DODGE. Each copy carries its own 2px inside
+   stroke, so the blurred ones contain the red square as well as the glyph —
+   the glow is the box, not just the mark.
+
+   LINEAR_DODGE IS `plus-lighter`. `linear-dodge` is not a CSS value: the
+   browser drops it as invalid and composites normal, and the outer glow ships
+   silently missing. plus-lighter is already used in this codebase for the
+   hero's logo strip — and the hero's rule comes with it. It needs an unbroken
+   path to what it blends against, so nothing between this and the panel may
+   open a stacking context. Both Figma glow frames are opacity<1 PLUS a blend
+   mode, which isolates the group in Figma; `isolation` reproduces that on the
+   layer itself rather than by wrapping the whole alert. */
+.studio__alert {
+  position: absolute;
+  left: 965px;
+  top: calc(var(--st-top) + 135px);
+  width: 36px;
+  height: 36px;
+}
+.studio__alert-l {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;          /* strokeAlign: INSIDE */
+  border: 2px solid #FF2C19;
+  background: url(../img/icons/st-alert.svg) center / 24px 24px no-repeat;
+}
+.studio__alert-l.is-g1 { opacity: .6; filter: blur(4px);
+                         mix-blend-mode: screen;       isolation: isolate; }
+.studio__alert-l.is-g2 { opacity: .6; filter: blur(25px);
+                         mix-blend-mode: plus-lighter; isolation: isolate; }
+
+/* ------------------------------------------------------------------ note ---
+   903:15778. OT Marmo 450 16/16, +0.32 tracking, layer opacity .7. */
+.studio__note {
+  position: absolute;
+  left: 965px;
+  top: calc(var(--st-top) + 191px);
+  width: 109px;
+  height: 16px;
+  margin: 0;
+  opacity: .7;
+  font: 450 16px/16px 'OT Marmo', serif;
+  letter-spacing: .32px;
+  color: #fff;
+  /* natural width is 109.17 against Figma's 109 box — it wraps on the 0.17 */
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ list ---
+   903:15758, 505x163 at (965,221).
+
+   THREE ROWS ON AN EVEN 60px PITCH. Figma's middle row reads 283.5 to our 281;
+   that 2.5px is auto-layout slop from a 55-tall padded wrapper on the
+   unfocused row, and an even pitch reproduces the block's height exactly at
+   both ends — 221 top, 341 + 43.2 = 384.2 bottom, against the frame's 163.
+
+   The slots are FIXED. That is the point: lines 1 and 3 cannot move when line
+   2 grows, which is what Figma shows — their tops are 221 and 341 in BOTH
+   states. */
+.studio__list {
+  position: absolute;
+  left: 965px;
+  top: calc(var(--st-top) + 221px);
+  width: 505px;
+  height: 163.2px;
+}
+/* TWO ELEMENTS PER ROW, and the split is load-bearing.
+
+   `.studio__line` is the SLOT and is never transformed. `textreveal.js` bakes
+   each mask from its target's getBoundingClientRect(), which on a scaled
+   element returns the SCALED box — so with the transform on the slot, line 1
+   (focused from load) would bake a mask 10% too large and offset. The span
+   inside carries the scale instead, and the slot the reveal measures stays at
+   its layout size forever.
+
+   The slot is 48 tall and 600 wide so the focused span — 47.52 tall, ~555
+   wide — never leaves it and is never clipped by the reveal's mask. Figma's
+   own list frame is 505 wide with a 562-wide focused line overflowing it, and
+   903:15758 does not clip, so overflowing the nominal column is the file's
+   behaviour too. */
+.studio__line {
+  position: absolute;
+  left: 0;
+  width: 600px;
+  height: 48px;
+}
+.studio__line > span {
+  display: block;
+  /* 2.4 centres the 43.2 line in the 48 slot; the extra 1 is a BASELINE NUDGE.
+     Figma's node coordinates and Figma's own render disagree by 1px on where
+     these baselines land — the head and the note match its render exactly at
+     the node coordinate, the list sits 1px high. Measured, not guessed: a 2-D
+     alignment search on both focus states put every list row at its minimum
+     with dy=+1, and the nudge took the band diff from 2.31%/2.79 to
+     2.16%/2.53. The list FRAME stays on Figma's 221 — only the type moves. */
+  margin: 3.4px 0 1.4px;
+  font: 350 32px/43.2px 'OT Scholar', serif;
+  letter-spacing: -0.64px;
+  color: #fff;
+  opacity: .8;
+  white-space: nowrap;
+  /* the focus grows about the row's own left edge and vertical middle */
+  transform-origin: left center;
+}
+/* FIGMA'S OWN ROW TOPS: 221 / 283.5 / 341.
+
+   The first pass used an even 60px pitch (221/281/341) on the argument that it
+   reproduced the block's 163 height exactly. That argument was wrong — the
+   block height depends only on the first row's top and the last row's bottom,
+   so Figma's irregular 62.5/57.5 pitch gives the same 163.2. The even pitch
+   bought nothing and cost 2.5px on the middle row, which the diff found as a
+   4px ink offset. Figma's numbers, then.
+
+   Slot tops are each row top less the 2.4 that centres the 43.2 line in the
+   48-tall slot. */
+.studio__line[data-i="0"] { top: -2.4px; }
+/* Figma sets this one 400 and the other two 350. OT Scholar has ONE face in
+   fonts.css, so both resolve to it and the distinction cannot be reproduced —
+   it costs 1.7% on this line's width (297.8 against Figma's 303). Lines 1 and
+   3 match to 0.4%. The weight is kept declared so it comes right for free if
+   the other faces are ever added. */
+.studio__line[data-i="1"] { top: 60.1px;  }   /* 283.5 - 221 - 2.4 */
+/* THE FOCUSED LINE WANTS A FACE THE SITE DOES NOT HAVE. The file sets it
+   `OTScholarUnlicensedTrial-Book` at weight 400 where the other two are
+   `-Regular` at 350; `fonts.css` carries exactly one OT Scholar, the Regular,
+   so 400 falls back to it. Measured against the file's own box widths the two
+   Regular lines land at -0.2% and -0.4% while this one is -1.9% (327.5 against
+   334) — which is the Book face missing, and nothing else. Left at 400 so the
+   day `OTScholarUnlicensedTrial-Book.woff2` is added at 400 it just resolves.
+   The three OT Marmo weights in fonts.css are genuinely three faces, so this
+   is a gap in the asset set, not in how it is wired. */
+.studio__line[data-i="1"] > span {
+  font-weight: 400;
+  /* same reason as .faq__q: OT Scholar ships one face and 400 is Book's
+     weight, so without this Chrome fakes the bold on the focused line. */
+  font-synthesis-weight: none;
+  font-synthesis: none;
+}
+.studio__line[data-i="2"] { top: 117.6px; }
+
+/* ---------------------------------------------------------- construction ---
+   Section 2's treatment, studio's coordinates. Generated in studio.js — the
+   geometry is derived from the tangent points and the column, not traced.
+
+   The ease pic is NOT for these. It belongs to the focus bit only; these use
+   the same curve section 2's construction uses. */
+.stcons {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1920px; height: 824px;    /* the frame's own height — see .studio__col */
+  overflow: visible;          /* the arcs bleed 20px past each edge, and
+                                 Line 283 runs 93px past the bottom on purpose */
+  pointer-events: none;
+}
+/* THE STROKE IS PLAIN WHITE AND THE FIELD CARRIES THE LEVEL. It used to be a
+   flat rgba(...,.2) with no field at all, so studio had none of section 2's
+   behaviour: it could not settle to 8% and the cursor did nothing. The mask
+   below supplies .20 while drawing, then .30 under the pointer and .08 away
+   from it — put the .2 back on the stroke as well and the two multiply to 4%. */
+.stcons__line {
+  stroke: #fff;
+  stroke-width: 1;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+/* THE FILE'S OWN DASHES, and they are not all the same. Line 283 (x 720) is
+   4/6; Line 261 and Line 284 (x 260 and 1660) are 4/5. The `--edge` rule comes
+   second so it wins on the two that carry both classes. */
+.stcons__vert       { stroke-dasharray: 4 6; stroke-dashoffset: 2px; }
+.stcons__vert--edge { stroke-dasharray: 4 5; }
+/* THE PHASE, not the pattern. With the visible line authored top-down the
+   period and duty already match the file exactly — 4 on 5 off, in the right
+   column — but every dash still landed 2px low against Figma's render. The
+   offset is free here: the draw-on animates the reveal MASK's dashoffset, not
+   this one, so setting it costs nothing and is not fighting the animation. */
+.stcons__vert--edge { stroke-dashoffset: 2px; }
+
+/* The reveal masks: a fat white stroke of the same path, dash-animated by
+   studio.js, wiping the dashed line in. White is opaque in a luminance mask. */
+.stcons__reveal {
+  stroke: #fff;
+  stroke-width: 8;
+  fill: none;
+}
+
+/* the glow, while the lines are drawing — section 2's, at section 2's strength */
+.studio__col.is-drawing .stcons { filter: drop-shadow(0 0 6px rgba(255,255,255,.7)); }
+
+/* THE OPACITY FIELD — section 2's, and studio never had one. Both stops sit at
+   the file's own .20 while the lines draw, so the construction arrives flat and
+   at full strength; on settle they split into the resting level and the one the
+   cursor carries. The gradient's centre is moved by pointermove in studio.js,
+   which is what makes the spotlight exact at both ends rather than a compromise
+   between them. */
+.stcons__stop      { transition: stop-opacity 700ms ease; }
+.stcons__stop--in  { stop-color: #fff; stop-opacity: .20; }
+.stcons__stop--out { stop-color: #fff; stop-opacity: .20; }
+.studio__col.is-settled .stcons__stop--in  { stop-opacity: .30; }
+.studio__col.is-settled .stcons__stop--out { stop-opacity: .08; }
+
+/* the marks pop in last, and they are #D9D9D9 at full strength — they are not
+   construction lines and do not carry the lines' 20% */
+.stcons__cross {
+  fill: #D9D9D9;
+  opacity: 0;
+  transform: scale(.4);
+  transform-origin: 3px 3px;
+  transform-box: fill-box;
+}
+.studio__col.is-marked .stcons__cross { opacity: 1; transform: scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stcons, .studio__col.is-drawing .stcons { filter: none; }
+  .stcons__cross { transition: none !important; }
+}
+
+/* ----------------------------------------------------------------- focus ---
+   EVERY value in Figma's focus delta is exactly 1.1x — font-size 32 -> 35.2,
+   letter-spacing -0.64 -> -0.704, line-height 43.2 -> 47.52. That is not three
+   values chosen, it is one layer scaled. So it is a transform, never an
+   animated font-size: identical result, no relayout, and the overshoot curve
+   does not thrash layout 60 times a second.
+
+   The ease is `image 11164`, the one pic in the Figma frame:
+   cubic-bezier(0, .93, .15, 1.14). x1 = 0 is the vertical departure tangent —
+   the snap. y2 = 1.14 IS the overshoot; it is already in the curve and must
+   not be added again on top. */
+.studio__line > span {
+  transition: transform .42s var(--st-ease), opacity .42s var(--st-ease);
+}
+.studio__line.is-focus > span { transform: scale(1.1); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .studio__line > span { transition: none; }
+}
+
+/* ------------------------------------------------------------------- HUD ---
+   One instrument, moved. The user chose the FULL RE-POP over a travelling
+   rail, so this never slides between rows: it leaves the old one and arrives
+   at the new one.
+
+   `top` is the focused row's centre and is NOT transitioned — the move happens
+   while the thing is invisible, which is the whole point of the re-pop.
+
+   x is Figma's literally; y is derived from the row centre. The file's two
+   hand-placed positions are 55px apart while the rows are 60 apart, so
+   transcribing both and guessing the third would drift 10px by line 3. */
+.studio__hud {
+  position: absolute;
+  left: 0;
+  top: 494.6px;              /* row 0's centre; studio.js writes this */
+  width: 1920px;
+  height: 0;
+}
+.studio__hud > * {
+  position: absolute;
+  transition: transform .42s var(--st-ease),
+              opacity   .42s var(--st-ease),
+              filter    .42s var(--st-ease);
+}
+/* the right-hand parts are the same asset at 180deg, which is what the file
+   does — so their translate has to COMPOSE with the rotation, not replace it,
+   and inside a rotated frame a positive translateX moves LEFT on screen. That
+   is why one `is-out` rule below serves both sides with the same sign. */
+.studio__hud .st-r { transform: rotate(180deg); }
+
+.studio__hud-br { width: 10px; height: 62px; margin-top: -31px; }
+.studio__hud-br.st-l { left: 854px; }
+.studio__hud-br.st-r { left: 1621.72px; }
+
+.studio__hud-tick { width: 44px; height: 1px; margin-top: -0.5px;
+                    background: rgba(255,255,255,.4); }
+.studio__hud-tick.st-l { left: 889px; }
+.studio__hud-tick.st-r { left: 1553px; }
+
+/* ONE MERGED UNION PATH, exported — the four dots meet at cusps in the centre
+   and four separate discs do not reproduce that at 4.7px. See
+   ref/studio-preflight.md correction B. */
+.studio__hud-dot { width: 4.72px; height: 4.72px;
+                   background: url(../img/icons/st-dots.svg) 0 0 / 4.72px 4.72px no-repeat; }
+.studio__hud-dot.st-l { left: 906px; }
+.studio__hud-dot.st-r { left: 1575px; }
+.studio__hud-dot.is-up { margin-top: -59.86px; }   /* -57.5 - 4.72/2 */
+.studio__hud-dot.is-dn { margin-top:  55.14px; }   /*  57.5 - 4.72/2 */
+
+.studio__hud-br { opacity: .5; }
+.studio__hud-tick { opacity: .4; }
+.studio__hud-dot { opacity: 1; }
+
+/* THE OUT STATE — blurred, pulled inward toward the text, gone.
+   Retract runs to it in 140ms on an ease-in; emerge runs FROM it over 420ms on
+   the ease pic, whose y2 = 1.14 supplies the overshoot. */
+.studio__hud.is-out > * {
+  opacity: 0;
+  filter: blur(6px);
+  transition-duration: .14s;
+  transition-timing-function: cubic-bezier(.4, 0, 1, 1);
+}
+.studio__hud.is-out .st-l { transform: translateX(18px); }
+.studio__hud.is-out .st-r { transform: rotate(180deg) translateX(18px); }
+
+/* used for one frame when the focus jumps more than a row: snap to the out
+   state at the destination without animating the retract we have no time for */
+.studio__hud.is-snap > * { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .studio__hud > * { transition: none; filter: none; }
+}

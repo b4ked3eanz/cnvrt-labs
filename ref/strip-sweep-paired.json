@@ -1,0 +1,379 @@
+{
+ "rows": [
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 96,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 92.2,
+     "p95": 156.1,
+     "worst": 269
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 41.4,
+     "p95": 74.1,
+     "worst": 159
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "1  work bloom off",
+   "off": "f-glow",
+   "canary": 36,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 81.6,
+     "p95": 166.3,
+     "worst": 197
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 83.5,
+     "p95": 111.4,
+     "worst": 180
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 45,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 110.3,
+     "p95": 257.7,
+     "worst": 306
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 81.7,
+     "p95": 124.4,
+     "worst": 251
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "2  + screen bloom",
+   "off": "f-glow,f-sglow",
+   "canary": 52,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 69.7,
+     "p95": 120.5,
+     "worst": 140
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 69.3,
+     "p95": 92.4,
+     "worst": 161
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 43,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 97.3,
+     "p95": 192.3,
+     "worst": 228
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 74.9,
+     "p95": 115.4,
+     "worst": 236
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "3  + every filter",
+   "off": "blur",
+   "canary": 42,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 39.7,
+     "p95": 70.2,
+     "worst": 76
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 35.1,
+     "p95": 55.7,
+     "worst": 82
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 24,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 100.8,
+     "p95": 209.6,
+     "worst": 244
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 72.9,
+     "p95": 133.1,
+     "worst": 280
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "4  + shadow/clip/mask",
+   "off": "blur,shadow,clip",
+   "canary": 22,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 7,
+     "p95": 21.6,
+     "worst": 28
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 20.5,
+     "p95": 22.4,
+     "worst": 27
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 16,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 76.6,
+     "p95": 118.1,
+     "worst": 138
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 42,
+     "p95": 87.2,
+     "worst": 154
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "5  + all WebGL modules",
+   "off": "blur,shadow,clip,m-shader,m-prwave,m-three,m-pxenv,m-ftrstars,m-ftrlens",
+   "canary": 26,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 14.4,
+     "p95": 35.6,
+     "worst": 40
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 39.6,
+     "p95": 49.6,
+     "worst": 74
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 18,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 89.1,
+     "p95": 205.3,
+     "worst": 248
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 74.9,
+     "p95": 124.1,
+     "worst": 245
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "6  + blend modes",
+   "off": "blur,shadow,clip,m-shader,m-prwave,m-three,m-pxenv,m-ftrstars,m-ftrlens,blend",
+   "canary": 24,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 7,
+     "p95": 18,
+     "worst": 25
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 20.9,
+     "p95": 27.6,
+     "worst": 36
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 18,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 76.8,
+     "p95": 111,
+     "worst": 119
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 35.5,
+     "p95": 62.8,
+     "worst": 117
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "7  + the ink masks",
+   "off": "blur,shadow,clip,m-shader,m-prwave,m-three,m-pxenv,m-ftrstars,m-ftrlens,blend,m-textreveal",
+   "canary": 21,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 7,
+     "p95": 15.2,
+     "worst": 20
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 26.2,
+     "p95": 36,
+     "worst": 85
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 32,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 103.3,
+     "p95": 222.9,
+     "worst": 327
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 41.7,
+     "p95": 101,
+     "worst": 239
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "8  bare DOM",
+   "off": "blur,shadow,clip,m-shader,m-prwave,m-three,m-pxenv,m-ftrstars,m-ftrlens,blend,m-textreveal,canvas,wc,bdf",
+   "canary": 21,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 7,
+     "p95": 8,
+     "worst": 9
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 7.3,
+     "p95": 14.7,
+     "worst": 19
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on (repeat)",
+   "off": "",
+   "canary": 18,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 79.6,
+     "p95": 107.2,
+     "worst": 132
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 41.5,
+     "p95": 91,
+     "worst": 147
+    }
+   },
+   "errText": []
+  }
+ ],
+ "bands": {
+  "offerings-sec2": [
+   1217,
+   3017
+  ],
+  "work-pin": [
+   3600,
+   9600
+  ],
+  "pricing-turn": [
+   10037,
+   14087
+  ],
+  "full-page": [
+   0,
+   19098
+  ]
+ }
+}

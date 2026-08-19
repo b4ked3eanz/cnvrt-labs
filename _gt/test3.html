@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>knob sweep</title>
+<style>
+  html,body{margin:0;background:#07080a;color:#fff;font:11px/1.4 monospace}
+  .bg{position:fixed;inset:0;background:url(../assets/img/bg.jpg) 50% 40%/cover}
+  .grid{position:fixed;inset:0;background-image:
+     linear-gradient(to right,rgba(255,255,255,.22) 0 1px,transparent 1px),
+     linear-gradient(to bottom,rgba(255,255,255,.22) 0 1px,transparent 1px);
+     background-size:14px 14px}
+  .checker{position:fixed;left:0;right:0;top:300px;height:180px;
+     background-image:repeating-linear-gradient(90deg,#fff 0 10px,#000 10px 20px)}
+  .wrap{position:relative;padding:24px 0 0 24px;display:grid;
+        grid-template-columns:520px 520px;gap:36px 40px;width:1100px}
+  .cell{position:relative}
+  .cap{position:absolute;left:0;top:-16px;white-space:nowrap;text-shadow:0 1px 2px #000}
+  .card{position:relative;width:500px;height:108px;padding:1px;
+        background:linear-gradient(180deg,rgba(33,33,31,.62),rgba(23,23,23,.68))}
+  .edge{position:absolute;inset:0;z-index:3;pointer-events:none;
+        background:linear-gradient(180deg,rgba(114,114,114,.6),rgba(0,0,0,.5))}
+  .body{position:relative;z-index:4;padding:6px 10px;font:32px/1.35 Georgia,serif}
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div><div class="checker"></div>
+<div class="wrap" id="w"></div>
+<script src="../assets/js/squircle.js"></script>
+<script src="glass.js"></script>
+<script>
+window.__out = (function () {
+  var SETS = [
+    ['A r.8 d100 disp1 clamp.92', {refraction:.8, depth:100, dispersion:1, frost:1.7}],
+    ['B r.8 d100 disp1 clamp0',   {refraction:.8, depth:100, dispersion:1, frost:1.7, edgeClamp:0}],
+    ['C r.45 d100 disp.4 clamp.92',{refraction:.45, depth:100, dispersion:.4, frost:1.7}],
+    ['D r.45 d100 disp.4 clamp0',  {refraction:.45, depth:100, dispersion:.4, frost:1.7, edgeClamp:0}],
+    ['E r.8 d100 disp0 clamp.92',  {refraction:.8, depth:100, dispersion:0, frost:0}],
+    ['F r.8 d100 disp0 clamp0',    {refraction:.8, depth:100, dispersion:0, frost:0, edgeClamp:0}]
+  ];
+  var w = document.getElementById('w'), out = {n:0, ms:0};
+  var SQ = window.CNVRT_SQUIRCLE;
+  var p = SQ.path(500, 108, [16,16,4,4], 1);
+  var t0 = performance.now();
+  SETS.forEach(function (s, k) {
+    var cell = document.createElement('div'); cell.className = 'cell';
+    cell.innerHTML = '<div class="cap">' + (k+1) + '. ' + s[0] + '</div>' +
+      '<div class="card" id="c' + k + '"><span class="edge"></span>' +
+      '<div class="body">Design and GTM partner</div></div>';
+    w.appendChild(cell);
+    var el = cell.querySelector('.card');
+    el.style.clipPath = 'path("' + p + '")';
+    try {
+      var r = CNVRT_GLASS.apply(el, Object.assign({path:p, lightAngle:-45,
+        lightIntensity:.8, splay:.98, rimWidth:1.5}, s[1]));
+      out['s' + k] = r && {band:r.maps.BAND, str:r.maps.STR, max:r.maps.stats.maxShift,
+                           clipped:r.maps.stats.clipped, bytes:r.maps.map.length};
+      out.n++;
+    } catch (e) { out.err = String(e); }
+  });
+  out.ms = Math.round(performance.now() - t0);
+  window.__out2=out;
+})();
+</script>
+</body></html>

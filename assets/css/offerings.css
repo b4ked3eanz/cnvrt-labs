@@ -1,0 +1,437 @@
+/* ============================================================================
+   cnvrt run 4 — SECTION 2 ("offerings")
+   Source of truth: Figma B1cmOLvPovPPNLZUWg0I5s, node 820:14438.
+   Design frame 1920x1080, clipsContent: true. Column 1400, centred (260..1660).
+   Updated to node 851:15112 — the frame grew from 802 to 1080 and every child
+   moved down by exactly 201px. x is unchanged.
+
+   Every position below is the literal Figma coordinate. x is measured from the
+   column's left edge (Figma x - 260); y is measured from the frame's top edge,
+   because that is how the file itself is laid out — the text sits in frame
+   space and only the construction hangs off the column's own origin at y=439.
+
+   The construction lines are generated in assets/js/offerings.js from the
+   Fibonacci/35-34 math — see the note at the top of that file.
+   ==========================================================================*/
+
+.offerings {
+  position: relative;
+  z-index: 2;              /* over the fixed hero panel — but UNDER #env */
+  /* One viewport to arrive in — it rises at its natural speed, in step with the
+     shader — plus the runway the 0.60 phase needs to carry the 1080px frame off
+     the top: 1080 / 0.6 = 1800. Change LANDED, change the second term. */
+  height: calc(100vh + 1800px);
+  /* NO FILL, deliberately. Behind this sits either the shader's own black
+     (#141414, the floor the fragment shader writes) while the envelope runs, or
+     the body's identical #141414 once it has retired — so the section looks the
+     same either way, and it never has an opaque surface with which to cover the
+     effect. The section's whole box is always at least HERO_GAP below the front
+     as well, so what shows through is always devoured black, never live hero. */
+  background: transparent;
+}
+
+/* The 1920x1080 Figma frame. clipsContent: true is the whole reason the
+   construction reads as a crop of something larger — the rectangles and the
+   spiral both run past y=1080 and get cut. */
+/* PINNED, exactly like .hero__panel — and for exactly the same reason.
+
+   This frame used to sit in normal flow with a transform on top, which is the
+   one arrangement scroll.js says cannot work: the compositor moves it by the
+   real scrollY instantly while script writes the transform a frame later, so
+   its visual position carries the difference between the two and changes every
+   frame. Measured, it juddered by 204px on a scroll jump. Feeding the transform
+   raw scrollY instead of the eased value only shrank the error, it did not
+   remove it — the write still lands a frame after the compositor has moved.
+
+   position:fixed removes the race outright. Pinned, the frame does not move
+   with the document AT ALL, so --sec2-y is not a correction against native
+   scroll, it IS the whole position: the section's distance from the top of the
+   screen, written straight from SY. One clock for the hero, the shader front
+   and this, so none of them can tear against each other.
+
+   .offerings above is now a plain spacer — it supplies the scroll length and
+   nothing else. */
+.offerings__frame {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-width: calc(var(--content-w) + 80px);
+  /* THREE frames, not one. This element is the shared STAGE: section 2 occupies
+     y 0..1080, section 3 y 1080..2160 and studio y 2160..3240, and the only
+     clip is this one — at the top of section 2 and the bottom of studio, which
+     is where the design wants a clip.
+
+     It used to be 1080, and that 1080 was a boundary three things had to cross
+     and could not: section 2's construction runs to frame y=1279, section 3's
+     verticals are authored from y=-441, and section 3's screen bloom is a 271px
+     blur reaching ~108px above its own top edge. Making the sections one box
+     removes the boundary rather than punching holes in it. See the SEAM
+     note at the top of work.css.
+
+     Studio's 2160 is the same kind of open seam: its two arcs and its dashed
+     vertical are authored 111px above its own top edge and run into section 3.
+     It is ALSO a splice point — studio is not the section after work, and the
+     panel work transforms into goes between them. See studio.css.
+
+     STUDIO'S SPLICE MOVED TO 2450 and this height moved with it. The pricing
+     frame is enveloped by a rising front the way the hero is, and that front
+     leads the section it hands off to by HERO_GAP (290 design px). Studio's top
+     therefore has to START 290 below the fold rather than exactly on it, so the
+     front is born on the pricing frame's own bottom edge drawing nothing. The
+     panel is still 1080 tall, so this box is 2450 + 1080. Three numbers move
+     together and nothing else does: this height, `.studio__col`'s top, and
+     STAGE_3 in studio.js.
+
+     AND THE STAGE HAS TO BE AS TALL AS EVERYTHING ON IT. This box is
+     `overflow: hidden`, so a panel past its bottom edge does not merely
+     overflow — it is CUT, silently, with correct getBoundingClientRects the
+     whole way. 4543 was 3530 + the faq's 1013 and it outlived both of the
+     changes under it: the faq moved up to 3274 when studio's panel became its
+     own 824, and the footer then went on at 3274 + 1013 = 4287. At 4543 the
+     footer had 256px of itself on the stage and the other 824 clipped away, so
+     everything below its first plus row simply did not paint. It is the LAST
+     panel's top plus its height: 4287 + 1080. */
+  height: 5367px;
+  overflow: hidden;
+  transform: translateY(var(--sec2-y, 100vh));
+  will-change: transform;
+}
+/* Locked to 1400 and centred, never scaled — the same rule the hero's 1600
+   content box follows. */
+.offerings__col {
+  position: relative;
+  width: 1400px;
+  height: 802px;
+  margin: 0 auto;
+}
+
+/* ---------------------------------------------------------- construction ---
+   viewBox y runs -576..840: -576 is the top of the dashed rect, 840 the bottom
+   of the spiral group. The group's own origin (y=0) has to land on frame y=439,
+   so the element is offset up by 576 - 439 = 137. */
+.cons {
+  position: absolute;
+  left: 0;
+  top: -137px;
+  width: 1400px;
+  height: 1416px;
+  overflow: visible;
+  pointer-events: none;
+  /* The glow, on while the lines are drawing. Declared here at zero so the
+     property has a matching from-state to interpolate out of — swapping filter
+     in and out of `none` is a hard cut. */
+  filter: drop-shadow(0 0 0px rgba(255, 255, 255, 0));
+  transition: filter 800ms ease;
+}
+.offerings.is-drawing .cons {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, .7));
+}
+
+.cons__line {
+  fill: none;
+  stroke: #fff;
+  vector-effect: non-scaling-stroke;
+}
+.cons__line--rect   { stroke-width: 1; }
+.cons__line--arc    { stroke-width: 2; }   /* the arcs are 2px in the file */
+/* dashoffset 4 puts the 4/4 pattern in phase with the file. Measured on the
+   right vertical at frame y=10..17: Figma runs dash 12-15 / gap 16-19, and the
+   path as authored here came out exactly antiphase to that. The offset channel
+   is free on this element — its draw-on is a reveal mask, not a dash animation,
+   precisely so the two uses of stroke-dasharray cannot collide. */
+.cons__line--dashed { stroke-width: 1; stroke-dasharray: 4 4; stroke-dashoffset: 4; }
+/* `Line 278`, 868:15180 — 4/6 in the file, not 4/4 like the rectangle. */
+.cons__line--vline  { stroke-width: 1; stroke-dasharray: 4 6; }
+
+/* The fat stroked copy inside the reveal mask. Its width only has to exceed
+   the dashed line's own, so the wipe never clips it lengthwise. */
+.cons__reveal { fill: none; stroke: #fff; stroke-width: 10; }
+
+/* The 6x6 union marks on the construction's corners — the same plus the hero
+   tiles across its plus field, at the same size and the same #D9D9D9. */
+.cons__cross {
+  fill: #D9D9D9;
+  opacity: 0;
+  transform: scale(.4);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.offerings.is-marked .cons__cross { opacity: 1; transform: scale(1); }
+
+/* The opacity field. Both stops sit at the file's own value while the lines
+   draw, then split into the resting level and the one the cursor carries.
+
+   The numbers are 1.5x what they used to be and every solid line now carries
+   stroke-opacity .6667 to cancel it — the two changes are one change. The file
+   used to stroke everything at 20%; it now puts the dashed rectangle and
+   `Line 278` at 30% while the rectangles and arcs stay at 20%. A mask cannot
+   exceed 1, so the field could not be pushed above the brightest element and
+   the solids had to come down instead. Net effect on the solids: nothing.
+   .30 x .6667 = .20 drawing, .075 x .6667 = .05 resting, .36 x .6667 = .24
+   under the cursor — the same three values as before, to the digit. */
+.cons__stop      { transition: stop-opacity 700ms ease; }
+.cons__stop--in  { stop-color: #fff; stop-opacity: .30; }
+.cons__stop--out { stop-color: #fff; stop-opacity: .30; }
+.offerings.is-settled .cons__stop--in  { stop-opacity: .36; }
+.offerings.is-settled .cons__stop--out { stop-opacity: .075; }
+
+/* ...and the cancelling factor. The dashed rect and the vline deliberately do
+   NOT carry it: they are the 30% pair. */
+.cons__line--rect,
+.cons__line--arc { stroke-opacity: .6667; }
+
+/* ------------------------------------------------------------------ type ---
+   OT Marmo 450 is "Book" and 500 is "Medium" — both confirmed against
+   usWeightClass on the .otf, both added to fonts.css for this section. The hero
+   only ever needed 400 (Regular). */
+.offerings__lede,
+.offerings__head {
+  position: absolute;
+  left: 0;
+  margin: 0;
+  font-family: 'OT Marmo', Georgia, serif;
+  font-size: 56px;
+  line-height: 56px;
+  letter-spacing: -.56px;
+  font-weight: 450;
+  color: #F3EAE5;
+}
+.offerings__lede {
+  top: 322px;
+  width: 1265px;
+  opacity: .5;            /* layer opacity on 820:14466 */
+}
+
+/* HORIZONTAL auto-layout, itemSpacing 4, children centred in the 56px row. */
+.offerings__head {
+  top: 389px;
+  width: 1105px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+/* 44x52 wrapper with paddingTop 8 — the icon sits on the text baseline, not
+   centred on it. */
+.offerings__plant {
+  display: block;
+  width: 44px;
+  height: 52px;
+  padding-top: 8px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+.offerings__plant img { width: 44px; height: 44px; }
+
+/* --------------------------------------------------------------- the pill ---
+   820:14468. radius 8 with cornerSmoothing 1.0, so it is a squircle and gets
+   the same clip-path treatment as the hero's cards and pill — plain
+   border-radius reads visibly wrong at this smoothing.
+
+   effects: [GLASS], same material as the hero's "Recently:" pill and email
+   field. The REST API strips every GLASS parameter (see ref/glass-params.md),
+   so the panel values are carried over from the hero's reading. The fill is
+   this node's own: black at 0.4%, not the hero's white at 4%. */
+.offerings__pill {
+  position: absolute;
+  left: 182px;
+  top: 595px;
+  width: 172px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  --glass-fill: rgba(0, 0, 0, .004);   /* this node's own fill: black @0.4% */
+  text-decoration: none;
+  cursor: pointer;
+}
+.offerings__pill img { width: 18px; height: 18px; flex: 0 0 auto; }
+.offerings__pill span {
+  font-family: 'OT Marmo', Georgia, serif;
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: .16px;
+  font-weight: 500;        /* Medium */
+  color: #F3EAE5;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------- the note ---
+   820:14472, VERTICAL auto-layout, itemSpacing 14; the text pair inside is a
+   second VERTICAL stack at itemSpacing 4. */
+.offerings__note {
+  position: absolute;
+  left: 705px;
+  top: 622px;
+  width: 533px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.offerings__note-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.offerings__note-t {
+  margin: 0;
+  font-family: 'OT Marmo', Georgia, serif;
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: .16px;
+  font-weight: 450;
+  color: #F3EAE5;
+}
+.offerings__note-b {
+  margin: 0;
+  font-family: 'OT Scholar', Georgia, serif;
+  font-size: 32px;
+  line-height: 43.2px;
+  letter-spacing: -.64px;
+  font-weight: 350;
+  color: #fff;
+}
+
+/* ------------------------------------------------------------ pin marker ---
+   Three 32x32 frames stacked, each a 2px #2C76FF square with the 24x24
+   pinpaper-cross inside. The glow is built out of the stack itself, not a
+   shadow: the sharp copy paints first, then a 6px-blurred copy at 60%, then a
+   24px-blurred copy at 60% on top — paint order straight off the file. */
+.offerings__pin {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+.offerings__pin i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #2C76FF;
+  box-sizing: border-box;
+  display: block;
+}
+.offerings__pin i img {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+}
+.offerings__pin i:nth-child(2) { opacity: .6; filter: blur(6px); }
+.offerings__pin i:nth-child(3) { opacity: .6; filter: blur(24px); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* No draw-on, no spotlight chase — the construction is simply there. */
+  .cons__line, .cons__reveal { transition: none !important; }
+  .cons__cross { transition: none !important; }
+}
+
+/* ============================================================================
+   THE ASSET — Figma `glasset` 882:15528
+   ==========================================================================*/
+/* ONE vector (ref/glasset.svg: an annulus 67.83px thick plus the mark, whose
+   eye is an evenodd hole), one layer, flat. Both subpath groups are one
+   <clipPath id="ga-clip"> in index.html, and glass.js builds its displacement
+   field from that same `d`, so the clip and the lens cannot drift apart.
+
+   Last in the column, exactly as in the file, so it paints over the type and
+   the construction — which is what gives it something to refract.
+
+   The surface is `.glass`, the same class the hero's pills use. Only the
+   numbers differ, and they are read off the Figma panel rather than assumed:
+   this node is Frost 0 (no backdrop blur at all, where the pills have 4) and
+   Splay 0 (a snapping falloff, where the pills have 98). */
+.glasset__l {
+  position: absolute;
+  --ga-pad: 300px;           /* room for the bloom to spread into */
+  left: calc(-34px - var(--ga-pad));   /* Figma frame x 226, column x 260 */
+  top: calc(-1 * var(--ga-pad));       /* --ga-y carries the whole of y */
+  width: calc(591px + 2 * var(--ga-pad));
+  height: calc(591px + 2 * var(--ga-pad));
+  pointer-events: none;
+  /* NO clip-path, and the box is padded well past the shape. The bloom is a
+     backdrop-filter, which is clipped to the border box and then by clip-path —
+     with the shape flush to a 591 box the glow had nowhere to go and collected
+     inside the vector as a flat wash. glass.js shapes the lens inside the
+     filter instead (feComposite in), so the blur happens after shaping and can
+     spread into this padding. --ga-pad is the margin on each side. */
+  transform: translateY(var(--ga-y, 1000px)) rotate(var(--ga-rot, -138deg));
+  transform-origin: calc(295.5px + var(--ga-pad)) calc(295.5px + var(--ga-pad));
+  will-change: transform;
+
+}
+
+/* All three are the same surface: same clip, same fill, same lens. */
+
+
+/* ------------------------------------------------------------ the rim ------
+   A directional emboss, and every part of that is measured off Figma's own
+   clean render of the surface (ref/fig-surface.png — the storyboard frames all
+   have type behind the glass, which contaminates any reading of it).
+
+   NORMAL-BASED, not a gradient across the box. Sampling both boundaries by
+   angle, the outer edge at theta always equals the bore at theta+180 — 63/63 at
+   270, 67/67 at 300, 40/40 at 120 — and those are the same normal direction. No
+   positional ramp can do that. An earlier pass used one and it read as a
+   gradient stroke laid over the whole asset rather than light crossing it.
+
+   TWO highlights, no shadow. The far side lights too, at 40 against the near
+   side's 67, and the fill between them measures a flat -2 the whole way round —
+   never below it. That is the giveaway that this is glass rather than a solid:
+   light goes through and the far boundary catches it on the way out.
+
+   Built as shape MINUS shape-shifted-along-the-light. On a straight edge that
+   leaves a band of width d*|n.L| — automatically widest where the boundary
+   faces the light and zero where it is edge-on, which is the falloff, for free
+   and in the right units. The shift is --ga-lx/--ga-ly, rewritten every frame
+   by offerings.js in the element's own frame, so the light stays screen-fixed
+   through the whole rotation. */
+.glasset__hi,
+.glasset__lo {
+  position: absolute;
+  /* sized to the TEXTURE, not the shape: glass.js bakes the mask with --ga-tm
+     of margin so the soft edge and the offset copy have somewhere to live where
+     the circle is tangent to its own box. */
+  left: calc(var(--ga-pad) - var(--ga-tm, 0px));
+  top:  calc(var(--ga-pad) - var(--ga-tm, 0px));
+  width:  calc(591px + 2 * var(--ga-tm, 0px));
+  height: calc(591px + 2 * var(--ga-tm, 0px));
+  pointer-events: none;
+  -webkit-mask-image: var(--ga-shape, none), var(--ga-shape, none);
+          mask-image: var(--ga-shape, none), var(--ga-shape, none);
+  -webkit-mask-size: calc(591px + 2 * var(--ga-tm, 0px)) calc(591px + 2 * var(--ga-tm, 0px)),
+                     calc(591px + 2 * var(--ga-tm, 0px)) calc(591px + 2 * var(--ga-tm, 0px));
+          mask-size: calc(591px + 2 * var(--ga-tm, 0px)) calc(591px + 2 * var(--ga-tm, 0px)),
+                     calc(591px + 2 * var(--ga-tm, 0px)) calc(591px + 2 * var(--ga-tm, 0px));
+  -webkit-mask-repeat: no-repeat, no-repeat;
+          mask-repeat: no-repeat, no-repeat;
+  /* layer 1 minus layer 2. Order matters: the subtrahend goes second. */
+  -webkit-mask-composite: source-out;
+          mask-composite: subtract;
+}
+/* Near side and far side. Figma's own render measures them at 67 and 40 out of
+   255 — a ratio of 1.7 — but that is flat enough that the two read as one even
+   rim. Pushed to about 4:1 so which edges are facing the light is legible. */
+.glasset__hi {
+  -webkit-mask-position: 0 0, var(--ga-lx, 0px) var(--ga-ly, 0px);
+          mask-position: 0 0, var(--ga-lx, 0px) var(--ga-ly, 0px);
+  background: rgba(255, 255, 255, var(--rim-hi, .32));
+}
+.glasset__lo {
+  -webkit-mask-position: 0 0, calc(-1 * var(--ga-lx, 0px)) calc(-1 * var(--ga-ly, 0px));
+          mask-position: 0 0, calc(-1 * var(--ga-lx, 0px)) calc(-1 * var(--ga-ly, 0px));
+  background: rgba(255, 255, 255, var(--rim-lo, .08));
+}
+
+/* ============================================================================
+   PARKED — section 2's asset is hidden.
+   ==========================================================================*/
+/* Everything is intact and tuned; it is only not painted. It costs ~110ms a
+   frame as built, and the fix is to move it into the WebGL pipeline shader.js
+   already runs (option D in PLAN.md) rather than to keep shaving the CSS
+   filter. Delete this rule and un-comment the tuner <script> in index.html to
+   bring it and the control panel back. */
+.glasset__l { display: none; }

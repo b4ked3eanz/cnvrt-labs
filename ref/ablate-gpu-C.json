@@ -1,0 +1,106 @@
+{
+ "band": [
+  1217,
+  5000
+ ],
+ "rows": [
+  {
+   "kill": "none",
+   "ticks": 158,
+   "frame": 103.6,
+   "canary": "40/38",
+   "GPU": 128.45,
+   "GpuMain": 138.51,
+   "Viz": 9.92,
+   "Compositor": 17.5,
+   "Main": 12.71,
+   "Raster": 3.89,
+   "Paint": 1.57,
+   "StyleTree": 3.16
+  },
+  {
+   "kill": "blur",
+   "ticks": 158,
+   "frame": 64.5,
+   "canary": "20/19",
+   "GPU": 64.42,
+   "GpuMain": 70.69,
+   "Viz": 7.81,
+   "Compositor": 15.25,
+   "Main": 8.87,
+   "Raster": 2.06,
+   "Paint": 0.95,
+   "StyleTree": 2.44
+  },
+  {
+   "kill": "f-mon",
+   "ticks": 158,
+   "frame": 97.2,
+   "canary": "14/25",
+   "GPU": 110.25,
+   "GpuMain": 120.04,
+   "Viz": 8.91,
+   "Compositor": 15.88,
+   "Main": 10.07,
+   "Raster": 2.68,
+   "Paint": 1.22,
+   "StyleTree": 2.64
+  },
+  {
+   "kill": "f-sglow",
+   "ticks": 158,
+   "frame": 77.3,
+   "canary": "16/21",
+   "GPU": 81.23,
+   "GpuMain": 91.55,
+   "Viz": 8.48,
+   "Compositor": 16.57,
+   "Main": 12.75,
+   "Raster": 4.96,
+   "Paint": 1.52,
+   "StyleTree": 3.11
+  },
+  {
+   "kill": "f-glow",
+   "ticks": 158,
+   "frame": 76,
+   "canary": "14/20",
+   "GPU": 78.41,
+   "GpuMain": 87.34,
+   "Viz": 7.74,
+   "Compositor": 15.22,
+   "Main": 9.82,
+   "Raster": 2.24,
+   "Paint": 1.2,
+   "StyleTree": 2.42
+  },
+  {
+   "kill": "f-ds",
+   "ticks": 158,
+   "frame": 69.4,
+   "canary": "17/24",
+   "GPU": 91.02,
+   "GpuMain": 96.6,
+   "Viz": 6.96,
+   "Compositor": 13.17,
+   "Main": 8.16,
+   "Raster": 1.95,
+   "Paint": 1.06,
+   "StyleTree": 1.99
+  },
+  {
+   "kill": "f-small",
+   "ticks": 158,
+   "frame": 104.4,
+   "canary": "15/15",
+   "GPU": 110.43,
+   "GpuMain": 122.26,
+   "Viz": 7.87,
+   "Compositor": 14.62,
+   "Main": 10.16,
+   "Raster": 2.55,
+   "Paint": 1.41,
+   "StyleTree": 2.48
+  }
+ ]
+}

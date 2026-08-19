@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cta silk — sweep</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/cta.css">
+<style>
+  /* A grid of swatches, each with its own data-p, on the real plate. One
+     headless screenshot captures the whole sweep — through swiftshader a Chrome
+     launch per candidate costs minutes, so this is the difference between a
+     sweep that is affordable and one that is not. */
+  body { background: #0b4872; }          /* the plate's own sky, flat */
+  .grid { display: grid; gap: 14px; padding: 14px; }
+  .cell { position: relative; }
+  .cell .tag {
+    position: absolute; left: 0; top: -1px; z-index: 9;
+    font: 10px/1.4 ui-monospace, Consolas, monospace;
+    color: #cfe2f2; background: rgba(0,0,0,.55); padding: 1px 5px;
+    border-radius: 0 0 4px 0; pointer-events: none;
+  }
+  /* .cta is absolutely positioned at top:71px;right:0 for the real page, so
+     every one of these must be reset or the grid silently renders somewhere
+     other than where the crop expects — which looks like a bad shader. */
+  .sw {
+    position: relative; top: auto; right: auto; left: auto;
+    display: block; width: 100%; height: 132px; padding: 0;
+    --glass-fill: rgba(255,255,255,.045);
+    overflow: hidden; text-decoration: none;
+    transform: none !important;          /* no hover scale during a sweep */
+  }
+  .cell { min-height: 132px; }
+  .sw .cta__label {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 500; font-size: 26px; letter-spacing: .4px; color: #fff;
+    text-shadow: 0 1px 3px rgba(3,12,22,.55);
+  }
+</style>
+</head>
+<body>
+<div class="grid" id="grid"></div>
+
+<script src="assets/js/squircle.js"></script>
+<script>
+/* Cells come from ?s=<key>&v=<v1,v2,...>, or ?cells=<p1|p2|...> where each p is
+   a data-p string. Layout comes from ?cols= (default 3). */
+(function () {
+  var Q = {};
+  (location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) {
+    if (!kv) return;
+    var i = kv.indexOf('=');
+    Q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+
+  var cells = [];
+  if (Q.pal) {                                  // ?pal=<a>|<b>|... palette sweep
+    Q.pal.split('|').forEach(function (pl, i) {
+      cells.push({ tag: pl, p: Q.base || '', pal: pl });
+    });
+  } else if (Q.s && Q.v) {
+    Q.v.split(',').forEach(function (v) {
+      cells.push({ tag: Q.s + '=' + v, p: (Q.base ? Q.base + ',' : '') + Q.s + ':' + v });
+    });
+  } else if (Q.cells) {
+    /* Each cell is "<data-p>;<data-pal>" — the palette is swept exactly like
+       any float, because a muted tan and a saturated amber of the same hue are
+       a bigger visual difference than most of the numbers. */
+    Q.cells.split('|').forEach(function (spec, i) {
+      var parts = spec.split(';');
+      cells.push({ tag: '#' + i + ' ' + spec, p: parts[0] || '',
+                   pal: parts[1] || Q.pal0 || '' });
+    });
+  } else {
+    cells.push({ tag: 'default', p: '' });
+  }
+
+  var cols = parseInt(Q.cols || '3', 10);
+  var grid = document.getElementById('grid');
+  grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+
+  grid.innerHTML = cells.map(function (c, i) {
+    return '<div class="cell">' +
+             '<span class="tag">' + c.tag + '</span>' +
+             '<a class="sw cta glass" href="#" data-silk data-p="' + c.p + '"' +
+             ' data-pal="' + (c.pal || '') + '"' +
+             ' data-squircle="26" data-smoothing="1" data-glass' +
+             ' data-glass-refraction="0.8" data-glass-depth="100"' +
+             ' data-glass-dispersion="1" data-glass-frost="4"' +
+             ' data-glass-radius="26">' +
+               '<canvas class="cta__shader" aria-hidden="true"></canvas>' +
+               '<span class="glass__rim" data-squircle="26" data-smoothing="1" data-squircle-ring="1"></span>' +
+               '<span class="cta__label">Book a call</span>' +
+             '</a>' +
+           '</div>';
+  }).join('');
+
+  if (Q.nolabel === '1') document.body.classList.add('nolabel');
+  window.SWEEP_CELLS = cells.length;
+  window.SWEEP_COLS = cols;
+})();
+</script>
+<script src="assets/js/glass.js"></script>
+<script src="assets/js/cta-shader.js"></script>
+</body>
+</html>

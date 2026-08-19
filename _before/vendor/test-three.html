@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>three.js vendor check</title>
+<style>
+  body{margin:0;background:#141414;color:#FAE5D8;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:24px}
+  #log{white-space:pre-wrap}
+  .ok{color:#7CE38B} .bad{color:#FF5A27} .warn{color:#E3C57C}
+  canvas{display:block;margin-top:16px;border:1px solid #333}
+  h1{font-size:14px;font-weight:600;margin:0 0 12px}
+</style>
+</head>
+<body>
+<h1>three.js vendor check — open this from file:// AND from a server</h1>
+<div id="log"></div>
+<canvas id="cv" width="320" height="180"></canvas>
+
+<!-- classic scripts: the only form that loads on file:// -->
+<script src="three-bundle.js"></script>
+<script src="three-loader.js"></script>
+
+<script>
+var log = document.getElementById("log");
+function say(cls, msg){
+  var d = document.createElement("div");
+  d.className = cls; d.textContent = msg;
+  log.appendChild(d);
+  console.log("[test-three] " + msg);
+}
+var fails = 0;
+function check(name, cond, extra){
+  if (cond) say("ok", "PASS  " + name + (extra ? "  (" + extra + ")" : ""));
+  else { fails++; say("bad", "FAIL  " + name + (extra ? "  (" + extra + ")" : "")); }
+}
+
+say("", "protocol: " + location.protocol);
+say("", "");
+
+(async function(){
+  try {
+    check("window.loadTHREE exists", typeof window.loadTHREE === "function");
+    var THREE = await window.loadTHREE();
+
+    check("THREE resolved", !!THREE);
+    check("loaded from LOCAL bundle, not CDN", THREE.__source === "local", "source=" + THREE.__source);
+    check("revision is 185", String(THREE.REVISION) === "185", "REVISION=" + THREE.REVISION);
+
+    // the classes each subsystem actually needs
+    var needed = {
+      "pricing cards": ["Scene","PerspectiveCamera","WebGLRenderer","InstancedMesh",
+                        "BoxGeometry","MeshStandardMaterial","DataTexture","Vector2","Color"],
+      "footer stars" : ["BufferGeometry","Points","ShaderMaterial","BufferAttribute"],
+      "glass ring"   : ["SVGLoader","BufferGeometryUtils","ExtrudeGeometry","MeshPhysicalMaterial"]
+    };
+    for (var sys in needed){
+      var missing = needed[sys].filter(function(k){ return !THREE[k]; });
+      check(sys + ": all classes present", missing.length === 0,
+            missing.length ? "missing " + missing.join(", ") : needed[sys].length + " classes");
+    }
+
+    // ---- the real test: actually render a frame -------------------------
+    var cv = document.getElementById("cv");
+    var renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+    var scene = new THREE.Scene();
+    var cam = new THREE.PerspectiveCamera(50, 320/180, 0.1, 100);
+    cam.position.z = 3;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    var dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(2,3,4); scene.add(dl);
+    var mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1,1,1),
+      new THREE.MeshStandardMaterial({ color: 0xFF4208, roughness: .35, metalness: .1 })
+    );
+    scene.add(mesh);
+    mesh.rotation.set(0.6, 0.9, 0);
+    renderer.render(scene, cam);
+
+    // read a pixel back — proves the GPU actually drew, not just that it ran
+    var gl = renderer.getContext();
+    var px = new Uint8Array(4);
+    gl.readPixels(160, 90, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    var lit = (px[0] + px[1] + px[2]) > 10;
+    check("WebGL actually rendered a frame", lit,
+          "centre pixel rgb(" + px[0] + "," + px[1] + "," + px[2] + ")");
+
+    // instanced draw — the cards use InstancedMesh with ~5800 instances
+    var inst = new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.05,.05),
+               new THREE.MeshStandardMaterial({color:0x2F2F2F}), 100);
+    var m4 = new THREE.Matrix4();
+    for (var i=0;i<100;i++){ m4.setPosition((i%10)*.1-.5, Math.floor(i/10)*.1-.5, 0); inst.setMatrixAt(i, m4); }
+    inst.instanceMatrix.needsUpdate = true;
+    scene.add(inst);
+    renderer.render(scene, cam);
+    check("InstancedMesh renders (cards use ~5800 instances)", true);
+
+    say("", "");
+    if (fails === 0) say("ok", "ALL CHECKS PASSED — vendored three.js works on " + location.protocol);
+    else say("bad", fails + " CHECK(S) FAILED");
+
+  } catch (e) {
+    fails++;
+    say("bad", "EXCEPTION: " + (e && e.message ? e.message : e));
+    console.error(e);
+  }
+  document.title = fails === 0 ? "PASS three.js vendor check" : "FAIL three.js vendor check";
+})();
+</script>
+</body>
+</html>

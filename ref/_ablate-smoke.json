@@ -1,0 +1,72 @@
+{
+ "band": [
+  1217,
+  1700
+ ],
+ "rows": [
+  {
+   "kill": "none",
+   "tag": "none",
+   "ticks": 21,
+   "frame": 101.5,
+   "c0": 58,
+   "c1": 60,
+   "canary": "58/60",
+   "GPU": 92.49,
+   "GpuMain": 102.01,
+   "Viz": 3.37,
+   "Compositor": 4.81,
+   "Main": 27.69,
+   "Raster": 11.66,
+   "Paint": 3.08,
+   "StyleTree": 8.49
+  },
+  {
+   "kill": "f-mon",
+   "tag": "f-mon",
+   "ticks": 21,
+   "frame": 162.6,
+   "c0": 22,
+   "c1": 82,
+   "canary": "22/82",
+   "GPU": 139.37,
+   "GpuMain": 174.12,
+   "Viz": 4.1,
+   "Compositor": 5.26,
+   "Main": 22.11,
+   "Raster": 26.35,
+   "Paint": 4.42,
+   "StyleTree": 6.05
+  },
+  {
+   "kill": "none",
+   "tag": "none",
+   "ticks": 21,
+   "frame": 139.4,
+   "c0": 71,
+   "c1": 47,
+   "canary": "71/47",
+   "GPU": 158.24,
+   "GpuMain": 170.05,
+   "Viz": 4.1,
+   "Compositor": 6.5,
+   "Main": 27.4,
+   "Raster": 25.2,
+   "Paint": 4.63,
+   "StyleTree": 7.51
+  }
+ ],
+ "pairs": [
+  {
+   "kill": "f-mon",
+   "dGPU": 14.004999999999995,
+   "dFrame": 42.14999999999999,
+   "dMain": -5.435000000000002,
+   "canary": "22/82",
+   "baseCanary": "58/60 .. 71/47"
+  }
+ ],
+ "control": "f-mon",
+ "sum": 0,
+ "allin": 14.004999999999995
+}

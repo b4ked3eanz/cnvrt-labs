@@ -1,0 +1,78 @@
+{
+ "band": [
+  1217,
+  5000
+ ],
+ "rows": [
+  {
+   "kill": "none",
+   "ticks": 158,
+   "frame": 55.2,
+   "canary": "16/15",
+   "GPU": 68.75,
+   "GpuMain": 74.16,
+   "Viz": 6.06,
+   "Compositor": 11.89,
+   "Main": 8.8,
+   "Raster": 1.53,
+   "Paint": 0.74,
+   "StyleTree": 3.95
+  },
+  {
+   "kill": "nogl",
+   "ticks": 158,
+   "frame": 50.2,
+   "canary": "25/19",
+   "GPU": 66.36,
+   "GpuMain": 70.99,
+   "Viz": 5.55,
+   "Compositor": 10.9,
+   "Main": 9.02,
+   "Raster": 1.39,
+   "Paint": 0.74,
+   "StyleTree": 4.07
+  },
+  {
+   "kill": "blend",
+   "ticks": 158,
+   "frame": 93.8,
+   "canary": "13/15",
+   "GPU": 122.46,
+   "GpuMain": 130.73,
+   "Viz": 9.31,
+   "Compositor": 16.92,
+   "Main": 17.06,
+   "Raster": 3.71,
+   "Paint": 1.25,
+   "StyleTree": 8.03
+  },
+  {
+   "kill": "bdf",
+   "ticks": 158,
+   "frame": 65.8,
+   "canary": "28/13",
+   "GPU": 82.48,
+   "GpuMain": 86.17,
+   "Viz": 1.25,
+   "Compositor": 2.24,
+   "Main": 10.34,
+   "Raster": 2.43,
+   "Paint": 1.08,
+   "StyleTree": 4.86
+  },
+  {
+   "kill": "blur",
+   "ticks": 158,
+   "frame": 42.3,
+   "canary": "15/14",
+   "GPU": 45.18,
+   "GpuMain": 49.65,
+   "Viz": 5.58,
+   "Compositor": 11.37,
+   "Main": 9.19,
+   "Raster": 1.32,
+   "Paint": 0.53,
+   "StyleTree": 4.48
+  }
+ ]
+}

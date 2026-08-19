@@ -1,0 +1,1 @@
+return {mode:[...document.querySelectorAll('.card')].map(e=>e.getAttribute('data-glass-mode')), g:!!window.CNVRT_GLASS, sup:window.CNVRT_GLASS&&CNVRT_GLASS.supported, maps:[...document.querySelectorAll('.card')].map(e=>e.__glass&&{scale:e.__glass.maps.SCALE,band:e.__glass.maps.BAND,max:e.__glass.maps.maxShift})};

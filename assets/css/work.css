@@ -1,0 +1,1168 @@
+/* ============================================================================
+   cnvrt run 4 — SECTION 3 ("work")
+   Source of truth: Figma B1cmOLvPovPPNLZUWg0I5s, node 876:15298.
+   Design frame 1920x1080, fill #141414, clipsContent: true — except that the
+   clip is exactly what this build removes at the top edge; see THE SEAM below.
+
+   COORDINATE SPACE. Every number is a literal Figma coordinate in FRAME space:
+   x 0..1920 across the frame, y 0 at the frame's top edge. The section's own
+   box is `.work__col`, which is 1080 tall and pinned inside the shared stage at
+   y=1080, so a child at frame y=N is at `top:Npx` here and needs no offset.
+
+   Nothing in this section scales with the viewport. Everything is centred on
+   the frame's centre line, which is the one thing a wider screen changes — and
+   every element in the file is already centred on it:
+
+     monitor      -113 .. 2034   centre 960.5
+     screen        494 .. 1427   centre 960.5
+     screen glow   326 .. 1591   centre 958.5
+     content frame 260 .. 1660   centre 960     (the 1400 column, as in sec 2)
+     arcs                        centre 960
+     verticals     260/495/1425/1660 — the column edges and its 235px cells
+
+   So the section is authored as `left:50%` plus a `translateX(-w/2)` nudge and
+   the layout is viewport-independent by construction. The ONLY thing that is
+   not is the horizontal construction lines, which are full-bleed by instruction
+   (Figma draws them 2192 wide against a 1920 frame — i.e. already running out
+   of the artboard on both sides; "fully out to the sides of the screen" is that
+   intent, taken to the viewport).
+   ==========================================================================*/
+
+/* ---------------------------------------------------------------- tokens ---
+   --wk-avg   the average colour of what the screen is currently showing.
+              Written by work.js per item; see the AVERAGE COLOUR note there.
+   --wk-glow  that average lifted to a fixed luminance — the colour the bloom
+              plates are filled with. Also written by work.js, from --wk-avg,
+              because the lift is a rule and not a second hand-picked value.
+   Seeded here with the file's own values for the logo card so the section is
+   correct before a single frame of script has run. */
+.work, .work__col {
+  --wk-avg:  #F8590E;
+  --wk-glow: #FF9738;   /* Figma: Vector 82 / Vector 84 fill */
+  --wk-glow2:#FF8C2E;   /* Figma: Ellipse 32 fill            */
+  --wk-slide-a:#FF5409; /* Frame 1820556610 gradient, stop 0  */
+  --wk-slide-b:#FF3907; /* Frame 1820556610 gradient, stop 1  */
+  --wk-sg-a:#FF5A27;    /* Rectangle 39991/39992 gradient, stop 0 */
+  --wk-sg-b:#FF4F19;    /* Rectangle 39991/39992 gradient, stop 1 */
+  --wk-sg-o:1;          /* the screen bloom's strength — see .work__sglow */
+  --wk-line: rgba(255,255,255,.2);   /* every construction stroke, at the file's own .2 */
+}
+
+/* ---------------------------------------------------------------- spacer ---
+   `.work` is a plain in-flow spacer and nothing else — it supplies scroll
+   length. The visible section lives in the shared stage (see THE SEAM), which
+   is position:fixed and therefore out of flow entirely.
+
+   Height = the pinned item budget + the runway that carries the frame off the
+   top at LANDED. Both are written from work.js so the two definitions cannot
+   drift; the value here is only what shows before script runs. */
+.work {
+  position: relative;
+  height: 200vh;
+  background: transparent;
+}
+
+/* ============================================================================
+   THE SEAM — why there is no clip between section 2 and section 3
+
+   Section 2 shipped as a 1080px `position:fixed` frame with `overflow:hidden`,
+   riding --sec2-y. Section 3 is the same kind of frame. Built that way, three
+   things the design needs are cut in half at the boundary:
+
+     - section 2's construction runs to frame y=1279 (the 536x505 rectangle's
+       bottom edge, and the spiral with it) and is cut at 1080;
+     - section 3's four verticals are authored y -441..1521, i.e. 441px above
+       its own top edge, and are cut at 0;
+     - section 3's screen glow is a 271px blur on a plate starting at y=163, so
+       it reaches y=-108 — above the section — and is cut at 0.
+
+   Rather than punch three holes in two clips, the two frames became ONE. The
+   stage is 2160 tall, section 2 occupies y 0..1080 and section 3 y 1080..2160,
+   and the only clip left is the stage's own — at the top of section 2 and the
+   bottom of section 3, which is where the design wants one. Everything that
+   crosses the seam now simply crosses it; there is no boundary to cross.
+
+   That is one transform, one clock and one clip for both sections, which is
+   also the arrangement scroll.js requires: the stage is pinned, so --sec2-y is
+   not a correction against native scroll, it IS the whole position.
+
+   The 1080 offset lives in `.work__col`'s `top`. Nothing else in section 2
+   changed.
+   ==========================================================================*/
+.work__col {
+  position: absolute;
+  left: 0;
+  top: 1080px;          /* section 3 begins one frame below section 2's top */
+  width: 100%;
+  height: 1080px;
+  /* NO overflow, NO z-index, NO isolation. DOM order is the only z-order in
+     this subtree — the same rule the hero follows, and for the same reason: a
+     stacking context here would cut the glow plates' `screen` / `plus-lighter`
+     off from the monitor they are supposed to bloom onto. */
+}
+
+/* ============================================================================
+   CONSTRUCTION — generated in work.js, not traced
+
+   Two arcs, four verticals, three full-bleed horizontals and the plus lattice
+   where they cross. The SVG is emitted from MEASURED geometry: the horizontals
+   sit on the content frame's real row boundaries, so if the headline ever takes
+   a third line the box grows and the lines and their plus marks travel with it.
+   That is the whole reason it is generated — see work.js.
+   ==========================================================================*/
+/* THE CONSTRUCTION AND THE COPY DRIFT; THE TELEVISION DOES NOT.
+   Through the pinned item run the device is nailed to the viewport and these
+   two creep upward at `WORK_TUNE.parallax` of the wheel — so the section is
+   plainly still moving while five transitions play in front of it, without the
+   piece itself sliding out of frame the way drifting the whole stage did.
+   They move TOGETHER because they are one system: the horizontals are measured
+   off the content frame's own row boundaries, so anything that moves one has to
+   move the other or the lines come off their rows. */
+.wcons {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transform: translateY(calc(-1 * var(--wk-par, 0px)));
+  /* The draw-on glow, declared at zero so there is a from-state to interpolate
+     out of — swapping `filter` in and out of `none` is a hard cut. Same pattern
+     as section 2's `.cons`. */
+  filter: drop-shadow(0 0 0 rgba(255,255,255,0));
+  transition: filter 800ms ease;
+}
+.work__col.is-drawing .wcons {
+  /* section 2's own: `drop-shadow(0 0 6px rgba(255,255,255,.7))` over an 800ms
+     ease. Half of it read as no glow at all. */
+  filter: drop-shadow(0 0 6px rgba(255,255,255,.7));
+}
+
+/* THE SETTLE. Section 2 does not just draw its lines, it draws them BRIGHT and
+   then lets them fall back — the opacity field runs at .30 while drawing and
+   eases to .075/.36 over 700ms once it is done, and that fall is most of what
+   reads as "settling" rather than "stopping".
+
+   THIS SECTION NOW USES SECTION 2'S FIELD ITSELF, gradient machinery and all.
+   It used to reproduce the settle with one flat `stroke-opacity` — .30 drawing,
+   .20 at rest — on the grounds that .20 is the file's own value for every
+   stroke in 876:15298, so the section settled ONTO its specification. That is
+   still true and it is what has been given up: the resting level is now the
+   same 7.5% section 2 rests at, and the cursor carries the same boost to 36%,
+   because the two constructions sit either side of an open seam and reading as
+   one system beats each matching its own node's stroke value.
+
+   The stops are section 2's, to the digit, and they carry the transition now —
+   the strokes themselves are at full `stroke-opacity` and the mask supplies
+   every level. Section 2's extra .6667 cancelling factor is NOT ported: that
+   exists because its file splits 30% and 20% across different strokes and a
+   mask cannot exceed 1. This file strokes everything the same, so there is
+   nothing to cancel and the stops land directly:
+
+     .30 flat while drawing   — the brightness the draw-on already had
+     .075 resting             — 7.5%
+     .36 under the cursor     — the boost
+
+   Built in work.js's buildCons(); the field is a mask on a wrapping group, so
+   it multiplies with the per-stroke wipe masks the dashed lines already carry
+   rather than fighting them. */
+.wcons__line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+  stroke-opacity: 1;           /* the FIELD carries the level */
+  vector-effect: non-scaling-stroke;
+}
+.wcons__stop      { transition: stop-opacity 700ms ease; }
+.wcons__stop--in  { stop-color: #fff; stop-opacity: .30; }
+.wcons__stop--out { stop-color: #fff; stop-opacity: .30; }
+.work__col.is-settled .wcons__stop--in  { stop-opacity: .36; }
+.work__col.is-settled .wcons__stop--out { stop-opacity: .075; }
+.wcons__line--dash { stroke-dasharray: 4 5; }   /* Figma strokeDashes [4,5] */
+
+/* The 6x6 plus is the SAME union path the hero tiles across its plus field and
+   section 2 marks its crossings with — literally the same mark, same size,
+   same #D9D9D9. Not construction: the file draws these at full strength. */
+.wcons__cross {
+  fill: #D9D9D9;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* ============================================================================
+   THE DEVICE
+
+   Figma order inside `Frame 2085667936`, bottom to top:
+       monitor -> screen glow -> screen -> (content frame is a sibling above)
+   The glow paints OVER the monitor, which is right: a CRT's bloom spills onto
+   its own bezel. It is also the layer that is deliberately NOT clipped, so it
+   carries up past the section's top edge into section 2.
+   ==========================================================================*/
+
+/* THE ONE ELEMENT THE ENTRANCE TRANSFORMS, and the pose is not invented — it
+   is solved out of Figma's own prototype, 911:16041, which draws the section
+   twice with a SMART_ANIMATE between the two frames:
+
+     911:15909 (start)  ->  911:16010 (rest)
+     duration 2.4s, easing CUSTOM_CUBIC_BEZIER
+       x1 0.14406779  y1 0.81355929  x2 0.25423729  y2 0.99152541
+
+   Every layer in the start frame is the rest frame's times **1.16903**, checked
+   four ways and agreeing to five figures: monitor 2509.8/2147, screen
+   1090.7/933, glow 1478.8/1265, the group itself 1906.6/1631.
+
+   The FIXED POINT falls out of solving `p' = c + s(p - c)` for each layer's
+   centre: the screen wants c_y = -15.68, the monitor -15.56, the glow -15.62.
+   That is `Frame 2085667936`'s own top edge at frame y **-16** — and its top
+   edge is identical in both frames while its centre is not. So the piece grows
+   from its own top-centre, which is why it reads as arriving rather than as
+   zooming: the top of the television stays put and everything below it swells
+   downward.
+
+   NO ROTATION. Both frames are axis-aligned; the earlier -11deg was mine and it
+   was wrong. */
+/* ============================================================================
+   THE TURN-OUT.  work -> pricing.  Spec: demon.md section 3, ref/exit-plan.md.
+
+   `.work__lens` is the viewport's optic and `.work__exit` is the only thing
+   that rotates. The lens is -12.5%/125% of the column and the exit puts itself
+   back at 10%/80%, so the exit's box is EXACTLY the column's box and every
+   coordinate inside it — the device's inset:0, the screen's top:163 — is
+   unchanged. Nothing below this had to move to make room for the turn.
+
+   THE PIVOT IS THE SCREEN'S OWN CENTRE, and it is derived, not chosen.
+   `.work__screen` is 933 x 488.605 at top 163, translated to x 494, so its
+   centre is (960.5, 163 + 244.3025) = (960.5, 407.3025). demon.md solves the
+   same number for its own layout the same way and states why it matters: the
+   screen does NOT sit at the device's centre, so pivoting on the device throws
+   the screen sideways by (device centre - screen centre) x the zoom, and the
+   hairline the screen collapses to stops coinciding with where the white frame
+   is born. That coincidence is the whole hand-off.
+
+   NO overflow here by default — see the note on .work__col: a clip or a
+   stacking context cuts the glow plates' `screen` / `plus-lighter` off from the
+   monitor they bloom onto, and the 271px plate is supposed to reach up into
+   section 2. The clip is switched on only while the turn is running, which is
+   also the only time anything reaches outside the panel. */
+.work__lens {
+  position: absolute;
+  left: -12.5%;
+  top: -12.5%;
+  width: 125%;
+  height: 125%;
+}
+.work__exit {
+  position: absolute;
+  left: 10%;
+  top: 10%;
+  width: 80%;
+  height: 80%;
+  transform-origin: 960.5px 407.3025px;
+}
+.work__col.is-exiting { overflow: hidden; }
+/* AND OFF AGAIN THE MOMENT THE ENVELOPE OPENS.
+
+   The clip above is switched on for the turn because that is the only time
+   anything reaches outside the panel — which was true until beat 6 was added
+   after it. `is-exiting` never comes off (exitP is pinned at 1 for the whole
+   envelope), so the column went on clipping through it, and this column's
+   BOTTOM EDGE IS THE FRONT'S OWN ROW: both are `2160 + --sec2-y`, to the pixel,
+   on every frame.
+
+   So the frame was being cut on exactly the line the shimmer wanders around,
+   and every dip of the ragged line exposed the straight cut — photograph above,
+   hard horizontal edge, black below. That is the 'frame edge' that stayed
+   visible even at rest, and it is why it survived every change to the layering:
+   nothing about z-order can hide an edge the shader is not drawing over.
+
+   Off during the envelope, the seed's own box carries on 583px below the front
+   (measured at raw 0.6) and the ragged line always has frame under it. Nothing
+   else needs the clip by then: the copy has left, the construction is parked,
+   the lens is detached and the television has faded. */
+.work__col.is-exiting.is-enveloping { overflow: visible; }
+/* The lens needs an OPAQUE layer under it while it is running: the three
+   colour channels are recombined by plain addition, and addition only gives
+   back the original where what is underneath is opaque. It is also what the
+   oversize is for — the outer band is where a barrel's samples run out and the
+   three channels' rims land at three radii, and `.work__col`'s clip above cuts
+   exactly that band away. Off outside the turn, so the 271px bloom keeps
+   reaching up into section 2 the rest of the time. */
+.work__col.is-exiting .work__lens { background: #141414; }
+
+/* ---- the white frame = the pricing section -------------------------------
+   Figma `533:5504` "new frame": 1733 x 977, radius 20, cornerSmoothing 1.0,
+   pure #FFFFFF, clipsContent.
+
+   The element is FIXED at its final rect and the growth is a `clip-path:
+   inset()` in percent of its own box — never a scaleX. A scale would squash
+   the corner radius into an ellipse on the way out; an inset leaves the corner
+   the shape it is and simply uncovers more of it.
+
+   The rect below is solved backwards through the exit transform so that at
+   a = 1 it lands on Figma's 1733 x 977 at viewport (94, 32):
+
+     X(x) = 960.5   - 1.398148 * (x - 960.5)
+     Y(y) = 407.3025 - 1.398148 * (y - 407.3025) + (50vh - 407.3025)
+
+   which at a 1080 viewport gives design x 340.75..1580.25 and y 71.86..770.63.
+   The 180deg turn flips the corners, which is why x1 solves for the LEFT edge. */
+.work__seed {
+  position: absolute;
+  /* the rect is SOLVED per viewport in work.js solveSeed() and written here;
+     these are the 1080 answers, so the element is never wrong before the first
+     measure runs */
+  left: 274.24px;
+  top: 21.07px;
+  width: 1373.25px;
+  height: 772.46px;
+  background: #fff;
+  overflow: hidden;
+  visibility: hidden;
+  /* the stylesheet is the one definition of SHUT — setExit only ever writes
+     the open states, and hands back to this */
+  -webkit-clip-path: inset(13.07% 50% 45.83% 50%);
+          clip-path: inset(13.07% 50% 45.83% 50%);
+}
+.work__seed__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* cancels the parent's 180deg so the picture lands upright, and RECEDES.
+
+     --px-zoom starts ABOVE 1 and the envelope settles it back to 1. That
+     direction is the whole trick: `object-fit: cover` already crops to fill, so
+     at any scale >= 1 there is no value of this variable that can pull an edge
+     into shot. The hero buys the same guarantee the expensive way — a source
+     exported at its own oversize with 302 design px of overhang on the left to
+     pay for the 69 on the right, and a transform-origin shifted to design x
+     1010 to spend one against the other. Here the crop IS the overhang.
+
+     1.08 is therefore free to be a feel value, and it is the only one in this
+     beat. It is also live from the moment the frame is born, which is what
+     "keep it zoomed in at the beginning" requires: through the turn the photo
+     is 8% cropped, which on a landscape photograph is not a readable change of
+     framing — and it is the state the recede has to start from. */
+  transform: rotate(180deg) scale(var(--px-zoom, 1.08));
+}
+
+/* THE VEIL. The part of the frame the black has not reached yet, losing its
+   light as the front rises — --px-dark, 0 to 0.62, the hero's own figure.
+
+   It sits above the photograph and BELOW the cards, which is where the hero
+   puts its scrim: bg, grid, plus, SCRIM, content box. The hero dims its
+   photograph, not its copy, so the type stays legible right up to the moment
+   the front takes it rather than fading out from under the reader. */
+.work__seed__veil {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #000;
+  opacity: var(--px-dark, 0);
+  pointer-events: none;
+}
+
+/* ---- the second envelope's canvas ---------------------------------------
+   ABOVE THE STAGE, and unlike #env that is not a choice — it is forced.
+
+   #env sits UNDER section 2 and works because the section carries no fill: the
+   shader's black shows straight through it, so section 2's type rides ON the
+   effect and is readable the whole way up. That arrangement cannot work here,
+   because the thing being eaten is INSIDE the stage. The pricing frame is an
+   opaque white panel with a photograph in it; under the canvas it would paint
+   straight over the front. So the canvas goes above the whole stage, and studio
+   — which is in the same stage box and cannot be split from it — is revealed by
+   the fade rather than riding up through the black.
+
+   Which is what this hand-off is for. The fade is spent over exactly the front's
+   remaining lead, so studio's top lands on the screen top on the same frame
+   alpha reaches 0: it is uncovered by the effect finishing.
+
+   IT IS BETWEEN THE TWO COLUMNS, and that is the fix rather than a z-index.
+
+   Outside the stage there is nowhere to put it. Under the stage, the pricing
+   frame — an opaque panel INSIDE the stage — paints over the canvas and there is
+   no effect at all. Over the stage, it covers studio too, which is what had
+   studio coming up through the shader and what the hiding and the
+   viewport-sized offset were both failing to work around. `.offerings` carrying
+   `z-index: 2` was a red herring: an explicit 3 put the canvas over the whole
+   stage, studio included, which is the wrong half of the problem to solve.
+
+   Between the columns it is above the frame and BELOW studio, so studio rides up
+   on the effect with the front welded under its top edge, which is what the hero
+   pair does and what was asked for. After both columns was tried and it covers
+   studio until the fade instead — correct by one reading and wrong by the one
+   that matters: studio should come up, not be hidden and then appear.
+
+   It cannot overtake the front, because the front IS its top edge less the lead:
+   `frontY = studioTop - gap`, measured 290.00 apart on every frame of the beat.
+   Welded, not raced. Source order is the z-order again, no z-index anywhere.
+
+   POSITION: ABSOLUTE, NOT FIXED. The stage carries a transform, and a fixed
+   descendant of a transformed element resolves against that element rather than
+   the viewport — so `fixed` here would ride the stage instead of staying still.
+   Negating the stage's own translate pins it to the viewport in pure CSS, no
+   per-frame write and nothing to fall out of step with: the stage moves by
+   `--sec2-y`, this moves by exactly minus that. */
+#pxenv {
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--sec2-y, 0px));
+  width: 100%;
+  height: 100vh;
+  display: block;
+  pointer-events: none;
+}
+
+/* ---- the coverage, and it does not go through WebGL ----------------------
+   The shader's black IS the cover, and that makes one invariant — *the next
+   section is not here yet* — depend on a GL context actually drawing. This page
+   now asks for five of them (three card ripples, the hero's envelope, this
+   one); a browser that refuses or drops one leaves studio riding up in plain
+   sight with nothing in the console to say why.
+
+   So the black is a plain opaque plate instead, in the stage, immediately under
+   the canvas. It is not there to cover studio — studio paints over it, which is
+   the point — it is there so the DEVOURED REGION is genuinely black without a GL
+   context: the floor studio rides up on, and the thing that hides the pricing
+   frame's bottom half whether or not the shader drew this frame.
+
+   Its top sits 120px under the front, which is below the ragged line's deepest
+   crest and well above studio's top edge at +290, so the shader owns the band
+   with the line and the crumbs in it and the plate owns everything below.
+
+   #141414 is the same value the fragment shader floors its black to, which is
+   also studio's own fill, so the plate has no visible edge against either. It
+   fades on the same alpha the canvas does, so the reveal stays one motion. */
+.pxmask {
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--sec2-y, 0px) + var(--px-floor, 200vh));
+  width: 100%;
+  height: 200vh;
+  display: block;
+  background: #141414;
+  opacity: var(--px-alpha, 0);
+  pointer-events: none;
+}
+
+.work__dev {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 241.42px;   /* solved from 911:16041's two frames */
+  transform: translate3d(0,0,0) scale(var(--wk-dev-s, 1));
+  will-change: transform;
+}
+
+/* ---- monitor -------------------------------------------------------------
+   assets/img/monitor.png.orig is the file's OWN copy of the asset (imageRef
+   e02b43) - kept under .orig since the graded bake below became what ships -
+   pulled from Figma rather than from monitor-asset/final/r3_FINAL.png — the two
+   are the same picture to a mean delta of 1.03/255, but the local one is RGB
+   with the black background baked in and Figma's is RGBA with it cut out. Drawn
+   from the opaque copy the television sits in a black rectangle rather than on
+   the section's #141414, which reads as a 1027px-tall panel edge across the
+   bottom of the frame. 2147x1125
+   with the screen at 930x486.478 inside it at (610.1, 259.4). Figma places it
+   at (-113,-98), which puts that screen on (497.1, 161.4) against the `screen`
+   group's own (494, 163) — 3.1 and 1.6 px apart. The FILE's placement is the
+   one reproduced; the asset README's -115/-84 was solved against the hero's
+   older screen rect, not this one.
+
+   Clipped to the section box, which the glow above it is not. In the file the
+   monitor is cut by the frame's own clip at y=0 and it should stay cut: a TV's
+   top bezel floating free in section 2's space reads as a mistake, where the
+   bloom rising off it does not. One clip, one element, stated once. */
+/* ONLY THE GLOW LEAKS INTO SECTION 2, and that is a clip and not a hope.
+
+   THE CUT MOVED OUT OF THE TRANSFORM, and that is the single largest frame-time
+   win found on this page. It used to be an inset ON the scaled element,
+   inverting the transform so the cut landed in screen space:
+
+       clip-path: inset(calc(241.42px - 241.42px / var(--wk-dev-s, 1)) 0
+                        calc(838.58px - 838.58px / var(--wk-dev-s, 1)) 0);
+
+   The arithmetic was right. The origin sits at y = -16, so a local y maps to
+   -16 + s(y + 16); asking which local y lands on 0 and which on 1080 gives
+   those two insets, and both collapse to 0 at s = 1 — which is the tell. A clip
+   whose insets are both zero at rest is cutting to the element's OWN BOX, and
+   the box it wants is the UNSCALED one.
+
+   So the cut is now `overflow: hidden` on `.work__devcut` — an element whose
+   box is UNSCALED IN SCREEN SPACE, achieved by cancelling the parent's scale on
+   it and re-applying that scale on `.work__devclip` inside it:
+
+       .work__dev       scale(s)      about 50% 241.42px
+         .work__devcut  scale(1/s)    about the same origin, overflow: hidden
+           .work__devclip scale(s)    about the same origin
+
+   The three compose to s for the television — O + s(p-O) either way — while
+   the middle element's own box maps to itself, so cutting to it cuts the same
+   screen rows at every scale, by construction rather than by compensation. A
+   static overflow clip on an axis-aligned box is a clip rectangle the
+   compositor already has; an inset whose two values are recomputed from a
+   custom property every frame is a fresh mask over a 2147x1125 image on every
+   one.
+
+   IT ALL STAYS INSIDE `.work__dev`, and that is not incidental. The first cut
+   of this fix moved the television out to a sibling of `.work__dev`, which is
+   simpler and measurably faster and completely wrong: the three glow plates are
+   mix-blend-mode screen / linear-dodge / soft-light, and they blend against
+   whatever has already painted inside `.work__dev`. Take the television out of
+   that stacking context and it leaves their backdrop — the bloom came back
+   +17.6 R / +13.4 G / +3.7 B over 23% of the frame, a halo-shaped doughnut in
+   the mirror diff. Nothing here may change the paint order or the isolation.
+
+   Measured with tools/strip-sweep.mjs over the offerings-sec2 band, four runs
+   with the clip forced off against seven baselines either side of them, the two
+   distributions not overlapping at any point:
+
+       baseline                7.8 fps median   (range  8-13)
+       this clip disabled     22.2 fps median   (range 20-24)
+       control (box-shadow)    9.8 fps median   <- the noise, and there is
+                                                   exactly ONE box-shadow in
+                                                   this codebase
+
+   The comment this replaces said `overflow:hidden` "would be wrong", and it was
+   right about the element it was written on: on `.work__devclip`, which rode
+   the transform, overflow would have cut to a box s times too big. The fix is
+   not to overflow the scaled element, it is to stop the clipping element from
+   being scaled at all.
+
+   `.work__devcut` wraps ONLY the television. The bloom is deliberately not in
+   it and still crosses into section 2, which is the half of the seam this
+   whole arrangement exists to protect. */
+.work__devcut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.work__devcut, .work__devclip { transform-origin: 50% 241.42px; }
+
+/* ONLY WHILE THE PIECE IS ACTUALLY SCALING, and that qualifier is not a
+   micro-optimisation — it is a fidelity fix.
+
+   The cancel-and-re-apply pair below gives `.work__devcut` an intermediate
+   render surface: the subtree is rasterised into a texture and then
+   transformed, rather than drawn into the parent with one composed matrix. That
+   is invisible while the piece is arriving, and it is NOT invisible through the
+   turn, where `.work__exit` is rotating: the extra resample changes the edge
+   antialiasing along the whole rotated chassis outline. Measured at 2.76% of
+   the frame at scroll 12200, a 1px magenta tracing of every edge in the mirror
+   diff, against a 0.02% floor.
+
+   And it is pure waste there, because `--wk-dev-s` is 1 for the entire pin and
+   the entire turn: scale(1/1) and scale(1) are both identity and the surface
+   buys nothing. work.js adds `is-scaling` for the ~1.4 seconds the entrance
+   actually runs and takes it off again, so the turn rasterises exactly the way
+   it did before any of this. */
+.work__dev.is-scaling .work__devcut  { transform: scale(calc(1 / var(--wk-dev-s, 1))); }
+.work__dev.is-scaling .work__devclip { transform: scale(var(--wk-dev-s, 1)); }
+/* PROMOTED WHILE THEY MOVE, and only while. Without this the two transforms
+   above are ordinary paint properties of `.work__dev`'s layer, so changing them
+   per frame invalidates that layer's raster — the same thing the inset clip
+   did, which is why swapping one for the other measured exactly zero. With it,
+   each is a compositor transform on its own texture and the 2.4 MP television
+   is rastered once. Dropped again with the class, because a layer held for the
+   rest of the page is what §3E of PICKUPFROMHERE.md just finished removing. */
+.work__dev.is-scaling .work__devclip { will-change: transform; }
+.work__monitor {
+  position: absolute;
+  left: 50%;
+  top: -98px;
+  width: 2147px;
+  height: 1125px;
+  /* centre 960.5 against the frame's 960 */
+  transform: translateX(calc(-2147px / 2 + .5px));
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  /* THE FILL CARRIES IMAGE ADJUSTMENTS, and they are most of the look.
+     876:15410's visible image fill has
+         filters: { exposure: -0.98, contrast: 0.29, saturation: 0.19 }
+     which the REST API only reports inside the fill object — nothing in the
+     node's `effects` shows it, which is why a build that reads effects alone
+     ships a bright silver television against Figma's dark bronze one.
+
+     Reproduced as a CSS chain rather than guessed: the two constants were a
+     least-squares fit of `brightness() contrast()` to the transfer curve
+     measured between the source PNG and Figma's own render, sampled only where
+     the asset is opaque and more than 760px from the screen centre so the
+     bloom cannot contaminate it. 9 luminance bins, rms 2.8/255. Saturation is
+     Figma's 0.19 taken at face value.
+
+         filter: brightness(.365) contrast(1.545) saturate(1.19);
+
+     AND IT IS NOW IN THE FILE, NOT HERE. That line was a per-pixel GPU pass
+     over 2147x1125 = 2.4 MP, on every frame the television is on screen, for a
+     grade that is the same on all of them. tools/ablate-gpu.mjs priced every
+     CSS `filter` on this page at 23.6 ms of GPU per frame — 34% of the whole
+     GPU budget on the measured band — and this was the largest single box in
+     it. src is now monitor-graded.webp, which tools/bake-check.py produced by
+     applying exactly that chain to monitor.png.orig.
+
+     The grade was not guessed either. tools/bake-filter.mjs renders the chain
+     through Chrome onto a transparent backdrop and reads the pixels back; the
+     bake agrees with that render to a max of 1/255 on every opaque pixel, and
+     the only places the two differ at all are the antialiased rim, where the
+     screenshot's premultiplied round trip loses precision and the bake does
+     not. Against what the page put on screen BEFORE this change: mean
+     0.229/255, and 0.22% of visible pixels move by more than 4/255 — all of
+     them on that rim. The file also got smaller, 145 KB -> 67 KB, because the
+     chain compresses the range 3.4x and a WebP of the graded plate has less to
+     encode.
+
+     KEEP THE NUMBERS ABOVE. If the asset is ever re-exported the grade has to
+     be re-applied to it, and this is where the chain is written down:
+       node tools/bake-filter.mjs
+         --src=assets/img/monitor.png.orig --w=2147 --h=1125
+         --filter="brightness(.365) contrast(1.545) saturate(1.19)"
+         --out=ref/monitor-graded-frompng.png
+       python tools/bake-check.py ref/monitor-graded-frompng.png
+         --src=assets/img/monitor.png.orig --filter=0.365,1.545,1.19
+         --out=assets/img/monitor-graded.webp --pick=q98 --write
+
+     bake-filter renders the chain; bake-check proves the render against
+     the arithmetic and writes the bytes. The second is what ships. */
+}
+/* Figma stacks a third fill on the rectangle: #141414 at 30%. Reproduced as an
+   overlay rather than baked into the PNG so the asset stays the asset.
+
+   `filter: none` IS KEPT AND IS NO LONGER LOAD-BEARING. It stays because it
+   records the bug and because it is the guard if the chain ever comes back to
+   `.work__monitor`. The veil borrows `.work__monitor`'s box, and it was
+   borrowing its image adjustments with it — brightness(.365) then
+   contrast(1.545) takes #141414 to (7.3) and then clips it to BLACK, so a fill
+   that should be invisible over the section's own #141414 was compositing as
+   black at 30% and multiplying the ground to 0.7 of itself.
+
+   That is the horizontal seam: the background stepped (20,20,20) -> (14,14,14)
+   on the exact row the clip starts, right across the frame, and 14 is 0.7 x 20.
+   Figma applies its fill adjustments to the IMAGE fill only; the solid fill
+   above it is untouched, and so is this. */
+.work__monitor--veil {
+  background: #141414;
+  opacity: .3;
+  filter: none;
+}
+
+/* ---- the glow ------------------------------------------------------------
+   Three plates, all three the same two shapes the file uses:
+
+     Vector 82   the screen path, opacity .4, SCREEN,       blur 21
+     Vector 84   the screen path, opacity 1,  LINEAR_DODGE, blur 271
+     Ellipse 32  the glow ellipse, opacity .2, SOFT_LIGHT,  blur 34
+
+   Filled with --wk-glow, which is the average colour of whatever the screen is
+   showing, lifted. That is the mechanism the design implies and the reason the
+   fill is a variable rather than the file's #FF9738: #FF9738 IS the average of
+   the logo card, and every other card has its own.
+
+   NOT clipped. `.work__glow` is a sibling of `.work__devclip`, so the 271px
+   plate reaches ~108px above the section's top edge and blooms into section 2
+   — which the shared stage no longer cuts. */
+.work__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* WHY EACH PLATE IS TWO ELEMENTS.
+   CSS applies `filter` BEFORE `clip-path`, so a blur and a clip on one element
+   gives a blurred shape cut back to its own outline — the 271px bloom never
+   leaves the screen's box and the bezel stays unlit. Measured: the chassis at
+   x=300 came out at exactly the veil's value with zero contribution from a
+   plate that should have been washing it.
+
+   Split, the order is the one the file means: the inner element is the shape,
+   the outer blurs and blends what the inner drew, and the blur is free to
+   spread past both of them. It is also the layer that carries UP past the
+   section's top edge into section 2 — which is the second half of the seam. */
+.work__glow i {
+  position: absolute;
+  display: block;
+}
+/* NOT PROMOTED WHILE THE SCREEN SHUTS, and that was tried. The plates carry a
+   blur whose radius is animated and a shape whose scaleX is animated — exactly
+   the shape of the bug that cost the television's entrance 22 fps — so gating a
+   `will-change: transform` on an `is-shutting` class was the obvious next move.
+   It measured +0.5 fps on the turn and -0.3 on the pin, both inside the noise,
+   and it was taken out again. The turn's cost is not layer invalidation: it is
+   the number of clipped and blurred plates the compositor has to draw, which
+   the ablations say is worth ~60 fps and which no amount of promotion changes.
+   See §0 of PICKUPFROMHERE.md. */
+.work__glow i > b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--wk-glow);
+  -webkit-clip-path: var(--wk-screen-path);
+          clip-path: var(--wk-screen-path);
+  /* THE LIGHT SOURCE NARROWS WITH THE SCREEN. `--wk-shut` is the picture's own
+     `open`, 1 at rest and 0 at the hairline, written per frame by setExit.
+
+     It goes on the SHAPE, not on the blurred wrapper, and that order is the
+     whole point: the `<i>` above carries the blur, so scaling here narrows what
+     is emitting BEFORE it is blurred — a narrower source with a bloom that
+     narrows with it. Scaling the blurred result instead would squash the bloom
+     rather than shrink the thing making it.
+
+     Clipping was the other option and it is wrong here: CSS applies filter
+     before clip-path, so cutting the blurred plate leaves a hard vertical edge
+     down the middle of a glow. */
+  transform: scaleX(var(--wk-shut, 1));
+  transform-origin: 50% 50%;
+}
+.work__glow i.g-near,
+.work__glow i.g-far {
+  position: absolute;
+  left: 50%;
+  top: 163px;
+  width: 933px;
+  height: 488.605px;
+  transform: translateX(calc(-933px / 2 + .5px));
+}
+/* FIGMA'S BLUR RADIUS IS NOT CSS'S. `filter: blur(<len>)` sets the Gaussian's
+   STANDARD DEVIATION to that length, where Figma's LAYER_BLUR radius is about
+   TWO sigma — so every radius off the file is halved on the way in. Taken
+   literally, the 271 plate reached ~800px past the screen and washed the whole
+   chassis warm; Figma's own render has it fading out by ~270. Every blur in
+   this section is written as `figma / 2` for that reason and no other. */
+/* AND THE BLUR RADIUS SHRINKS WITH IT. Narrowing the emitting shape alone was
+   not enough and this is why: the far plate carries a 135.5px sigma, so a
+   source narrowed to a hairline still blooms ~400px either side of itself and
+   washes straight over the bezel — which is exactly the "glow just sitting
+   there, coming over it" that survived the first fix. A smaller emitter has a
+   smaller bloom; scaling the radius by the same `--wk-shut` is what makes the
+   light thin WITH the screen instead of spreading over the frame as it dies.
+   At rest the variable is unset and every radius is its own literal. */
+.work__glow i.g-near { opacity: .4; mix-blend-mode: screen;
+  filter: blur(calc(10.5px * var(--wk-shut, 1)));  }   /* Figma 21  */
+.work__glow i.g-far  { opacity:  1; mix-blend-mode: plus-lighter;
+  filter: blur(calc(135.5px * var(--wk-shut, 1))); }   /* Figma 271 */
+.work__glow i.g-soft {
+  left: 50%;
+  top: 49.981px;
+  width: 1265px;
+  height: 697.018px;
+  transform: translateX(calc(-1265px / 2 - 1.5px));   /* centre 958.5 vs 960 */
+  opacity: .2;
+  mix-blend-mode: soft-light;
+  filter: blur(calc(17px * var(--wk-shut, 1)));   /* Figma 34 */
+}
+.work__glow i.g-soft > b {
+  background: var(--wk-glow2);
+  -webkit-clip-path: var(--wk-ellipse-path);
+          clip-path: var(--wk-ellipse-path);
+}
+
+/* ---- the screen ----------------------------------------------------------
+   `Vector 83` is a MASK in the file (isMask: true) over the whole `screen`
+   group, and it is not a rounded rectangle — it is a hand-drawn CRT bulge, its
+   left edge bowing out 14px at the top and its bottom sagging 1.5px in the
+   middle. Reproduced as the exported path, so the work items are cut by the
+   real glass and not by an approximation of it.
+
+   THE MASK IS PERMANENT. Items switch INSIDE it; nothing that plays in here is
+   ever allowed to draw outside this path. */
+.work__screen {
+  position: absolute;
+  left: 50%;
+  top: 163px;
+  width: 933px;
+  height: 488.605px;
+  transform: translateX(calc(-933px / 2 + .5px));
+  -webkit-clip-path: var(--wk-screen-path);
+          clip-path: var(--wk-screen-path);
+  background: #0b0603;
+  /* clip-path opens a stacking context, which is correct here: the blend modes
+     inside the screen (the two bloom rectangles at `screen`, the CRT grid at
+     `plus-lighter`) are meant to compose against the screen's own base, not
+     against the monitor behind it. */
+}
+
+/* The picture. Figma sizes the content 930x486.48 against a 933x488.605 mask —
+   3px narrower, so the mask's outer sliver would show through as a hairline of
+   nothing. Filled to the mask instead; the difference is under half a pixel per
+   edge after the curve tucks it in, and a seam is worse than 1.5px of stretch. */
+.work__pic { position: absolute; inset: 0; }
+
+.work__slide {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: cover;
+  background-color: var(--slide, #141414);
+}
+/* Card 0 is not a shot: it is the file's own vertical gradient, and its mark. */
+.work__slide--logo {
+  background-image: linear-gradient(180deg, var(--wk-slide-a), var(--wk-slide-b));
+}
+.work__mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110.49px;
+  height: 86.47px;
+  transform: translate(-50%, -50%);
+}
+
+/* `rectangle glow` — the screen's own internal bloom, both copies. Same
+   gradient, both SCREEN, one blurred 279.2 and one 21.5. These live INSIDE the
+   mask, so they light the picture rather than the room.
+
+   THE GRADIENT IS THE ITEM'S, NOT THE FILE'S. 876:15298 only ever draws the
+   logo card, so its #FF5A27 -> #FF4F19 is that card's own colour; screened at
+   full strength over a photograph it stops being a bloom and becomes an orange
+   wash that takes the picture with it. Driven from the item instead — the same
+   average that drives the outer plates — it does to every item what the file's
+   pair does to the one item it was authored for.
+
+   --wk-sg-o scales the near plate for shot items. The file has no shot state to
+   read a number off, so this is a judgement and is stated as one: a photograph
+   already carries its own highlights and does not need a second full-strength
+   one on top. 1 for the logo card, which is the state the file draws. */
+.work__sglow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--wk-sg-a, #FF5A27), var(--wk-sg-b, #FF4F19));
+  mix-blend-mode: screen;
+  /* THESE TWO ARE CUT TO THE PICTURE, NOT SCALED WITH IT.
+
+     They are `inset: 0` of the screen box and they light the PICTURE. Left
+     alone through the shut they stay full width while the picture narrows to a
+     line, and a 139px bloom over bare glass is the "glow coming over the
+     image" — measured: the two bands either side of the narrowing picture came
+     out a pale grey ABOVE the bezel's own value, with nothing emitting them.
+
+     Scaling them was the first fix and it does not work, for a reason that is
+     arithmetic rather than aesthetic: a source squashed to 90% still carries a
+     125px sigma, so it blooms straight back over the 48px of glass it just
+     uncovered. The bands stayed lit at every step.
+
+     work.js writes the PICTURE'S OWN CLIP to both plates instead — the same
+     string, the same frame. filter runs before clip-path, so what gets cut is
+     the finished bloom; the cut lands exactly where the picture's own hard edge
+     is, so it cannot show a seam, and beyond it the screen is its own black.
+     Inside the slit the picture keeps the lighting it has at rest, which is the
+     point: the screen is not dimming, it is closing.
+
+     The radii are therefore literals again, and the plate is not transformed at
+     all — so neither is re-rasterised per frame through the turn. */
+}
+.work__sglow--far  { opacity: calc(.4 * var(--wk-sg-o, 1));
+  filter: blur(139.61px); }  /* Figma 279.215 */
+.work__sglow--near { opacity: calc( 1 * var(--wk-sg-o, 1));
+  filter: blur(10.74px); }   /* Figma  21.478 */
+
+/* `image 989` — the LED dot matrix, opacity .7, LINEAR_DODGE.
+
+   IT IS A CROP. The fill carries an imageTransform of
+       [[0.7969, 0, 0.09457], [0, 0.6250, 0.16152]]
+   i.e. "take the sub-rectangle of the source starting at (9.457%, 16.152%),
+   0.7969 x 0.625 of its size, and stretch THAT to the box". The source is a
+   photograph of a real LED panel complete with its mounting frame and a loom of
+   cables in the bottom right, and the crop is what removes them — drawn whole,
+   the frame reads as a bright rectangle inside the picture and the cables as a
+   blob in the corner, which is exactly what the first build put on screen.
+
+     933 / 0.7969 = 1170.8          488.605 / 0.625 = 781.8
+     -0.09457 x 1170.8 = -110.7     -0.16152 x 781.8 = -126.3   */
+.work__grid {
+  position: absolute;
+  inset: 0;
+  opacity: .7;
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+  background: url(../img/crt-grid.webp) -110.7px -126.3px / 1170.8px 781.8px no-repeat;
+}
+
+/* The 26 strips the item switch wipes with. Empty in source; work.js fills it. */
+.work__wipe { position: absolute; inset: 0; pointer-events: none; }
+.work__wipe i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: block;
+  background-repeat: no-repeat;
+  background-size: 933px 488.605px;
+  transform: scaleY(var(--f, 0));
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+/* ============================================================================
+   CONTENT FRAME — Figma 898:15661, 1400x308 at (260,593)
+
+   A real auto-layout in the file and a real flow layout here: every row is
+   min-height, never height, so an extra line anywhere pushes the rows below it
+   down and the construction lines follow, because work.js measures them.
+   ==========================================================================*/
+.work__content {
+  position: absolute;
+  left: 50%;
+  top: 593px;
+  width: 1400px;
+  transform: translate(-700px, calc(-1 * var(--wk-par, 0px)));
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- the headline box — GLASS ------------------------------------------
+   Figma: fill #000000 at 8%, effect GLASS. A plain rectangle, which is the
+   whole point of it here: the glass in this section is boxes, so the lens is a
+   rect and the refraction has a straight edge to bend against instead of the
+   591px vector section 2 had to park. */
+.work__head {
+  --glass-fill: rgba(0,0,0,.08);      /* Figma 898:15662 fill #000 @ 8%   */
+  min-height: 180px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+/* FILL, not a fixed width. Figma's own text node is 1360 wide inside a 1400 box
+   with 20px of padding either side — which is the same thing said as a number,
+   and the number is what clips the moment a string is longer than the one it
+   was measured against. The row is min-height for the same reason. */
+.work__head h2 {
+  margin: 0;
+  width: 100%;
+  font-family: 'Neue Montreal', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 61.6px;
+  letter-spacing: .56px;
+  color: #fff;
+}
+
+/* ---- row 2 — brand + description ---------------------------------------- */
+.work__row2 {
+  min-height: 74px;
+  display: flex;
+  align-items: stretch;
+}
+.work__brand {
+  flex: 0 0 235px;
+  min-width: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.work__brandtop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 31px;
+}
+/* `Frame 2085667875` is a 28x28 frame with a WHITE fill, radius 3.6129 and
+   clipsContent; the mark inside it is 29.06x28.9 and starts 0.9px to the left,
+   so it overflows and is cut. `object-fit: cover` on a 28 box is that, and the
+   white is what a transparent brand mark sits on. Radius 4 was a guess; it is
+   3.6129. */
+.work__brandtop img {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 3.6129px;
+  background: #fff;
+  object-fit: cover;
+}
+.work__brandtop b {
+  min-width: 0;
+  font-family: 'OT Scholar', Georgia, serif;
+  font-weight: 350;
+  font-size: 24px;
+  line-height: 31.2px;
+  letter-spacing: .24px;
+  color: #fff;
+}
+/* Figma calls for ABC Monument Grotesk Medium here and in the date. That face
+   is not on the machine and is not in fonts.css; Neue Montreal Medium is the
+   closest thing that is — same class of neutral grotesk, same 500 weight. The
+   only substitution in the section, flagged rather than silently made. */
+.work__sub {
+  width: 100%;
+  min-width: 0;
+  font-family: 'Neue Montreal', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 12.8px;
+  letter-spacing: .32px;
+  color: #F3EAE5;
+  opacity: .5;
+  margin: 0;
+}
+.work__desccell {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px;
+  display: flex;
+  align-items: flex-end;      /* counterAxisAlignItems: MAX */
+}
+/* Figma measures this at 759 wide because that is how long THAT sentence is;
+   the cell it sits in is 1165 minus its own padding. Fill it. */
+.work__desc {
+  margin: 0;
+  width: 100%;
+  font-family: 'OT Scholar', Georgia, serif;
+  font-weight: 350;
+  font-size: 18px;
+  line-height: 23.4px;
+  letter-spacing: .18px;
+  color: #fff;
+}
+
+/* ---- row 3 — date + tags + view ----------------------------------------- */
+.work__row3 {
+  min-height: 54px;
+  display: flex;
+  align-items: stretch;
+}
+.work__date {
+  flex: 0 0 235px;
+  min-width: 0;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+}
+.work__tags {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.work__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tag) 14%, transparent);
+}
+.work__tag i {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--tag) 20%, transparent);
+}
+.work__tag i svg { width: 12px; height: 12px; display: block; }
+.work__tag span {
+  font-family: 'VCR OSD Mono', ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 14px;
+  letter-spacing: .42px;
+  text-transform: uppercase;
+  color: var(--tag);
+}
+
+/* ---- View Project — the second GLASS box -------------------------------- */
+.work__view {
+  --glass-fill: rgba(0,0,0,.004);     /* Figma 898:15717 fill #000 @ 0.4% */
+  flex: 0 0 235px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-decoration: none;
+}
+.work__view span {
+  font-family: 'Neue Montreal', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 12.8px;
+  letter-spacing: .32px;
+  color: #fff;
+}
+
+/* ============================================================================
+   THE SCROLLER — demon.md 2.2, Figma 538:6046
+
+   One of them, and it is never at rest anywhere visible: it starts a clear
+   frame-height below the fold, sweeps up through the copy and then the picture,
+   and leaves out of the top. The gap between two of them IS the gap between two
+   item transitions. Two identical layers — the second blurred and screened over
+   the first, which is the whole of the bloom; building only the crisp half
+   loses it.
+   ==========================================================================*/
+.work__rule {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 11px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(var(--wk-scr, 1200px));
+  will-change: transform;
+}
+.work__col.is-landed .work__rule { opacity: 1; }
+.work__rule > div { position: absolute; inset: 0; display: flex; align-items: center; }
+.work__rule > div + div { opacity: .7; mix-blend-mode: screen; filter: blur(5px); }
+.work__rule img {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 11px;
+  margin-right: -14.853px;      /* the artwork is 20 but its advance is 5.147 */
+}
+.work__rule > div > span {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* zero-height boxes centred in the 11px band, stroke drawn on the -1 inset, so
+   the stroke's BOTTOM edge sits on the band's centre line — flex centres the
+   margin box, not the element. */
+/* #FF5638, fixed — run 3's exact value, and the same orange `work-tick.svg`
+   carries in its own path. It is deliberately NOT --wk-glow: the scroller is
+   page furniture that happens to run across the piece, not part of the screen,
+   so it does not take the item's colour the way the bloom does. */
+.work__rule i {
+  height: 1px;
+  margin-bottom: 1px;
+  background: #FF5638;
+  opacity: .5;
+  display: block;
+}
+.work__rule i:nth-of-type(1),
+.work__rule i:nth-of-type(3) { flex: 1 0 0; min-width: 0; }
+.work__rule i:nth-of-type(2) {
+  flex: 0 0 1394.853px;
+  background: repeating-linear-gradient(90deg,
+    #FF5638 0 4.66px, transparent 4.66px 8.015px);
+}
+
+/* THE FLIGHT USED TO SWAP THIS PLATE FOR A RADIAL GRADIENT, and that was the
+   bug you could see: the swap changed the plate's BOX (1475x1031 against the
+   932x489 it clips from) as well as its rasterisation, so the moment the
+   entrance started the bloom became a different shape in a different place and
+   visibly came unstuck from the screen it is supposed to belong to. An
+   optimisation is not allowed to move anything.
+
+   Nothing replaces it. The real filter runs through the whole entrance, and the
+   entrance is now small enough (scale 1.12, no rotation) that Chrome composites
+   the transition rather than re-rastering the blur every frame — `will-change:
+   transform` on .work__dev is what makes that the cheap path. Measured below. */
+
+/* ---------------------------------------------------------- reduced motion --
+   The section is simply there: no entrance, no draw-on, no scroller. Items
+   still switch, because that is content and not decoration. */
+@media (prefers-reduced-motion: reduce) {
+  .work__dev { transform: none; }
+  .wcons, .work__col.is-drawing .wcons { filter: none; }
+  .work__rule { display: none; }
+}

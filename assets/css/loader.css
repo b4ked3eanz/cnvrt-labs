@@ -1,0 +1,60 @@
+/* ============================================================================
+   THE LOADER — deliberately plain, and deliberately in the way.
+
+   It is not decoration. The work section's entrance and the turn-out both do
+   expensive first-time work — two 256x256 filter maps generated on a canvas, an
+   SVG filter compiled, three blurred glow plates rasterised for the first time,
+   a 1.4MB photograph decoded — and every one of those lands mid-scroll as a
+   stall if the first time they happen is the first time they are seen.
+
+   So the page holds still for a beat, does all of it while nothing is moving,
+   and only then hands over. Five seconds is a floor, not a measurement: the
+   warm pass is usually done well inside it.
+
+   Scroll is LOCKED while this is up. A loader that can be scrolled past is not
+   a loader, it is a curtain with a hole in it.
+   ==========================================================================*/
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #141414;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* the fade is the only thing here with any intent; 520ms is long enough to
+     read as a reveal and short enough not to be a second wait */
+  transition: opacity 520ms ease;
+}
+html.is-loading, html.is-loading body { overflow: hidden; height: 100%; }
+
+.loader__bar {
+  position: relative;
+  width: 220px;
+  height: 1px;
+  background: rgba(255,255,255,.14);
+  overflow: hidden;
+}
+.loader__bar i {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  background: #fff;
+  /* driven from JS so it tracks the real work, not a canned animation */
+  transition: width 260ms cubic-bezier(.22,.61,.36,1);
+}
+.loader__pct {
+  position: absolute;
+  top: calc(50% + 22px);
+  font: 500 11px/1 "Neue Montreal", system-ui, sans-serif;
+  letter-spacing: .12em;
+  color: rgba(255,255,255,.42);
+  font-variant-numeric: tabular-nums;
+}
+
+.loader.is-done { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .loader { transition: none; }
+  .loader__bar i { transition: none; }
+}

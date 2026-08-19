@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>glass mech test 2</title>
+<style>
+  html,body{margin:0;background:#ff0000;color:#fff;font:12px monospace}
+  /* a mid-grey patch that exactly covers the card footprint: anything red that
+     shows up inside the card can only have come from OUTSIDE its own bounds */
+  .patch{position:absolute;background:#808080}
+  .card{position:absolute;width:500px;height:108px;background:transparent}
+  .tint{position:absolute;inset:0;background:rgba(33,33,31,.0)}
+</style></head>
+<body>
+  <div class="patch" style="left:60px;top:40px;width:500px;height:108px"></div>
+  <div class="card" id="A" style="left:60px;top:40px" data-squircle="16 16 4 4" data-smoothing="1"></div>
+
+  <div class="patch" style="left:60px;top:220px;width:500px;height:108px"></div>
+  <div class="card" id="B" style="left:60px;top:220px" data-squircle="16 16 4 4" data-smoothing="1"></div>
+
+  <!-- big corner-zoom subject: same geometry, checkerboard behind -->
+  <div class="patch" style="left:700px;top:40px;width:500px;height:108px;
+       background-image:repeating-linear-gradient(90deg,#000 0 6px,#fff 6px 12px)"></div>
+  <div class="card" id="C" style="left:700px;top:40px" data-squircle="16 16 4 4" data-smoothing="1"></div>
+<script src="../assets/js/squircle.js"></script>
+<script src="glass.js"></script>
+<script>
+window.__out = (function () {
+  var out = {}, SQ = window.CNVRT_SQUIRCLE;
+  var p = SQ.path(500, 108, [16,16,4,4], 1);
+  try {
+    /* A: full strength, in-filter mask  B: same but no dispersion/no mask */
+    CNVRT_GLASS.apply(document.getElementById('A'),
+      {path:p, refraction:0.8, depth:100, dispersion:1.0, frost:0,
+       lightAngle:-45, lightIntensity:0, splay:0.98, mask:true});
+    CNVRT_GLASS.apply(document.getElementById('B'),
+      {path:p, refraction:0.8, depth:100, dispersion:0, frost:0,
+       lightAngle:-45, lightIntensity:0, splay:0.98, mask:false});
+    CNVRT_GLASS.apply(document.getElementById('C'),
+      {path:p, refraction:0.8, depth:100, dispersion:1.0, frost:0,
+       lightAngle:-45, lightIntensity:0, splay:0.98, mask:true});
+  } catch (e) { out.err = String(e && e.stack || e); }
+  return out;
+})();
+</script>
+</body></html>

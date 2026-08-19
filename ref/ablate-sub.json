@@ -1,0 +1,110 @@
+{
+ "from": 1217,
+ "to": 14087,
+ "rows": [
+  {
+   "kill": "none",
+   "n": 86,
+   "avg": 107.56,
+   "p50": 90.2,
+   "p95": 222.2,
+   "main": 27.45,
+   "recalc": 9.76,
+   "raf": 8.73,
+   "notMain": 80.11,
+   "valid": true,
+   "canary": "38/38"
+  },
+  {
+   "kill": "s-hero",
+   "n": 73,
+   "avg": 131.94,
+   "p50": 118,
+   "p95": 236.1,
+   "main": 33.59,
+   "recalc": 11.95,
+   "raf": 12.52,
+   "notMain": 98.35,
+   "valid": true,
+   "canary": "39/41"
+  },
+  {
+   "kill": "s-frame",
+   "n": 158,
+   "avg": 56.26,
+   "p50": 48.6,
+   "p95": 104.1,
+   "main": 13.61,
+   "recalc": 5.03,
+   "raf": 4.7,
+   "notMain": 42.65,
+   "valid": true,
+   "canary": "33/25"
+  },
+  {
+   "kill": "s-col2",
+   "n": 182,
+   "avg": 48.92,
+   "p50": 41.7,
+   "p95": 90.3,
+   "main": 12.12,
+   "recalc": 4.34,
+   "raf": 4.21,
+   "notMain": 36.8,
+   "valid": true,
+   "canary": "11/21"
+  },
+  {
+   "kill": "s-work",
+   "n": 119,
+   "avg": 77.09,
+   "p50": 62.6,
+   "p95": 173.6,
+   "main": 20.25,
+   "recalc": 7.86,
+   "raf": 7.24,
+   "notMain": 56.84,
+   "valid": true,
+   "canary": "12/27"
+  },
+  {
+   "kill": "s-glow",
+   "n": 83,
+   "avg": 112.53,
+   "p50": 90.4,
+   "p95": 216,
+   "main": 28.46,
+   "recalc": 9.93,
+   "raf": 10.04,
+   "notMain": 84.07,
+   "valid": true,
+   "canary": "26/45"
+  },
+  {
+   "kill": "s-price",
+   "n": 83,
+   "avg": 115.21,
+   "p50": 97.4,
+   "p95": 201.3,
+   "main": 28.46,
+   "recalc": 11.11,
+   "raf": 11.28,
+   "notMain": 86.75,
+   "valid": true,
+   "canary": "31/44"
+  },
+  {
+   "kill": "none",
+   "n": 79,
+   "avg": 117.17,
+   "p50": 96.8,
+   "p95": 215.1,
+   "main": 27.99,
+   "recalc": 10.94,
+   "raf": 10.57,
+   "notMain": 89.18,
+   "valid": true,
+   "canary": "37/42"
+  }
+ ]
+}

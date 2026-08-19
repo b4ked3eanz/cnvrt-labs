@@ -1,0 +1,325 @@
+/* ============================================================================
+   THE PRICING CARDS — Figma 937:174 for the anatomy, 943:2493 for the opening.
+
+   Authored in plain 1920x1080 design px. `.price__stack` is scaled by 1/ZOOM
+   inside the white frame, which is itself scaled by ZOOM, so the two cancel and
+   every number below is the file's own number. Nothing here is a ratio.
+   ==========================================================================*/
+
+/* cancels the turn's 180deg so the contents land upright */
+.work__seed__cards {
+  position: absolute;
+  inset: 0;
+  transform: rotate(180deg);
+}
+
+/* The seed's box is cw/ZOOM x ch/ZOOM and it DISPLAYS at cw x ch, so a child
+   scaled by 1/ZOOM is authored in viewport pixels — which for this design is
+   the 1920x1080 frame. 0.71523186 = 1 / 1.398148. */
+.price__stack {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform: scale(0.71523186);
+  transform-origin: 0 0;
+}
+
+/* THE ONE ANIMATED VALUE. --px-h is the container height, 12 at shut and 928
+   open, written per frame by work.js. Everything else falls out of it:
+   the top keeps the centre on the section's midline at y 540, and the cards
+   are flex children of a FIXED 6px gap so each is (H - 12) / 3 — 0 at shut,
+   305.333 open, and 16.667 at the file's own 62px checkpoint. */
+.price__cards {
+  visibility: hidden;      /* until the opening starts; work.js shows it */
+  position: absolute;
+  left: 494.5px;
+  width: 931px;
+  height: var(--px-h, 12px);
+  top: calc(540px - var(--px-h, 12px) / 2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;                    /* FIXED — this is why it is not a scaleY */
+}
+
+.price__card {
+  flex: 1 1 0;
+  min-height: 0;               /* or flex refuses to go below content height */
+  position: relative;
+  overflow: hidden;            /* Figma clipsContent: true — the whole trick */
+  box-sizing: border-box;      /* strokesIncludedInLayout: the 1px eats inward */
+  border: 1px solid transparent;
+  /* THE STROKE IS TWO BACKGROUND LAYERS, AND border-image IS WHY.
+
+     The stroke is a GRADIENT — #727272 down to transparent black,
+     strokeAlign INSIDE, weight 1 — and the obvious way to hold a gradient
+     in a 1px inside stroke is `border-image`. It is wrong here for exactly one
+     reason: BORDER-IMAGE IGNORES border-radius. It paints a square ring, so on
+     a card with a 16px corner the stroke ran straight past the rounded fill and
+     left a wedge of the pricing photograph showing between the two — measured
+     at 8x on card 1's top-left corner: a hard grey right-angle with the
+     background's blue showing through inside it.
+
+     Two layers instead, which is the one gradient-border technique that DOES
+     follow the radius: the FILL clipped to the padding box, the STROKE clipped
+     to the border box, and the 1px border itself transparent so the stroke
+     layer is what shows through it. Both layers are origined on the border box
+     so the fill's ramp still measures the whole card, and a background is the
+     element's own paint, so the card's `overflow: hidden` never touches it. */
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+/* Radii: outer corners 16, inner seams 4, so the three read as one slab.
+   cornerSmoothing is 1.0 in the file on all three — see the note in PLAN.md;
+   this ships a plain radius while the height is animating. */
+/* Layer order is FILL then STROKE, matching background-clip above. The stroke
+   is one gradient at three strengths — the file's own stroke opacity, 1 then
+   0.21 then 0.07 down the stack, folded into its stops. */
+.price__card--1 {
+  border-radius: 16px 16px 4px 4px;
+  background-image: linear-gradient(180deg, #262626 0%, #1D1D1D 95.56%),
+                    linear-gradient(180deg, #727272 0%, rgba(0,0,0,.5) 100%);
+}
+.price__card--2 {
+  border-radius: 4px;
+  background-image: linear-gradient(180deg, #1D1D1D 0%, #1B1B1B 95.56%),
+                    linear-gradient(180deg, rgba(114,114,114,.21) 0%,
+                                            rgba(0,0,0,.105) 100%);
+}
+.price__card--3 {
+  border-radius: 4px 4px 16px 16px;
+  background-image: linear-gradient(180deg, #1D1D1D 0%, #0F0F0F 95.56%),
+                    linear-gradient(180deg, rgba(114,114,114,.07) 0%,
+                                            rgba(0,0,0,.035) 100%);
+}
+
+/* ---- the row -------------------------------------------------------------
+   929 x 303.4 at (+1,+1): the card's own 1px stroke is inside the layout box,
+   which is what `strokesIncludedInLayout: true` means. */
+.price__row {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 929px;
+  height: 303.4px;
+  display: flex;
+  /* laid out at FULL SIZE in both keyframes and never scaled — the card's
+     overflow is the only thing hiding it */
+}
+
+.price__left {
+  position: relative;
+  width: 320px;
+  box-sizing: border-box;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;   /* Figma SPACE_BETWEEN */
+  background: rgba(255,255,255,.04);
+  overflow: hidden;
+}
+/* ---- the ripple ----------------------------------------------------------
+   The canvas IS the left column's surface — opaque, under everything else in
+   the column. `opacity:0` until the first rendered frame adds `.is-live`, so a
+   machine with no WebGL context or a blocked bundle is left with the column's
+   own tint rather than a black hole.
+
+   THE POINTER GATE. `.work__seed` holds pointer-events off its whole subtree,
+   and `.is-hot` — which work.js sets the frame the cards finish opening — is
+   the only thing that gives them back. It is a pointer-events gate rather than
+   a flag inside the module so the events genuinely never arrive: no trail
+   half-built behind a frame that is still turning, and no listener work on a
+   surface nobody can reach. */
+.price__cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+.price__cv.is-live { opacity: 1; }
+
+.work__seed .price__card { pointer-events: none; }
+.work__seed.is-hot .price__card { pointer-events: auto; }
+/* AND COLD AGAIN once the envelope opens. Equal specificity to the rule above,
+   so it is source order that makes it win — deliberately, because it is the
+   later state. A separate class rather than work.js removing `is-hot`: setExit
+   owns that flag and setEnv owns this one, so on the way back up the two cannot
+   fight over who restores it. */
+.work__seed.is-cold .price__card { pointer-events: none; }
+/* the divider halves and the title/badge must not eat the pointermove the
+   grid is listening for — the same reason the reference gives `.price__edge`
+   pointer-events:none */
+.price__left::before,
+.price__left::after,
+.price__title,
+.price__badge { pointer-events: none; }
+
+/* ---- the divider --------------------------------------------------------
+   TWO rules, and the file puts BOTH INSIDE the column.
+
+   `Rectangle 869555620` is 1px of #000 at column-local x 318..319, and
+   `Rectangle 869555621` is 0.5px of #D9D9D9 at 30% at 319..319.5 — so the
+   pair sits one pixel in from the column's right edge with half a pixel of
+   column left beyond it, not flush against the seam.
+
+   This had the black flush at `right: 0` and the highlight at `right: -1px`,
+   which put the highlight OUTSIDE a column that is `overflow: hidden`. It was
+   clipped away on all three cards and only one line ever drew.
+
+   Checked against the file's own render rather than assumed: across the seam
+   the exported pixels read 0 then 71 against a column tint of 45, and
+   0.15 x 217 + 0.85 x 45 = 70.8 — the 0.5px highlight at 30% over the
+   COLUMN's own tint. That arithmetic only works if it is inside it.
+
+   Both are 415 tall against a 303.4 column, so the column still clips them
+   vertically, which is what the file's own 1px-wide frame does to them. */
+.price__left::after,
+.price__left::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 415px;
+  /* ABOVE THE RIPPLE. `::before` is the column's FIRST child in paint order and
+     `.price__cv` is an opaque `inset: 0` canvas, so without this the black rule
+     was painted and then covered — measured: 43 at the seam with the canvas up,
+     15 with it hidden. `::after` happens to be the last child and survived,
+     which is why exactly one of the two lines was ever visible. The same hazard
+     `.price__title` carries its `position: relative` for. */
+  z-index: 1;
+}
+.price__left::before { right: 1px;   width: 1px;   background: #000; }
+.price__left::after  { right: .5px;  width: .5px;  background: #D9D9D9; opacity: .30; }
+
+.price__title {
+  position: relative;      /* over the canvas — DOM order is the only z-order */
+  margin: 0;
+  font: 400 56px/61.6px "OT Marmo", Georgia, serif;
+  letter-spacing: -0.56px;          /* -1% */
+  color: #fff;
+}
+
+/* ---- the badge -----------------------------------------------------------
+   36x36 = 2 + 4 + 24 + 4 + 2, the 2px stroke inside the layout box. THREE
+   stacked copies of the same square: the base, then the same square again on
+   SCREEN at 60% under a 6px blur, then again on LINEAR_DODGE at 60% under 24.
+   That is the file's own construction and it is not a box-shadow — a shadow
+   would sit outside the square rather than bloom out of it. */
+/* THE COLOUR AND THE GLYPH LIVE HERE, NOT INLINE ON THE ELEMENT.
+
+   A `url()` inside a custom property is resolved against the stylesheet that
+   USES it, not the one that declares it. Declared inline in index.html these
+   resolved to `assets/css/assets/img/icons/...` and 404'd twelve times a load
+   — the badge was simply empty and nothing said why. Declared here, they
+   resolve against this file, which is where the `mask` shorthand consumes them. */
+/* AND THEY ARE INLINED, FOR THE SAME REASON THE FONTS ARE.
+
+   Pointing at the exported file worked under the shot harness and NOT in a
+   browser, and the whole difference was one Chrome flag: `tools/shot.js` passes
+   `--allow-file-access-from-files`. A MASK is not a plain image — Chrome
+   fetches it under the CORS-enabled rules, and on `file://` every local file
+   counts as cross-origin, so `mask: url(../img/icons/px-camera.svg)` is
+   BLOCKED on the page as the user actually opens it. There is no 404 and
+   nothing in the console; the square renders EMPTY, which is exactly what was
+   reported. Verified both ways at 8x: with the flag the glyph draws, without
+   it the badge is an empty outline.
+
+   `assets/img/icons/px-*.svg` stay on disk as the exported source of truth —
+   these are those three files, one line each, with `fill="currentColor"`
+   pinned to #000: a mask reads the ALPHA channel, so that only removes any
+   question about what `currentColor` resolves to inside a detached image. The
+   colour comes from `--px-badge` either way. */
+.price__card--1 .price__badge { --px-badge: #8826FF;
+  --px-icon: url("data:image/svg+xml,<svg%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20xmlns=%22http://www.w3.org/2000/svg%22>%20<path%20fill-rule=%22evenodd%22%20clip-rule=%22evenodd%22%20d=%22M11%202H13V4H21V18H14V20H10V18H3V4H11V2ZM5%206L5%2016H19V6H5Z%22%20fill=%22%23000%22/>%20<path%20d=%22M10%2020H8V22H10V20Z%22%20fill=%22%23000%22/>%20<path%20d=%22M14%2020H16V22H14V20Z%22%20fill=%22%23000%22/>%20</svg>"); }
+.price__card--2 .price__badge { --px-badge: #FF9114;
+  --px-icon: url("data:image/svg+xml,<svg%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20xmlns=%22http://www.w3.org/2000/svg%22>%20<path%20fill-rule=%22evenodd%22%20clip-rule=%22evenodd%22%20d=%22M19%203H5V5L3%205V19H5V21H19V19H21V5H19V3ZM19%205V19H5V5H19Z%22%20fill=%22%23000%22/>%20<path%20d=%22M8%208H10V10H8V8Z%22%20fill=%22%23000%22/>%20<path%20d=%22M14%208H16V10H14V8Z%22%20fill=%22%23000%22/>%20<path%20d=%22M14%2014H16V16H14V14Z%22%20fill=%22%23000%22/>%20<path%20d=%22M8%2014H10V16H8V14Z%22%20fill=%22%23000%22/>%20</svg>"); }
+.price__card--3 .price__badge { --px-badge: #FF0066;
+  --px-icon: url("data:image/svg+xml,<svg%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20xmlns=%22http://www.w3.org/2000/svg%22>%20<path%20fill-rule=%22evenodd%22%20clip-rule=%22evenodd%22%20d=%22M2%2020L2%204H16V8H18V10H16V14H18V16H16V20L2%2020ZM4%206L14%206L14%2018L4.00001%2018L4%206Z%22%20fill=%22%23000%22/>%20<path%20d=%22M20%2016H18V18H20L20%2020H22L22%204L20%204V6L18%206V8L20%208V16Z%22%20fill=%22%23000%22/>%20</svg>"); }
+
+.price__badge { position: relative; width: 36px; height: 36px; }
+.price__badge i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border: 2px solid var(--px-badge, #8826FF);
+  box-sizing: border-box;
+}
+/* The 24x24 glyph, in EVERY one of the three squares — Figma puts an instance
+   inside each, so the icon blooms with the square rather than sitting sharp on
+   top of a glowing frame.
+
+   A mask, not an <img>: the export carries `fill="currentColor"`, and an <img>
+   cannot be tinted. Masked, the colour is the card's own `--px-badge` and one
+   rule serves all three. */
+.price__badge i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  background: var(--px-badge, #8826FF);
+  -webkit-mask: var(--px-icon) no-repeat center / 24px 24px;
+          mask: var(--px-icon) no-repeat center / 24px 24px;
+}
+.price__badge i:nth-child(2) { mix-blend-mode: screen;       opacity: .6; filter: blur(3px);  }  /* Figma 6  */
+.price__badge i:nth-child(3) { mix-blend-mode: plus-lighter; opacity: .6; filter: blur(12px); }  /* Figma 24 */
+
+.price__right {
+  position: relative;
+  width: 609px;
+  box-sizing: border-box;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.price__price {
+  margin: 0;
+  width: 561px;
+  font: 400 56px/61.6px "OT Marmo", Georgia, serif;
+  letter-spacing: -0.56px;
+  color: #fff;
+}
+/* the file overrides the $ alone to Neue Montreal — styleOverrideTable id 31 */
+.price__cur { font-family: "Neue Montreal", system-ui, sans-serif; font-weight: 400; }
+
+.price__body { display: flex; flex-direction: column; gap: 32px; }
+.price__desc {
+  margin: 0;
+  width: 561px;
+  /* Figma sets weight 350; fonts.css carries one OT Scholar face at 400 —
+     the same substitution note the studio section already records */
+  font: 400 24px/31.2px "OT Scholar", Georgia, serif;
+  letter-spacing: 0.24px;           /* +1% */
+  color: #fff;
+}
+.price__bullets {
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;                        /* 17.8 + 16 = the file's 33.8 pitch */
+}
+.price__bullets li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 17.8px;
+}
+.price__bullets img { display: block; width: 17.1px; height: 17.8px; }
+.price__bullets span {
+  /* Figma: Neue Haas Grotesk Display Pro Roman 500. Not on the machine and not
+     in fonts.css — Neue Montreal Medium stands in, the same substitution and
+     the same reasoning as ABC Monument Grotesk in section 3. */
+  font: 500 16px/16px "Neue Montreal", system-ui, sans-serif;
+  letter-spacing: 0.48px;           /* +3% */
+  color: #fff;
+  white-space: nowrap;
+}

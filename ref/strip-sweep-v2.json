@@ -1,0 +1,481 @@
+{
+ "rows": [
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 25,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 48,
+     "p95": 96.8,
+     "worst": 216
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 41.2,
+     "p95": 64.5,
+     "worst": 119
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 46.7,
+     "p95": 70.4,
+     "worst": 298
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "1  work bloom off",
+   "off": "f-glow",
+   "canary": 32,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 27.5,
+     "p95": 62,
+     "worst": 69
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 35.5,
+     "p95": 54.6,
+     "worst": 69
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 40.9,
+     "p95": 49.3,
+     "worst": 253
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 38,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 29.4,
+     "p95": 64.8,
+     "worst": 76
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 40.6,
+     "p95": 55.5,
+     "worst": 104
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 41.9,
+     "p95": 69,
+     "worst": 297
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "2  + screen bloom",
+   "off": "f-glow,f-sglow",
+   "canary": 31,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 25.8,
+     "p95": 50.9,
+     "worst": 85
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 34.9,
+     "p95": 48.7,
+     "worst": 62
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 34.9,
+     "p95": 48.1,
+     "worst": 218
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 42,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 26.8,
+     "p95": 54.1,
+     "worst": 75
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 34.9,
+     "p95": 49.3,
+     "worst": 98
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 42.4,
+     "p95": 70.5,
+     "worst": 312
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "3  + every filter",
+   "off": "blur",
+   "canary": 26,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 29.1,
+     "p95": 62.3,
+     "worst": 91
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 34.6,
+     "p95": 42,
+     "worst": 56
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 11,
+     "p95": 19.8,
+     "worst": 57
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 23,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 28.4,
+     "p95": 69.5,
+     "worst": 105
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 35.4,
+     "p95": 62.8,
+     "worst": 152
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 42.6,
+     "p95": 69.5,
+     "worst": 307
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "4  + shadow/clip/mask",
+   "off": "blur,shadow,clip",
+   "canary": 28,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 7,
+     "p95": 15.3,
+     "worst": 49
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 20.1,
+     "p95": 23.1,
+     "worst": 31
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 7.2,
+     "p95": 15.2,
+     "worst": 74
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 22,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 28,
+     "p95": 69.7,
+     "worst": 97
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 35,
+     "p95": 54.4,
+     "worst": 84
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 42.2,
+     "p95": 63,
+     "worst": 257
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "5  + all WebGL modules",
+   "off": "blur,shadow,clip,m-shader,m-prwave,m-three,m-pxenv,m-ftrstars,m-ftrlens",
+   "canary": 27,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 7,
+     "p95": 15.5,
+     "worst": 18
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 20.9,
+     "p95": 27.3,
+     "worst": 36
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 10.2,
+     "p95": 28.2,
+     "worst": 46
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 21,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 29.8,
+     "p95": 56.1,
+     "worst": 118
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 34.8,
+     "p95": 49.2,
+     "worst": 97
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 47.2,
+     "p95": 89.5,
+     "worst": 345
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "6  + blend modes",
+   "off": "blur,shadow,clip,m-shader,m-prwave,m-three,m-pxenv,m-ftrstars,m-ftrlens,blend",
+   "canary": 29,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 7,
+     "p95": 16.5,
+     "worst": 21
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 20.8,
+     "p95": 26.4,
+     "worst": 34
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 7.2,
+     "p95": 26.6,
+     "worst": 33
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 18,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 27.9,
+     "p95": 55.3,
+     "worst": 57
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 35.5,
+     "p95": 60.5,
+     "worst": 110
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 42.2,
+     "p95": 69.5,
+     "worst": 259
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "7  + the ink masks",
+   "off": "blur,shadow,clip,m-shader,m-prwave,m-three,m-pxenv,m-ftrstars,m-ftrlens,blend,m-textreveal",
+   "canary": 31,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 7,
+     "p95": 16,
+     "worst": 19
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 20.7,
+     "p95": 26.4,
+     "worst": 35
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 7.3,
+     "p95": 24.5,
+     "worst": 28
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on",
+   "off": "",
+   "canary": 18,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 29.5,
+     "p95": 62.8,
+     "worst": 77
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 35,
+     "p95": 48.4,
+     "worst": 90
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 42,
+     "p95": 69.4,
+     "worst": 250
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "8  bare DOM",
+   "off": "blur,shadow,clip,m-shader,m-prwave,m-three,m-pxenv,m-ftrstars,m-ftrlens,blend,m-textreveal,canvas,wc,bdf",
+   "canary": 28,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 7,
+     "p95": 8.1,
+     "worst": 17
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 7,
+     "p95": 13.3,
+     "worst": 31
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 8.5,
+     "p95": 22.5,
+     "worst": 29
+    }
+   },
+   "errText": []
+  },
+  {
+   "level": "0  everything on (repeat)",
+   "off": "",
+   "canary": 18,
+   "errors": 0,
+   "bands": {
+    "offerings-sec2": {
+     "n": 76,
+     "p50": 36.6,
+     "p95": 57.3,
+     "worst": 91
+    },
+    "work-pin": {
+     "n": 251,
+     "p50": 34.8,
+     "p95": 48.8,
+     "worst": 98
+    },
+    "pricing-turn": {
+     "n": 169,
+     "p50": 42,
+     "p95": 68.7,
+     "worst": 246
+    }
+   },
+   "errText": []
+  }
+ ],
+ "bands": {
+  "offerings-sec2": [
+   1217,
+   3017
+  ],
+  "work-pin": [
+   3600,
+   9600
+  ],
+  "pricing-turn": [
+   10037,
+   14087
+  ],
+  "full-page": [
+   0,
+   19098
+  ]
+ }
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>glass mech test</title>
+<style>
+  html,body{margin:0;background:#000;color:#fff;font:12px monospace}
+  .bg{position:fixed;inset:0;
+      background-image:
+        repeating-linear-gradient(90deg,#fff 0 8px,#000 8px 16px),
+        repeating-linear-gradient(0deg,rgba(255,0,0,.6) 0 4px,transparent 4px 24px);
+      background-blend-mode:normal}
+  .marker{position:absolute;background:#0f0;width:6px;height:60px}
+  .wrap{position:relative;z-index:1;padding:40px 0 0 60px}
+  .row{position:relative;margin-bottom:40px;width:500px}
+  .lab{position:absolute;left:520px;top:0;white-space:nowrap}
+  .card{position:relative;width:500px;height:108px;padding:1px;
+        background:linear-gradient(180deg,rgba(114,114,114,.6),rgba(0,0,0,.5))}
+  .in{position:absolute;inset:1px;background:linear-gradient(180deg,rgba(33,33,31,.55),rgba(23,23,23,.62))}
+  .plain{position:relative;width:500px;height:108px;background:rgba(33,33,31,.55)}
+</style></head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+
+  <!-- A: backdrop-filter on the SAME element that carries clip-path -->
+  <div class="row"><div class="lab">A same-element clip-path, no in-filter mask</div>
+    <div class="card" id="A" data-squircle="16 16 4 4" data-smoothing="1"></div>
+  </div>
+
+  <!-- B: clip-path on parent, backdrop-filter on child -->
+  <div class="row"><div class="lab">B parent clip-path, child backdrop-filter</div>
+    <div class="card" id="Bp" data-squircle="16 16 4 4" data-smoothing="1">
+      <div class="in" id="B"></div>
+    </div>
+  </div>
+
+  <!-- C: no clip-path at all, shape done inside the filter -->
+  <div class="row"><div class="lab">C no clip-path, feComposite in shape mask</div>
+    <div class="plain" id="C"></div>
+  </div>
+
+  <!-- D: control, rect, no mask, no clip -->
+  <div class="row"><div class="lab">D control rect, no mask</div>
+    <div class="plain" id="D"></div>
+  </div>
+
+  <!-- E: nothing applied -->
+  <div class="row"><div class="lab">E untouched</div>
+    <div class="plain" id="E"></div>
+  </div>
+</div>
+<script src="../assets/js/squircle.js"></script>
+<script src="glass.js"></script>
+<script>
+window.__out = (function () {
+  var out = {};
+  var SQ = window.CNVRT_SQUIRCLE;
+  var pathCard = SQ.path(500, 108, [16,16,4,4], 1);
+  var pathIn   = SQ.path(498, 106, [15,15,3,3], 1);
+  var rect     = SQ.path(500, 108, [0,0,0,0], 1);
+  var common = { refraction:0.8, depth:100, dispersion:1.0, frost:1.7,
+                 lightAngle:-45, lightIntensity:0.8, splay:0.98 };
+  function o(x){ return Object.assign({}, common, x); }
+  try {
+    var t0 = performance.now();
+    var A = CNVRT_GLASS.apply(document.getElementById('A'), o({path:pathCard, mask:false}));
+    out.buildMs = Math.round(performance.now()-t0);
+    out.A = A && {id:A.id, pad:A.maps.PAD, scale:A.maps.SCALE, band:A.maps.BAND,
+                  str:A.maps.STR, stats:A.maps.stats, mapBytes:A.maps.map.length};
+    CNVRT_GLASS.apply(document.getElementById('B'), o({path:pathIn, mask:false}));
+    CNVRT_GLASS.apply(document.getElementById('C'), o({path:pathCard, mask:true}));
+    CNVRT_GLASS.apply(document.getElementById('D'), o({path:rect, mask:false}));
+  } catch (e) { out.err = String(e && e.stack || e); }
+  out.rects = {};
+  ['A','Bp','C','D','E'].forEach(function(k){
+    var r = document.getElementById(k).getBoundingClientRect();
+    out.rects[k] = [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)];
+  });
+  out.bf = getComputedStyle(document.getElementById('A')).backdropFilter;
+  return out;
+})();
+</script>
+</body></html>

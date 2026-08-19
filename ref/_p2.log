@@ -1,0 +1,3584 @@
+{
+ "harness": "tools/perf.mjs",
+ "url": "http://127.0.0.1:8811/",
+ "viewport": "1440x900",
+ "mode": "all",
+ "stacks": false,
+ "step": 24,
+ "tickMs": 16,
+ "startedAt": "2026-08-18T16:26:56.585Z",
+ "windows": [
+  {
+   "name": "loader",
+   "wallMs": 6850,
+   "y": {
+    "first": 0,
+    "last": 0,
+    "min": 0,
+    "max": 0,
+    "moved": 0
+   },
+   "frames": 631,
+   "avg": 10.81,
+   "p50": 7,
+   "p95": 14,
+   "p99": 104.1,
+   "worst": 639.1,
+   "fps": 92.5,
+   "over16": 19,
+   "over16pct": 3,
+   "over50": 13,
+   "layoutReads": 2047,
+   "rafRegistrations": 1881,
+   "topSites": [
+    [
+     "clientWidth  -",
+     1260
+    ],
+    [
+     "clientHeight  -",
+     628
+    ],
+    [
+     "getBoundingClientRect  -",
+     128
+    ],
+    [
+     "offsetHeight  -",
+     16
+    ],
+    [
+     "offsetWidth  -",
+     12
+    ],
+    [
+     "offsetTop  -",
+     3
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 1878,
+     "ms": 175.1,
+     "max": 60.9
+    }
+   ],
+   "listeners": {
+    "DOMContentLoaded  -": 2,
+    "resize  -": 3,
+    "scroll  -  [passive]": 6,
+    "resize  -  [passive]": 20,
+    "visibilitychange  -": 2,
+    "pointermove  -  [passive]": 7,
+    "load  -  [passive]": 2,
+    "click  -": 7,
+    "keydown  -": 8,
+    "pointerenter  -": 9,
+    "pointerleave  -": 2,
+    "focus  -": 2,
+    "blur  -": 2,
+    "webglcontextlost  -": 4,
+    "webglcontextrestored  -": 4,
+    "webglcontextcreationerror  -": 4,
+    "pointerleave  -  [passive]": 3,
+    "load  -": 1
+   },
+   "slowFrames": [
+    {
+     "at": 217,
+     "ms": 194.4,
+     "reads": 0,
+     "sites": {},
+     "raf": {},
+     "y": 0
+    },
+    {
+     "at": 300,
+     "ms": 83.4,
+     "reads": 0,
+     "sites": {},
+     "raf": {},
+     "y": 0
+    },
+    {
+     "at": 495,
+     "ms": 187.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {},
+     "y": 0
+    },
+    {
+     "at": 599,
+     "ms": 104.1,
+     "reads": 5,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1,
+      "offsetHeight  -": 1
+     },
+     "raf": {
+      "-": 6
+     },
+     "y": 0
+    },
+    {
+     "at": 668,
+     "ms": 69.5,
+     "reads": 20,
+     "sites": {
+      "clientWidth  -": 4,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 14,
+      "offsetTop  -": 1
+     },
+     "raf": {
+      "-": 0.19999998807907104
+     },
+     "y": 0
+    },
+    {
+     "at": 738,
+     "ms": 69.5,
+     "reads": 13,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 1,
+      "offsetTop  -": 1,
+      "getBoundingClientRect  -": 6,
+      "offsetHeight  -": 3
+     },
+     "raf": {
+      "-": 0.29999999701976776
+     },
+     "y": 0
+    },
+    {
+     "at": 828,
+     "ms": 90.2,
+     "reads": 56,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 53
+     },
+     "raf": {
+      "-": 0.7999999970197678
+     },
+     "y": 0
+    },
+    {
+     "at": 1467,
+     "ms": 639.1,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 1
+     },
+     "raf": {
+      "-": 0.4000000059604645
+     },
+     "y": 0
+    },
+    {
+     "at": 1578,
+     "ms": 110.8,
+     "reads": 5,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 0.09999999403953552
+     },
+     "y": 0
+    },
+    {
+     "at": 1661,
+     "ms": 83.3,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 1
+     },
+     "raf": {
+      "-": 0.29999999701976776
+     },
+     "y": 0
+    },
+    {
+     "at": 1772,
+     "ms": 111.2,
+     "reads": 5,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 0.29999999701976776
+     },
+     "y": 0
+    },
+    {
+     "at": 2231,
+     "ms": 215.6,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 1
+     },
+     "raf": {
+      "-": 0.4000000059604645
+     },
+     "y": 0
+    },
+    {
+     "at": 2383,
+     "ms": 62.5,
+     "reads": 7,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 4
+     },
+     "raf": {
+      "-": 61
+     },
+     "y": 0
+    }
+   ],
+   "longtasks": [
+    {
+     "start": 1400,
+     "dur": 190,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    },
+    {
+     "start": 1616,
+     "dur": 52,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    },
+    {
+     "start": 1685,
+     "dur": 173,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    },
+    {
+     "start": 1870,
+     "dur": 73,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    },
+    {
+     "start": 2043,
+     "dur": 57,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    },
+    {
+     "start": 2115,
+     "dur": 71,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    },
+    {
+     "start": 2202,
+     "dur": 627,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    },
+    {
+     "start": 3032,
+     "dur": 105,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    },
+    {
+     "start": 3691,
+     "dur": 65,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    }
+   ],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 175,
+    "RecalcStyleCount": 349,
+    "RecalcStyleDuration": 0.146,
+    "LayoutDuration": 0.252,
+    "ScriptDuration": 1.198,
+    "TaskDuration": 2.552,
+    "ThreadTime": 2.162,
+    "ProcessTime": 3.739,
+    "JSHeapUsedSize": 4205852,
+    "Nodes": 2014,
+    "LayoutObjects": 1245,
+    "Documents": 16,
+    "Frames": 16
+   },
+   "loaderWallMsFromNav": 8223
+  },
+  {
+   "name": "idle",
+   "wallMs": 3029,
+   "y": {
+    "first": 0,
+    "last": 0,
+    "min": 0,
+    "max": 0,
+    "moved": 0
+   },
+   "frames": 234,
+   "avg": 12.91,
+   "p50": 13.9,
+   "p95": 20.9,
+   "p99": 27.8,
+   "worst": 41.6,
+   "fps": 77.5,
+   "over16": 43,
+   "over16pct": 18,
+   "over50": 0,
+   "layoutReads": 705,
+   "rafRegistrations": 845,
+   "topSites": [
+    [
+     "clientWidth  -",
+     470
+    ],
+    [
+     "clientHeight  -",
+     235
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 846,
+     "ms": 662.2,
+     "max": 26.8
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 47,
+    "RecalcStyleCount": 48,
+    "RecalcStyleDuration": 0.022,
+    "LayoutDuration": 0.011,
+    "ScriptDuration": 0.698,
+    "TaskDuration": 1.756,
+    "ThreadTime": 1.277,
+    "ProcessTime": 2.38,
+    "JSHeapUsedSize": 5087060,
+    "Nodes": 0,
+    "LayoutObjects": 0,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 12.91,
+    "mainThreadTask": 7.5,
+    "recalcStyle": 0.09,
+    "layout": 0.05,
+    "script": 2.98,
+    "rafCallbacks": 2.83,
+    "notMainThread": 5.41
+   },
+   "layoutsPerFrame": 0.2,
+   "readsPerFrame": 3
+  },
+  {
+   "name": "full-page-scroll",
+   "wallMs": 14354,
+   "y": {
+    "first": 0,
+    "last": 19098,
+    "min": 0,
+    "max": 19098,
+    "moved": 19098
+   },
+   "frames": 467,
+   "avg": 30.72,
+   "p50": 7,
+   "p95": 118.1,
+   "p99": 180.6,
+   "worst": 326.5,
+   "fps": 32.6,
+   "over16": 169,
+   "over16pct": 36,
+   "over50": 100,
+   "layoutReads": 1991,
+   "rafRegistrations": 2088,
+   "topSites": [
+    [
+     "clientWidth  -",
+     715
+    ],
+    [
+     "clientHeight  -",
+     665
+    ],
+    [
+     "getBoundingClientRect  -",
+     534
+    ],
+    [
+     "Range.getBoundingClientRect  -",
+     40
+    ],
+    [
+     "getComputedStyle  -",
+     35
+    ],
+    [
+     "offsetWidth  -",
+     2
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 2087,
+     "ms": 1401.7,
+     "max": 32
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 1369,
+     "ms": 111.1,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.6000000089406967
+     },
+     "y": 1752
+    },
+    {
+     "at": 1425,
+     "ms": 55.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 3.800000011920929
+     },
+     "y": 1824
+    },
+    {
+     "at": 1571,
+     "ms": 55.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.5
+     },
+     "y": 2040
+    },
+    {
+     "at": 1640,
+     "ms": 69.4,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 6
+     },
+     "y": 2136
+    },
+    {
+     "at": 1731,
+     "ms": 90.3,
+     "reads": 3,
+     "sites": {
+      "getBoundingClientRect  -": 3
+     },
+     "raf": {
+      "-": 2
+     },
+     "y": 2280
+    },
+    {
+     "at": 1821,
+     "ms": 90.3,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 2.5999999940395355
+     },
+     "y": 2400
+    },
+    {
+     "at": 1932,
+     "ms": 111.1,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 2.199999988079071
+     },
+     "y": 2568
+    },
+    {
+     "at": 2022,
+     "ms": 90.3,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 2.3999999910593033
+     },
+     "y": 2688
+    },
+    {
+     "at": 2168,
+     "ms": 145.9,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.7000000178813934
+     },
+     "y": 2904
+    },
+    {
+     "at": 2342,
+     "ms": 173.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 3.5999999940395355
+     },
+     "y": 3072
+    },
+    {
+     "at": 2508,
+     "ms": 166.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 6.0999999940395355
+     },
+     "y": 3288
+    },
+    {
+     "at": 2689,
+     "ms": 180.7,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 33.099999994039536
+     },
+     "y": 3528
+    },
+    {
+     "at": 2849,
+     "ms": 159.8,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 10.900000005960464
+     },
+     "y": 3768
+    },
+    {
+     "at": 3043,
+     "ms": 194.3,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 30.799999997019768
+     },
+     "y": 4032
+    },
+    {
+     "at": 3126,
+     "ms": 83.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 10.600000008940697
+     },
+     "y": 4152
+    },
+    {
+     "at": 3210,
+     "ms": 83.3,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 16.19999998807907
+     },
+     "y": 4272
+    },
+    {
+     "at": 3265,
+     "ms": 55.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 5.9000000059604645
+     },
+     "y": 4368
+    },
+    {
+     "at": 3321,
+     "ms": 55.5,
+     "reads": 16,
+     "sites": {
+      "getBoundingClientRect  -": 9,
+      "getComputedStyle  -": 1,
+      "Range.getBoundingClientRect  -": 6
+     },
+     "raf": {
+      "-": 10.5
+     },
+     "y": 4440
+    },
+    {
+     "at": 3390,
+     "ms": 69.4,
+     "reads": 6,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 4
+     },
+     "raf": {
+      "-": 7.200000002980232
+     },
+     "y": 4536
+    },
+    {
+     "at": 3494,
+     "ms": 104.2,
+     "reads": 4,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 2
+     },
+     "raf": {
+      "-": 19.5
+     },
+     "y": 4656
+    },
+    {
+     "at": 3599,
+     "ms": 104.1,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 9.899999991059303
+     },
+     "y": 4776
+    },
+    {
+     "at": 3737,
+     "ms": 138.9,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 32.29999999701977
+     },
+     "y": 4896
+    },
+    {
+     "at": 4064,
+     "ms": 326.5,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 19.799999997019768
+     },
+     "y": 5352
+    },
+    {
+     "at": 4224,
+     "ms": 159.8,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 13.699999988079071
+     },
+     "y": 5544
+    },
+    {
+     "at": 4321,
+     "ms": 97,
+     "reads": 25,
+     "sites": {
+      "getBoundingClientRect  -": 9,
+      "getComputedStyle  -": 4,
+      "Range.getBoundingClientRect  -": 12
+     },
+     "raf": {
+      "-": 26.299999997019768
+     },
+     "y": 5664
+    },
+    {
+     "at": 4425,
+     "ms": 104.2,
+     "reads": 5,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 3
+     },
+     "raf": {
+      "-": 10.600000008940697
+     },
+     "y": 5808
+    },
+    {
+     "at": 4550,
+     "ms": 125.1,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 17.299999997019768
+     },
+     "y": 5976
+    },
+    {
+     "at": 4654,
+     "ms": 104.1,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 8.199999988079071
+     },
+     "y": 6072
+    },
+    {
+     "at": 4793,
+     "ms": 138.9,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 6.5
+     },
+     "y": 6288
+    },
+    {
+     "at": 4883,
+     "ms": 90.2,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 8.500000014901161
+     },
+     "y": 6432
+    },
+    {
+     "at": 4967,
+     "ms": 83.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 11.099999979138374
+     },
+     "y": 6552
+    },
+    {
+     "at": 5057,
+     "ms": 90.3,
+     "reads": 17,
+     "sites": {
+      "getBoundingClientRect  -": 9,
+      "getComputedStyle  -": 2,
+      "Range.getBoundingClientRect  -": 6
+     },
+     "raf": {
+      "-": 20.599999994039536
+     },
+     "y": 6672
+    },
+    {
+     "at": 5147,
+     "ms": 90.3,
+     "reads": 6,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 4
+     },
+     "raf": {
+      "-": 13.499999985098839
+     },
+     "y": 6792
+    },
+    {
+     "at": 5238,
+     "ms": 90.3,
+     "reads": 3,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 1
+     },
+     "raf": {
+      "-": 15.799999997019768
+     },
+     "y": 6912
+    },
+    {
+     "at": 5369,
+     "ms": 131.9,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 14.699999988079071
+     },
+     "y": 7056
+    },
+    {
+     "at": 5487,
+     "ms": 118,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 13.5
+     },
+     "y": 7224
+    },
+    {
+     "at": 5689,
+     "ms": 201.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 13.900000005960464
+     },
+     "y": 7464
+    },
+    {
+     "at": 5779,
+     "ms": 90.2,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 10.600000008940697
+     },
+     "y": 7608
+    },
+    {
+     "at": 5842,
+     "ms": 62.5,
+     "reads": 15,
+     "sites": {
+      "getBoundingClientRect  -": 9,
+      "getComputedStyle  -": 1,
+      "Range.getBoundingClientRect  -": 5
+     },
+     "raf": {
+      "-": 12.100000008940697
+     },
+     "y": 7704
+    },
+    {
+     "at": 5904,
+     "ms": 62.5,
+     "reads": 6,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 4
+     },
+     "raf": {
+      "-": 12.300000011920929
+     },
+     "y": 7776
+    }
+   ],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 1101,
+    "RecalcStyleCount": 1621,
+    "RecalcStyleDuration": 1.782,
+    "LayoutDuration": 0.237,
+    "ScriptDuration": 1.17,
+    "TaskDuration": 5.282,
+    "ThreadTime": 4.299,
+    "ProcessTime": 8.092,
+    "JSHeapUsedSize": 4986836,
+    "Nodes": 115,
+    "LayoutObjects": 83,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 30.72,
+    "mainThreadTask": 11.31,
+    "recalcStyle": 3.82,
+    "layout": 0.51,
+    "script": 2.51,
+    "rafCallbacks": 3,
+    "notMainThread": 19.41
+   },
+   "layoutsPerFrame": 2.4,
+   "readsPerFrame": 4.3,
+   "range": {
+    "from": 0,
+    "to": 19098,
+    "px": 19098
+   },
+   "yEnd": 19098,
+   "layers": {
+    "nodes": 1104,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(135.5px)",
+     "g-near :: blur(10.5px)",
+     "g-soft :: blur(17px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 0,
+     "got": 0,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 0,
+     "got": 0,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:hero",
+   "wallMs": 1102,
+   "y": {
+    "first": 0,
+    "last": 1217,
+    "min": 0,
+    "max": 1217,
+    "moved": 1217
+   },
+   "frames": 42,
+   "avg": 25.79,
+   "p50": 20.9,
+   "p95": 48.6,
+   "p99": 62.3,
+   "worst": 62.3,
+   "fps": 38.8,
+   "over16": 26,
+   "over16pct": 62,
+   "over50": 1,
+   "layoutReads": 174,
+   "rafRegistrations": 215,
+   "topSites": [
+    [
+     "clientWidth  -",
+     86
+    ],
+    [
+     "getBoundingClientRect  -",
+     45
+    ],
+    [
+     "clientHeight  -",
+     43
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 215,
+     "ms": 110.4,
+     "max": 9
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 676,
+     "ms": 62.3,
+     "reads": 4,
+     "sites": {
+      "getBoundingClientRect  -": 1,
+      "clientWidth  -": 2,
+      "clientHeight  -": 1
+     },
+     "raf": {
+      "-": 1.699999988079071
+     },
+     "y": 984
+    }
+   ],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 42,
+    "RecalcStyleCount": 91,
+    "RecalcStyleDuration": 0.147,
+    "LayoutDuration": 0.011,
+    "ScriptDuration": 0.071,
+    "TaskDuration": 0.501,
+    "ThreadTime": 0.426,
+    "ProcessTime": 0.803,
+    "JSHeapUsedSize": 5579144,
+    "Nodes": 0,
+    "LayoutObjects": 0,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 25.79,
+    "mainThreadTask": 11.93,
+    "recalcStyle": 3.5,
+    "layout": 0.26,
+    "script": 1.69,
+    "rafCallbacks": 2.63,
+    "notMainThread": 13.86
+   },
+   "layoutsPerFrame": 1,
+   "readsPerFrame": 4.1,
+   "range": {
+    "from": 0,
+    "to": 1217,
+    "px": 1217
+   },
+   "yEnd": 1217,
+   "layers": {
+    "nodes": 1104,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(135.5px)",
+     "g-near :: blur(10.5px)",
+     "g-soft :: blur(17px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 0,
+     "got": 0,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 0,
+     "got": 0,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:offerings-sec2",
+   "wallMs": 1714,
+   "y": {
+    "first": 1217,
+    "last": 3017,
+    "min": 1217,
+    "max": 3017,
+    "moved": 1800
+   },
+   "frames": 21,
+   "avg": 77.71,
+   "p50": 83.3,
+   "p95": 152.8,
+   "p99": 159.9,
+   "worst": 159.9,
+   "fps": 12.9,
+   "over16": 20,
+   "over16pct": 95,
+   "over50": 12,
+   "layoutReads": 33,
+   "rafRegistrations": 90,
+   "topSites": [
+    [
+     "getBoundingClientRect  -",
+     24
+    ],
+    [
+     "clientWidth  -",
+     6
+    ],
+    [
+     "clientHeight  -",
+     3
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 90,
+     "ms": 51.8,
+     "max": 13.9
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 348,
+     "ms": 62.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 2.7000000029802322
+     },
+     "y": 1673
+    },
+    {
+     "at": 459,
+     "ms": 111.1,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 5.5
+     },
+     "y": 1793
+    },
+    {
+     "at": 543,
+     "ms": 83.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 2.4000000059604645
+     },
+     "y": 1865
+    },
+    {
+     "at": 647,
+     "ms": 104.1,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.3999999910593033
+     },
+     "y": 1985
+    },
+    {
+     "at": 730,
+     "ms": 83.3,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 14.099999994039536
+     },
+     "y": 2105
+    },
+    {
+     "at": 835,
+     "ms": 104.4,
+     "reads": 3,
+     "sites": {
+      "getBoundingClientRect  -": 3
+     },
+     "raf": {
+      "-": 1.3999999910593033
+     },
+     "y": 2225
+    },
+    {
+     "at": 952,
+     "ms": 117.8,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 3.199999988079071
+     },
+     "y": 2369
+    },
+    {
+     "at": 1091,
+     "ms": 139.1,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.1000000089406967
+     },
+     "y": 2561
+    },
+    {
+     "at": 1209,
+     "ms": 117.9,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.7999999970197678
+     },
+     "y": 2729
+    },
+    {
+     "at": 1362,
+     "ms": 152.8,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 2
+     },
+     "y": 2921
+    },
+    {
+     "at": 1522,
+     "ms": 159.9,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.6000000089406967
+     },
+     "y": 3017
+    },
+    {
+     "at": 1647,
+     "ms": 124.8,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 3.7000000029802322
+     },
+     "y": 3017
+    }
+   ],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 22,
+    "RecalcStyleCount": 44,
+    "RecalcStyleDuration": 0.195,
+    "LayoutDuration": 0.006,
+    "ScriptDuration": 0.053,
+    "TaskDuration": 0.431,
+    "ThreadTime": 0.318,
+    "ProcessTime": 0.575,
+    "JSHeapUsedSize": 5058348,
+    "Nodes": 0,
+    "LayoutObjects": 0,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 77.71,
+    "mainThreadTask": 20.52,
+    "recalcStyle": 9.29,
+    "layout": 0.29,
+    "script": 2.52,
+    "rafCallbacks": 2.47,
+    "notMainThread": 57.19
+   },
+   "layoutsPerFrame": 1,
+   "readsPerFrame": 1.6,
+   "range": {
+    "from": 1217,
+    "to": 3017,
+    "px": 1800
+   },
+   "yEnd": 3017,
+   "layers": {
+    "nodes": 1104,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(135.5px)",
+     "g-near :: blur(10.5px)",
+     "g-soft :: blur(17px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 1217,
+     "got": 1217,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 1217,
+     "got": 1217,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:work-pin",
+   "wallMs": 4748,
+   "y": {
+    "first": 3041,
+    "last": 9137,
+    "min": 3041,
+    "max": 9137,
+    "moved": 6096
+   },
+   "frames": 59,
+   "avg": 76.39,
+   "p50": 69.4,
+   "p95": 138.7,
+   "p99": 180.6,
+   "worst": 180.6,
+   "fps": 13.1,
+   "over16": 59,
+   "over16pct": 100,
+   "over50": 55,
+   "layoutReads": 197,
+   "rafRegistrations": 492,
+   "topSites": [
+    [
+     "getBoundingClientRect  -",
+     122
+    ],
+    [
+     "Range.getBoundingClientRect  -",
+     40
+    ],
+    [
+     "getComputedStyle  -",
+     35
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 487,
+     "ms": 570.5,
+     "max": 29.8
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 186,
+     "ms": 104,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 4.399999991059303
+     },
+     "y": 3233
+    },
+    {
+     "at": 262,
+     "ms": 76.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 9.200000002980232
+     },
+     "y": 3329
+    },
+    {
+     "at": 325,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 7.5
+     },
+     "y": 3401
+    },
+    {
+     "at": 429,
+     "ms": 55.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 6
+     },
+     "y": 3569
+    },
+    {
+     "at": 492,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 5
+     },
+     "y": 3665
+    },
+    {
+     "at": 554,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 8.600000008940697
+     },
+     "y": 3761
+    },
+    {
+     "at": 610,
+     "ms": 55.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 9.299999997019768
+     },
+     "y": 3833
+    },
+    {
+     "at": 714,
+     "ms": 55.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 4.5
+     },
+     "y": 4001
+    },
+    {
+     "at": 769,
+     "ms": 55.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 4.5
+     },
+     "y": 4073
+    },
+    {
+     "at": 880,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 6.199999988079071
+     },
+     "y": 4241
+    },
+    {
+     "at": 950,
+     "ms": 69.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 8.300000011920929
+     },
+     "y": 4337
+    },
+    {
+     "at": 1012,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 5.4000000059604645
+     },
+     "y": 4457
+    },
+    {
+     "at": 1103,
+     "ms": 90.3,
+     "reads": 20,
+     "sites": {
+      "getBoundingClientRect  -": 9,
+      "getComputedStyle  -": 5,
+      "Range.getBoundingClientRect  -": 6
+     },
+     "raf": {
+      "-": 13.799999997019768
+     },
+     "y": 4577
+    },
+    {
+     "at": 1172,
+     "ms": 69.4,
+     "reads": 4,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 2
+     },
+     "raf": {
+      "-": 10.099999994039536
+     },
+     "y": 4649
+    },
+    {
+     "at": 1269,
+     "ms": 97.2,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 30.099999994039536
+     },
+     "y": 4721
+    },
+    {
+     "at": 1353,
+     "ms": 83.4,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 9.100000008940697
+     },
+     "y": 4841
+    },
+    {
+     "at": 1491,
+     "ms": 138.7,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 10
+     },
+     "y": 5009
+    },
+    {
+     "at": 1568,
+     "ms": 76.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 6
+     },
+     "y": 5105
+    },
+    {
+     "at": 1637,
+     "ms": 69.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 7.100000008940697
+     },
+     "y": 5201
+    },
+    {
+     "at": 1700,
+     "ms": 62.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 6.5999999940395355
+     },
+     "y": 5297
+    },
+    {
+     "at": 1762,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 6.5999999940395355
+     },
+     "y": 5393
+    },
+    {
+     "at": 1818,
+     "ms": 55.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 10.799999997019768
+     },
+     "y": 5489
+    },
+    {
+     "at": 1888,
+     "ms": 69.6,
+     "reads": 23,
+     "sites": {
+      "getBoundingClientRect  -": 9,
+      "getComputedStyle  -": 2,
+      "Range.getBoundingClientRect  -": 12
+     },
+     "raf": {
+      "-": 18.700000002980232
+     },
+     "y": 5561
+    },
+    {
+     "at": 1978,
+     "ms": 90.1,
+     "reads": 6,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 4
+     },
+     "raf": {
+      "-": 14.800000011920929
+     },
+     "y": 5681
+    },
+    {
+     "at": 2061,
+     "ms": 83.3,
+     "reads": 3,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 1
+     },
+     "raf": {
+      "-": 9.899999991059303
+     },
+     "y": 5801
+    },
+    {
+     "at": 2137,
+     "ms": 76.5,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 11.200000002980232
+     },
+     "y": 5897
+    },
+    {
+     "at": 2221,
+     "ms": 83.2,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 10.099999994039536
+     },
+     "y": 5993
+    },
+    {
+     "at": 2401,
+     "ms": 180.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 9.400000005960464
+     },
+     "y": 6257
+    },
+    {
+     "at": 2505,
+     "ms": 104.2,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 10.200000002980232
+     },
+     "y": 6425
+    },
+    {
+     "at": 2596,
+     "ms": 90.3,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 9.700000002980232
+     },
+     "y": 6545
+    },
+    {
+     "at": 2665,
+     "ms": 69.4,
+     "reads": 17,
+     "sites": {
+      "getBoundingClientRect  -": 9,
+      "getComputedStyle  -": 2,
+      "Range.getBoundingClientRect  -": 6
+     },
+     "raf": {
+      "-": 19.700000017881393
+     },
+     "y": 6641
+    },
+    {
+     "at": 2728,
+     "ms": 62.5,
+     "reads": 5,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 3
+     },
+     "raf": {
+      "-": 9.700000002980232
+     },
+     "y": 6737
+    },
+    {
+     "at": 2804,
+     "ms": 76.7,
+     "reads": 4,
+     "sites": {
+      "getBoundingClientRect  -": 2,
+      "getComputedStyle  -": 2
+     },
+     "raf": {
+      "-": 8.499999985098839
+     },
+     "y": 6833
+    },
+    {
+     "at": 2867,
+     "ms": 62.2,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 11.200000002980232
+     },
+     "y": 6905
+    },
+    {
+     "at": 2922,
+     "ms": 55.5,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 7.799999997019768
+     },
+     "y": 7001
+    },
+    {
+     "at": 3026,
+     "ms": 104.2,
+     "reads": 2,
+     "sites": {
+      "getBoundingClientRect  -": 2
+     },
+     "raf": {
+      "-": 5.9000000059604645
+     },
+     "y": 7145
+    },
+    {
+     "at": 3096,
+     "ms": 69.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 4.299999997019768
+     },
+     "y": 7265
+    },
+    {
+     "at": 3151,
+     "ms": 55.6,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 9.700000002980232
+     },
+     "y": 7337
+    },
+    {
+     "at": 3214,
+     "ms": 62.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 7.199999988079071
+     },
+     "y": 7433
+    },
+    {
+     "at": 3283,
+     "ms": 69.7,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 8.899999991059303
+     },
+     "y": 7505
+    }
+   ],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 122,
+    "RecalcStyleCount": 224,
+    "RecalcStyleDuration": 0.505,
+    "LayoutDuration": 0.069,
+    "ScriptDuration": 0.651,
+    "TaskDuration": 1.542,
+    "ThreadTime": 0.923,
+    "ProcessTime": 2.584,
+    "JSHeapUsedSize": 5252028,
+    "Nodes": 649,
+    "LayoutObjects": 510,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 76.39,
+    "mainThreadTask": 26.14,
+    "recalcStyle": 8.56,
+    "layout": 1.17,
+    "script": 11.03,
+    "rafCallbacks": 9.67,
+    "notMainThread": 50.25
+   },
+   "layoutsPerFrame": 2.1,
+   "readsPerFrame": 3.3,
+   "range": {
+    "from": 3017,
+    "to": 9137,
+    "px": 6120
+   },
+   "yEnd": 9137,
+   "layers": {
+    "nodes": 1104,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(135.5px)",
+     "g-near :: blur(10.5px)",
+     "g-soft :: blur(17px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 3017,
+     "got": 3017,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 3017,
+     "got": 3017,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:work-release",
+   "wallMs": 875,
+   "y": {
+    "first": 9137,
+    "last": 10037,
+    "min": 9137,
+    "max": 10037,
+    "moved": 900
+   },
+   "frames": 21,
+   "avg": 39.02,
+   "p50": 48.5,
+   "p95": 62.5,
+   "p99": 76.4,
+   "worst": 76.4,
+   "fps": 25.6,
+   "over16": 16,
+   "over16pct": 76,
+   "over50": 5,
+   "layoutReads": 18,
+   "rafRegistrations": 63,
+   "topSites": [
+    [
+     "getBoundingClientRect  -",
+     18
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 62,
+     "ms": 96.5,
+     "max": 8.6
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 244,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 6.200000002980232
+     },
+     "y": 9473
+    },
+    {
+     "at": 320,
+     "ms": 76.4,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 4.9000000059604645
+     },
+     "y": 9593
+    },
+    {
+     "at": 431,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 6.800000011920929
+     },
+     "y": 9761
+    },
+    {
+     "at": 487,
+     "ms": 55.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 4.4000000059604645
+     },
+     "y": 9857
+    },
+    {
+     "at": 647,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 7
+     },
+     "y": 10037
+    }
+   ],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 0,
+    "RecalcStyleCount": 19,
+    "RecalcStyleDuration": 0.092,
+    "LayoutDuration": 0,
+    "ScriptDuration": 0.107,
+    "TaskDuration": 0.272,
+    "ThreadTime": 0.171,
+    "ProcessTime": 0.453,
+    "JSHeapUsedSize": 5436800,
+    "Nodes": 0,
+    "LayoutObjects": 0,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 39.02,
+    "mainThreadTask": 12.95,
+    "recalcStyle": 4.38,
+    "layout": 0,
+    "script": 5.1,
+    "rafCallbacks": 4.6,
+    "notMainThread": 26.07
+   },
+   "layoutsPerFrame": 0,
+   "readsPerFrame": 0.9,
+   "range": {
+    "from": 9137,
+    "to": 10037,
+    "px": 900
+   },
+   "yEnd": 10037,
+   "layers": {
+    "nodes": 1110,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(135.5px)",
+     "g-near :: blur(10.5px)",
+     "g-soft :: blur(17px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 9137,
+     "got": 9137,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 9137,
+     "got": 9137,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:pricing-turn",
+   "wallMs": 3068,
+   "y": {
+    "first": 10037,
+    "last": 14087,
+    "min": 10037,
+    "max": 14087,
+    "moved": 4050
+   },
+   "frames": 42,
+   "avg": 71.92,
+   "p50": 62.5,
+   "p95": 132,
+   "p99": 229.2,
+   "worst": 229.2,
+   "fps": 13.9,
+   "over16": 35,
+   "over16pct": 83,
+   "over50": 24,
+   "layoutReads": 39,
+   "rafRegistrations": 126,
+   "topSites": [
+    [
+     "getBoundingClientRect  -",
+     39
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 125,
+     "ms": 36,
+     "max": 3
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 125,
+     "ms": 76.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.20000000298023224
+     },
+     "y": 10205
+    },
+    {
+     "at": 222,
+     "ms": 90.2,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.29999999701976776
+     },
+     "y": 10325
+    },
+    {
+     "at": 347,
+     "ms": 97.3,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.20000000298023224
+     },
+     "y": 10493
+    },
+    {
+     "at": 445,
+     "ms": 97.2,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.29999999701976776
+     },
+     "y": 10637
+    },
+    {
+     "at": 542,
+     "ms": 97.3,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.20000000298023224
+     },
+     "y": 10781
+    },
+    {
+     "at": 653,
+     "ms": 111,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.3999999910593033
+     },
+     "y": 10949
+    },
+    {
+     "at": 792,
+     "ms": 138.9,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.3999999910593033
+     },
+     "y": 11141
+    },
+    {
+     "at": 924,
+     "ms": 131.9,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.5
+     },
+     "y": 11333
+    },
+    {
+     "at": 1056,
+     "ms": 131.9,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.3999999910593033
+     },
+     "y": 11525
+    },
+    {
+     "at": 1188,
+     "ms": 132,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.6000000089406967
+     },
+     "y": 11741
+    },
+    {
+     "at": 1320,
+     "ms": 131.9,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.20000000298023224
+     },
+     "y": 11933
+    },
+    {
+     "at": 1431,
+     "ms": 111.2,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.19999998807907104
+     },
+     "y": 12053
+    },
+    {
+     "at": 1542,
+     "ms": 111,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.29999999701976776
+     },
+     "y": 12221
+    },
+    {
+     "at": 1653,
+     "ms": 111.2,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.20000000298023224
+     },
+     "y": 12389
+    },
+    {
+     "at": 1771,
+     "ms": 118,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.29999999701976776
+     },
+     "y": 12557
+    },
+    {
+     "at": 1868,
+     "ms": 97.3,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.300000011920929
+     },
+     "y": 12701
+    },
+    {
+     "at": 1986,
+     "ms": 118,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1
+     },
+     "y": 12869
+    },
+    {
+     "at": 2049,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.7000000029802322
+     },
+     "y": 12941
+    },
+    {
+     "at": 2139,
+     "ms": 90.3,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.9000000059604645
+     },
+     "y": 13085
+    },
+    {
+     "at": 2264,
+     "ms": 83.2,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.2000000029802322
+     },
+     "y": 13277
+    },
+    {
+     "at": 2368,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.7000000029802322
+     },
+     "y": 13445
+    },
+    {
+     "at": 2465,
+     "ms": 55.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.7000000029802322
+     },
+     "y": 13589
+    },
+    {
+     "at": 2806,
+     "ms": 229.2,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.2000000029802322
+     },
+     "y": 14087
+    },
+    {
+     "at": 2868,
+     "ms": 62.5,
+     "reads": 1,
+     "sites": {
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.4000000059604645
+     },
+     "y": 14087
+    }
+   ],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 21,
+    "RecalcStyleCount": 40,
+    "RecalcStyleDuration": 0.136,
+    "LayoutDuration": 0.005,
+    "ScriptDuration": 0.157,
+    "TaskDuration": 0.548,
+    "ThreadTime": 0.447,
+    "ProcessTime": 1.109,
+    "JSHeapUsedSize": 5782600,
+    "Nodes": 0,
+    "LayoutObjects": 0,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 71.92,
+    "mainThreadTask": 13.05,
+    "recalcStyle": 3.24,
+    "layout": 0.12,
+    "script": 3.74,
+    "rafCallbacks": 0.86,
+    "notMainThread": 58.87
+   },
+   "layoutsPerFrame": 0.5,
+   "readsPerFrame": 0.9,
+   "range": {
+    "from": 10037,
+    "to": 14087,
+    "px": 4050
+   },
+   "yEnd": 14087,
+   "layers": {
+    "nodes": 1110,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(135.5px)",
+     "g-near :: blur(10.5px)",
+     "g-soft :: blur(17px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 10037,
+     "got": 10037,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 10037,
+     "got": 10037,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:studio-envelope",
+   "wallMs": 1465,
+   "y": {
+    "first": 14087,
+    "last": 15457,
+    "min": 14087,
+    "max": 15457,
+    "moved": 1370
+   },
+   "frames": 31,
+   "avg": 46.37,
+   "p50": 48.6,
+   "p95": 76.3,
+   "p99": 97.2,
+   "worst": 97.2,
+   "fps": 21.6,
+   "over16": 26,
+   "over16pct": 84,
+   "over50": 13,
+   "layoutReads": 87,
+   "rafRegistrations": 112,
+   "topSites": [
+    [
+     "getBoundingClientRect  -",
+     29
+    ],
+    [
+     "clientWidth  -",
+     29
+    ],
+    [
+     "clientHeight  -",
+     29
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 110,
+     "ms": 31.4,
+     "max": 3.1
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 161,
+     "ms": 69.5,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.3999999910593033
+     },
+     "y": 14231
+    },
+    {
+     "at": 224,
+     "ms": 62.6,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.7999999970197678
+     },
+     "y": 14303
+    },
+    {
+     "at": 286,
+     "ms": 62.4,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.6000000089406967
+     },
+     "y": 14399
+    },
+    {
+     "at": 342,
+     "ms": 55.8,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.8999999910593033
+     },
+     "y": 14471
+    },
+    {
+     "at": 418,
+     "ms": 76.2,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.7999999970197678
+     },
+     "y": 14543
+    },
+    {
+     "at": 494,
+     "ms": 76.3,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.7000000029802322
+     },
+     "y": 14639
+    },
+    {
+     "at": 592,
+     "ms": 55.6,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.9000000059604645
+     },
+     "y": 14759
+    },
+    {
+     "at": 647,
+     "ms": 55.5,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.5999999940395355
+     },
+     "y": 14807
+    },
+    {
+     "at": 807,
+     "ms": 62.4,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1
+     },
+     "y": 14999
+    },
+    {
+     "at": 987,
+     "ms": 55.4,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1
+     },
+     "y": 15215
+    },
+    {
+     "at": 1050,
+     "ms": 62.5,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1
+     },
+     "y": 15311
+    },
+    {
+     "at": 1189,
+     "ms": 97.2,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 0.7000000029802322
+     },
+     "y": 15457
+    },
+    {
+     "at": 1244,
+     "ms": 55.6,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.4000000059604645
+     },
+     "y": 15457
+    }
+   ],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 69,
+    "RecalcStyleCount": 70,
+    "RecalcStyleDuration": 0.364,
+    "LayoutDuration": 0.01,
+    "ScriptDuration": 0.032,
+    "TaskDuration": 0.557,
+    "ThreadTime": 0.529,
+    "ProcessTime": 0.688,
+    "JSHeapUsedSize": 5119460,
+    "Nodes": 87,
+    "LayoutObjects": 1,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 46.37,
+    "mainThreadTask": 17.97,
+    "recalcStyle": 11.74,
+    "layout": 0.32,
+    "script": 1.03,
+    "rafCallbacks": 1.01,
+    "notMainThread": 28.4
+   },
+   "layoutsPerFrame": 2.2,
+   "readsPerFrame": 2.8,
+   "range": {
+    "from": 14087,
+    "to": 15457,
+    "px": 1370
+   },
+   "yEnd": 15457,
+   "layers": {
+    "nodes": 1110,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(0px)",
+     "g-near :: blur(0px)",
+     "g-soft :: blur(0px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 14087,
+     "got": 14087,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 14087,
+     "got": 14087,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:studio-spacer",
+   "wallMs": 2157,
+   "y": {
+    "first": 15481,
+    "last": 18157,
+    "min": 15481,
+    "max": 18157,
+    "moved": 2676
+   },
+   "frames": 85,
+   "avg": 24.84,
+   "p50": 20.8,
+   "p95": 62.4,
+   "p99": 111.1,
+   "worst": 111.1,
+   "fps": 40.3,
+   "over16": 51,
+   "over16pct": 60,
+   "over50": 5,
+   "layoutReads": 428,
+   "rafRegistrations": 354,
+   "topSites": [
+    [
+     "clientWidth  -",
+     170
+    ],
+    [
+     "clientHeight  -",
+     170
+    ],
+    [
+     "getBoundingClientRect  -",
+     87
+    ],
+    [
+     "offsetWidth  -",
+     1
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 353,
+     "ms": 139.3,
+     "max": 3.4
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 190,
+     "ms": 111.1,
+     "reads": 3,
+     "sites": {
+      "clientWidth  -": 1,
+      "clientHeight  -": 1,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 2
+     },
+     "y": 15697
+    },
+    {
+     "at": 253,
+     "ms": 62.6,
+     "reads": 5,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 2,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 2.699999988079071
+     },
+     "y": 15793
+    },
+    {
+     "at": 315,
+     "ms": 62.4,
+     "reads": 5,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 2,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 2.3999999910593033
+     },
+     "y": 15865
+    },
+    {
+     "at": 940,
+     "ms": 62.4,
+     "reads": 5,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 2,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1
+     },
+     "y": 16777
+    },
+    {
+     "at": 1058,
+     "ms": 76.4,
+     "reads": 5,
+     "sites": {
+      "clientWidth  -": 2,
+      "clientHeight  -": 2,
+      "getBoundingClientRect  -": 1
+     },
+     "raf": {
+      "-": 1.2000000029802322
+     },
+     "y": 16945
+    }
+   ],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 269,
+    "RecalcStyleCount": 403,
+    "RecalcStyleDuration": 0.248,
+    "LayoutDuration": 0.041,
+    "ScriptDuration": 0.096,
+    "TaskDuration": 0.785,
+    "ThreadTime": 0.708,
+    "ProcessTime": 1.194,
+    "JSHeapUsedSize": 4924008,
+    "Nodes": 33,
+    "LayoutObjects": 52,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 24.84,
+    "mainThreadTask": 9.24,
+    "recalcStyle": 2.92,
+    "layout": 0.48,
+    "script": 1.13,
+    "rafCallbacks": 1.64,
+    "notMainThread": 15.6
+   },
+   "layoutsPerFrame": 3.2,
+   "readsPerFrame": 5,
+   "range": {
+    "from": 15457,
+    "to": 18157,
+    "px": 2700
+   },
+   "yEnd": 18157,
+   "layers": {
+    "nodes": 1110,
+    "willChange": 37,
+    "filter": 41,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(0px)",
+     "g-near :: blur(0px)",
+     "g-soft :: blur(0px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 15457,
+     "got": 15457,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 15457,
+     "got": 15457,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:faq",
+   "wallMs": 875,
+   "y": {
+    "first": 18157,
+    "last": 19057,
+    "min": 18157,
+    "max": 19057,
+    "moved": 900
+   },
+   "frames": 89,
+   "avg": 9.68,
+   "p50": 7,
+   "p95": 20.9,
+   "p99": 48.7,
+   "worst": 48.7,
+   "fps": 103.4,
+   "over16": 7,
+   "over16pct": 8,
+   "over50": 0,
+   "layoutReads": 447,
+   "rafRegistrations": 357,
+   "topSites": [
+    [
+     "clientWidth  -",
+     180
+    ],
+    [
+     "clientHeight  -",
+     180
+    ],
+    [
+     "getBoundingClientRect  -",
+     87
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 356,
+     "ms": 102,
+     "max": 2.4
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 230,
+    "RecalcStyleCount": 354,
+    "RecalcStyleDuration": 0.14,
+    "LayoutDuration": 0.031,
+    "ScriptDuration": 0.055,
+    "TaskDuration": 0.443,
+    "ThreadTime": 0.428,
+    "ProcessTime": 0.644,
+    "JSHeapUsedSize": 5404780,
+    "Nodes": 126,
+    "LayoutObjects": 89,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 9.68,
+    "mainThreadTask": 4.98,
+    "recalcStyle": 1.57,
+    "layout": 0.35,
+    "script": 0.62,
+    "rafCallbacks": 1.15,
+    "notMainThread": 4.7
+   },
+   "layoutsPerFrame": 2.6,
+   "readsPerFrame": 5,
+   "range": {
+    "from": 18157,
+    "to": 19057,
+    "px": 900
+   },
+   "yEnd": 19057,
+   "layers": {
+    "nodes": 1110,
+    "willChange": 37,
+    "filter": 41,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(0px)",
+     "g-near :: blur(0px)",
+     "g-soft :: blur(0px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 18157,
+     "got": 18157,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 18157,
+     "got": 18157,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:footer",
+   "wallMs": 290,
+   "y": {
+    "first": 19057,
+    "last": 19098,
+    "min": 19057,
+    "max": 19098,
+    "moved": 41
+   },
+   "frames": 41,
+   "avg": 6.94,
+   "p50": 6.9,
+   "p95": 7,
+   "p99": 7.9,
+   "worst": 7.9,
+   "fps": 144,
+   "over16": 0,
+   "over16pct": 0,
+   "over50": 0,
+   "layoutReads": 206,
+   "rafRegistrations": 165,
+   "topSites": [
+    [
+     "clientWidth  -",
+     84
+    ],
+    [
+     "clientHeight  -",
+     84
+    ],
+    [
+     "getBoundingClientRect  -",
+     38
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "-",
+     "calls": 164,
+     "ms": 30,
+     "max": 1
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [],
+   "longtasks": [],
+   "stacksOn": false,
+   "engine": {
+    "LayoutCount": 82,
+    "RecalcStyleCount": 82,
+    "RecalcStyleDuration": 0.01,
+    "LayoutDuration": 0.01,
+    "ScriptDuration": 0.014,
+    "TaskDuration": 0.121,
+    "ThreadTime": 0.12,
+    "ProcessTime": 0.184,
+    "JSHeapUsedSize": 5072164,
+    "Nodes": 0,
+    "LayoutObjects": 41,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 6.94,
+    "mainThreadTask": 2.95,
+    "recalcStyle": 0.24,
+    "layout": 0.24,
+    "script": 0.34,
+    "rafCallbacks": 0.73,
+    "notMainThread": 3.99
+   },
+   "layoutsPerFrame": 2,
+   "readsPerFrame": 5,
+   "range": {
+    "from": 19057,
+    "to": 19098,
+    "px": 41
+   },
+   "yEnd": 19098,
+   "layers": {
+    "nodes": 1110,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(0px)",
+     "g-near :: blur(0px)",
+     "g-soft :: blur(0px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 19057,
+     "got": 19057,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 19057,
+     "got": 19057,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  }
+ ],
+ "loadPhase": {
+  "navToScrollableMs": 8226,
+  "gateWaitMs": 2
+ },
+ "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "geometry": {
+  "sections": {
+   "hero": {
+    "top": 0,
+    "h": 1217
+   },
+   "offerings": {
+    "top": 1217,
+    "h": 2700
+   },
+   "work": {
+    "top": 3917,
+    "h": 12440
+   },
+   "studio": {
+    "top": 16357,
+    "h": 1800
+   },
+   "faq": {
+    "top": 18157,
+    "h": 900
+   },
+   "footer": {
+    "top": 19057,
+    "h": 941
+   }
+  },
+  "beat": {
+   "pinStart": 3017.484375,
+   "held": 11070,
+   "len": 1370,
+   "open": 1370,
+   "gap": 253.75,
+   "start": 1116.25,
+   "rate": 1,
+   "landed": 0.6
+  },
+  "wkState": {
+   "pinT": 0,
+   "pinLen": 6120,
+   "shown": 0,
+   "relLen": 900,
+   "relP": 0,
+   "par": 0,
+   "exitLen": 4050,
+   "exitP": 0,
+   "a": 0,
+   "rot": 0,
+   "devP": 0,
+   "devStart": 1140,
+   "landed": false,
+   "drawn": false,
+   "revealed": false,
+   "landLog": [],
+   "glow": "#FF9638"
+  },
+  "docHeight": 19998,
+  "maxScroll": 19098,
+  "maxScrollProbed": 19098,
+  "docHeightDeclared": 19998,
+  "vh": 900,
+  "vw": 1440,
+  "dpr": 1
+ },
+ "layersFresh": {
+  "nodes": 1104,
+  "willChange": 37,
+  "filter": 40,
+  "backdropFilter": 6,
+  "filters": [
+   "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+   "I :: blur(6px)",
+   "I :: blur(24px)",
+   "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+   "g-far :: blur(135.5px)",
+   "g-near :: blur(10.5px)",
+   "g-soft :: blur(17px)",
+   "work__sglow work__sglow--far :: blur(139.61px)",
+   "work__sglow work__sglow--near :: blur(10.74px)",
+   "I :: blur(3px)",
+   "I :: blur(12px)",
+   "I :: blur(3px)"
+  ]
+ },
+ "warmed": true,
+ "layersWarmed": {
+  "nodes": 1104,
+  "willChange": 37,
+  "filter": 40,
+  "backdropFilter": 6,
+  "filters": [
+   "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+   "I :: blur(6px)",
+   "I :: blur(24px)",
+   "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+   "g-far :: blur(135.5px)",
+   "g-near :: blur(10.5px)",
+   "g-soft :: blur(17px)",
+   "work__sglow work__sglow--far :: blur(139.61px)",
+   "work__sglow work__sglow--near :: blur(10.74px)",
+   "I :: blur(3px)",
+   "I :: blur(12px)",
+   "I :: blur(3px)"
+  ]
+ },
+ "bands": [
+  {
+   "band": "hero",
+   "from": 0,
+   "to": 1217,
+   "px": 1217
+  },
+  {
+   "band": "offerings-sec2",
+   "from": 1217,
+   "to": 3017,
+   "px": 1800
+  },
+  {
+   "band": "work-pin",
+   "from": 3017,
+   "to": 9137,
+   "px": 6120
+  },
+  {
+   "band": "work-release",
+   "from": 9137,
+   "to": 10037,
+   "px": 900
+  },
+  {
+   "band": "pricing-turn",
+   "from": 10037,
+   "to": 14087,
+   "px": 4050
+  },
+  {
+   "band": "studio-envelope",
+   "from": 14087,
+   "to": 15457,
+   "px": 1370
+  },
+  {
+   "band": "studio-spacer",
+   "from": 15457,
+   "to": 18157,
+   "px": 2700
+  },
+  {
+   "band": "faq",
+   "from": 18157,
+   "to": 19057,
+   "px": 900
+  },
+  {
+   "band": "footer",
+   "from": 19057,
+   "to": 19098,
+   "px": 41
+  }
+ ],
+ "notes": "no #pricing element in the DOM — the pricing panel shares the work/sec3 scroll band; see PLAN.md",
+ "canary": {
+  "beforeMs": 13,
+  "afterMs": 22,
+  "note": "fixed CPU spin loop, ms. ~17ms on an idle i5-10500H; much higher means another process was competing and the frame numbers in this run are inflated"
+ },
+ "consoleErrors": []
+}

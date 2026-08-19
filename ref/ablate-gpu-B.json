@@ -1,0 +1,36 @@
+{
+ "band": [
+  1217,
+  5000
+ ],
+ "rows": [
+  {
+   "kill": "none",
+   "ticks": 158,
+   "frame": 67.9,
+   "canary": "42/17",
+   "GPU": 88.45,
+   "GpuMain": 95.94,
+   "Viz": 6.37,
+   "Compositor": 12.19,
+   "Main": 11.64,
+   "Raster": 1.88,
+   "Paint": 1,
+   "StyleTree": 5.4
+  },
+  {
+   "kill": "blur",
+   "ticks": 158,
+   "frame": 67.5,
+   "canary": "15/24",
+   "GPU": 69.43,
+   "GpuMain": 75.69,
+   "Viz": 8.41,
+   "Compositor": 16.96,
+   "Main": 15.39,
+   "Raster": 2.7,
+   "Paint": 0.85,
+   "StyleTree": 7.49
+  }
+ ]
+}

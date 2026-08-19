@@ -1,0 +1,215 @@
+/* ============================================================================
+   CTA BUTTON — experiment page.
+
+   The hero's BACKGROUND ONLY (no nav, no headline, no cards, no grid/plus
+   field, no scrim) plus one glass CTA top-right. Everything about the bg's
+   framing is lifted verbatim from hero.css so the plate is composed exactly as
+   it is on the real page — the button's colours are sampled from it, so if the
+   framing drifts the sampling stops being true.
+   ==========================================================================*/
+
+:root {
+  --content-w: 1600px;
+
+  /* The bg export covers design y 0..1200 while the first screen is y 0..1080,
+     so the image box is taller than the viewport by exactly that ratio. The
+     visible 100vh then frames design 0..1080 at any viewport height. */
+  --bg-overscan: 1.111111;   /* 1200 / 1080 */
+
+  --ground: #07080a;
+
+  /* Glass rim, fitted to the reference rather than to the hero's -45deg light.
+     Measured off the recording: the specular hairline sits on the TOP and
+     BOTTOM edges only, uniform across the full width, at 1.70x interior
+     luminance on top and 1.75x on the bottom, with the sides carrying almost
+     nothing. Interior reads ~104, top rim ~175, bottom rim ~182, so the alphas
+     that reproduce it over the shader body are:
+        top    104 + a*(255-104) = 175  ->  a = .47
+        bottom 104 + a*(255-104) = 182  ->  a = .52
+     Hence bright at 0% and 100%, near-flat through the middle. */
+  --glass-rim: linear-gradient(to bottom,
+    rgba(255, 255, 255, .47)   0%,
+    rgba(255, 255, 255, .13)  40%,
+    rgba(255, 255, 255, .13)  60%,
+    rgba(255, 255, 255, .52) 100%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--ground);
+  color: #fff;
+  font-family: 'Neue Montreal', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------------------------------------------------------- the plate */
+
+.hero {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.hero__bg {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(100vh * var(--bg-overscan));
+}
+
+/* The Figma 'bg' FRAME, 784:13579 — 2291x1526 at (-302,-300) in hero space,
+   clipsContent:false. Every number is that geometry as a percentage of the
+   1920x1200 frame box above, so it holds at any viewport. */
+.hero__bg img {
+  position: absolute;
+  left:   -15.72917%;   /*  -302 / 1920 */
+  top:    -25%;         /*  -300 / 1200 */
+  width:  119.32292%;   /*  2291 / 1920 */
+  height: 127.16667%;   /*  1526 / 1200 */
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* Content box — 1600 wide, fixed, centred. The CTA hangs off its right edge so
+   it lands on the same rhythm the nav uses on the real page. */
+.hero__content {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-left: calc(var(--content-w) / -2);
+  width: var(--content-w);
+  height: 100vh;
+  pointer-events: none;     /* only the CTA takes the pointer */
+}
+
+/* ------------------------------------------------------------------ the CTA */
+
+/* Two clipped layers rather than a border, because the rim is an EFFECT: it
+   must not consume layout. Same construction as the hero's glass pills. */
+.glass { background: var(--glass-fill); }
+.glass > .glass__rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--glass-rim);
+}
+
+.cta {
+  position: absolute;
+  top: 71px;              /* the nav's own top on the real page */
+  right: 0;               /* content edge */
+  pointer-events: auto;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 30px;
+
+  --glass-fill: rgba(255, 255, 255, .045);
+  text-decoration: none;
+  color: #fff;
+  isolation: isolate;
+  overflow: hidden;       /* belt and braces; squircle.js also clip-paths it */
+
+  /* The press/hover lift. Scale only — moving it would fight the shader's
+     pointer-tracked light, which is measured in element space. */
+  transform: scale(1);
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+.cta:hover  { transform: scale(1.022); }
+.cta:active { transform: scale(.994); transition-duration: 90ms; }
+
+/* Stacking inside the button: shader, then rim, then label. The shader must sit
+   UNDER the rim or the hairline gets eaten by the field's bright lobes. */
+.cta__shader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.cta > .glass__rim { z-index: 2; }
+
+.cta__label {
+  position: relative;
+  z-index: 3;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: .32px;
+  white-space: nowrap;
+
+  /* The one concession to legibility. The body is dark enough on its own
+     (9.6:1) but a warm lobe drifting under the label costs contrast, and a
+     shadow this soft is cheaper than clamping the highlight that makes the
+     material worth having. */
+  text-shadow: 0 1px 3px rgba(3, 12, 22, .55);
+}
+
+/* ?nolabel=1 — measure the shader that sits UNDER the label without the label's
+   own 240-luma pixels in the sample. Used by verify.py for the contrast floor. */
+body.nolabel .cta__label { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cta { transition: none; }
+  .cta:hover, .cta:active { transform: none; }
+}
+
+/* ---------------------------------------------------------------- the lab */
+
+/* The same material at 3.5x, on the same plate. A 145x48 button is too small to
+   tell a good field from a lucky one — the edge band alone eats a third of it.
+   Off unless the URL ends in #lab. */
+.lab { display: none; }
+.lab:target { display: block; }
+
+.cta--lab {
+  position: absolute;
+  top: 300px;
+  left: 50%;
+  margin-left: -260px;
+  width: 520px;
+  height: 170px;
+  padding: 0;
+}
+.cta--lab .cta__label { font-size: 34px; letter-spacing: .6px; }
+
+/* ------------------------------------------------------------------- tuner */
+
+.tuner {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 99;
+  display: none;
+  width: 268px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+  background: rgba(8, 12, 18, .93);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 8px;
+  font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace;
+  color: #cfe2f2;
+  backdrop-filter: blur(8px);
+}
+.tuner.on { display: block; }
+.tuner h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .06em; opacity: .6; text-transform: uppercase; }
+.tuner .row { display: grid; grid-template-columns: 82px 1fr 46px; gap: 6px; align-items: center; margin-bottom: 3px; }
+.tuner .row label { opacity: .72; }
+.tuner .row input { width: 100%; }
+.tuner .row output { text-align: right; opacity: .9; font-variant-numeric: tabular-nums; }
+.tuner .grp { margin: 9px 0 4px; opacity: .45; letter-spacing: .08em; text-transform: uppercase; }
+.tuner .hint { margin-top: 10px; opacity: .45; }
+.tuner button {
+  margin-top: 8px; width: 100%; padding: 5px;
+  background: rgba(255,255,255,.08); color: #cfe2f2;
+  border: 1px solid rgba(255,255,255,.14); border-radius: 5px;
+  font: inherit; cursor: pointer;
+}
+.tuner button:hover { background: rgba(255,255,255,.14); }

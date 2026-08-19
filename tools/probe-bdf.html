@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Does `filter: blur()` on an element also blur that element's own
+     backdrop-filter output? Figma's glasset stacks LAYER_BLUR on top of GLASS,
+     so the answer decides whether the two blurred copies can be built the
+     faithful way (one element, both properties) or have to be faked from a
+     specular rim. -->
+<meta charset="utf-8">
+<style>
+  body { margin:0; background:#141414; font:14px system-ui; color:#888; }
+  .row { position:relative; height:200px; margin:24px; }
+  /* Loud, legible backdrop: if a backdrop-filter runs at all you see the bars
+     bend; if the outer blur reaches it, the bent bars go soft too. */
+  .bg {
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(90deg,#fff 0 8px,#000 8px 16px);
+  }
+  .lens { position:absolute; left:120px; top:40px; width:220px; height:120px;
+          background:rgba(0,0,0,.1); border-radius:60px; }
+  /* A displacement map is overkill here — a big backdrop blur is just as
+     diagnostic and has no encoding to get wrong. */
+  #a .lens { backdrop-filter: blur(6px); }
+  #b .lens { backdrop-filter: blur(6px); filter: blur(10px); }
+  #c .lens { backdrop-filter: blur(6px); mix-blend-mode: plus-lighter; }
+  .tag { position:absolute; right:8px; top:4px; color:#fff; z-index:9 }
+</style>
+<div class="row" id="a"><div class="bg"></div><div class="lens"></div><span class="tag">A: backdrop-filter only</span></div>
+<div class="row" id="b"><div class="bg"></div><div class="lens"></div><span class="tag">B: backdrop-filter + filter:blur(10px)</span></div>
+<div class="row" id="c"><div class="bg"></div><div class="lens"></div><span class="tag">C: backdrop-filter + plus-lighter</span></div>

@@ -1,0 +1,600 @@
+/* ============================================================================
+   cnvrt run 4 — hero
+   Source of truth: Figma B1cmOLvPovPPNLZUWg0I5s, node 784:12627 ("hero").
+   Design frame 1920x1200. The 100vh line sits at design y=1080; the 120px
+   below it is the run-up the shader front starts in — see assets/js/shader.js.
+
+   Three different scaling rules are deliberately in play here:
+     .hero__bg       scales with the viewport (cover); the oversized bg frame
+                     inside it also shrinks on scroll via --hero-zoom
+     .hero__grid     fixed 20px pitch — a bigger screen gets MORE cells, not
+     .hero__plus     fixed 200x170 pitch    bigger ones
+     .hero__content  locked to 1600px, centred, never scales
+   ==========================================================================*/
+
+:root {
+  /* Content ------------------------------------------------------------- */
+  --content-w: 1600px;
+
+  /* The bg export covers design y 0..1200 while the first screen is y 0..1080,
+     so the image box is taller than the viewport by exactly that ratio. The
+     visible 100vh then frames design 0..1080 at any viewport height. */
+  --bg-overscan: 1.111111;   /* 1200 / 1080 */
+
+  /* Line grid ----------------------------------------------------------- */
+  --grid-pitch: 14px;
+  --grid-line: rgba(255, 255, 255, .2);   /* white @ 1px, group opacity .2 */
+  --grid-fade-hold: 4%;      /* solid from the bottom up to here ... */
+  --grid-fade-end: 30%;      /* ... then gone by here */
+
+  /* Plus field ---------------------------------------------------------- */
+  --plus-opacity: .7;
+  --plus-pitch-x: 200px;
+  --plus-pitch-y: 170px;
+
+  /* iOS continuous corners. 0 = circular, .6 = iOS, 1 = Figma's maximum. */
+  --squircle-smoothing: .6;
+
+  --ground: #07080a;
+  --hairline: rgba(255, 255, 255, .09);
+
+  /* glass rim: bright where the edge normal faces the -45deg light */
+  --glass-rim: linear-gradient(155deg, rgba(255,255,255,.345) 0%, rgba(255,255,255,.186) 100%);
+}
+
+/* Reset ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  /* #141414, not --ground. Once the hero is devoured and hidden its layout box
+     stops painting, and section 2 is held back by its own parallax, so between
+     the two there is a strip of bare body. It has to be the black the shader
+     floors to, or that strip reads as a seam the moment the canvas fades. */
+  background: #141414;
+  color: #fff;
+  font-family: 'Neue Montreal', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* The content box is a fixed 1600 by instruction. Rather than cropping it on
+     a narrow window, the page scrolls sideways — nothing is ever lost. */
+  min-width: calc(var(--content-w) + 80px);
+}
+
+img { display: block; border: 0; }
+
+/* ============================================================================
+   HERO
+   ==========================================================================*/
+
+/* The hero is a SCROLL SCENE, and its height is DERIVED rather than dialled in.
+
+   The hero drifts up at --heroPar (0.20) of scroll instead of being pinned, so
+   its bottom edge rises into shot. Two things then have to line up at scroll 0
+   or the scene opens with a fault:
+
+     the front must start at raw = 0        -> frontY(0) = 100vh * --bg-overscan
+     the front must not sit below the panel -> frontY(0) <= the panel's bottom
+
+   frontY(0) is (hero height - HERO_GAP), so the first pins the height to
+   exactly (bottom of the hero frame) + (the gap the front leads section 2 by).
+   Hand-tuning it in vh puts the two out of step at any viewport that is not the
+   one it was tuned at; deriving it cannot.
+
+   Note the two terms live in DIFFERENT spaces on purpose, and that is not the
+   mixed-unit trap demon.md 0.5 warns about: --bg-overscan is height-driven
+   because the fold is, and --hero-gap is width-driven because HERO_GAP() in
+   shader.js scales by clientWidth/1920. The CSS mixes them precisely because
+   the JS does; matching it is what keeps them welded. */
+.hero {
+  /* = P.partDown * 2.5 = 290 design px, the constant lead HERO_GAP() applies. */
+  --hero-gap: calc(290 * (100vw / 1920));
+  position: relative;
+  width: 100%;
+  height: calc(100vh * var(--bg-overscan) + var(--hero-gap));
+  /* NOT --ground. This is only ever seen in the strip the panel uncovers as it
+     drifts up, so it is the black the hero is leaving INTO — which has to be the
+     black the shader floors to (0.078431 = 20/255) and the black .shaderspace is
+     filled with, or the drift opens a #07080a band above a #141414 devour and
+     the two read as a seam. */
+  background: #141414;
+}
+
+/* The pinned viewport. Everything that used to live on .hero is here now: this
+   is the frame boundary, and isolation:isolate reproduces it so the scrim's
+   multiply composites against the bg below it and nothing outside the hero.
+
+   position:fixed rather than sticky — the panel never releases, so the creep
+   written below IS its motion rather than a correction against one. */
+.hero__panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-width: calc(var(--content-w) + 80px);
+  /* THE FULL DESIGN FRAME, 1200 design px — not 100vh.
+
+     The panel drifts up at heroPar, so its bottom edge rises into shot, and
+     whatever is below it is bare .hero background. At 100vh that edge started
+     exactly on the fold and immediately outran the shader front, opening a
+     growing strip of flat #141414 under the hero with a hard horizontal line on
+     top of it — worse still because .hero__grid anchors its last row flush to
+     that edge, drawing a ruler along the fault.
+
+     At 1200 design px the edge starts where the front starts, and since the
+     front descends at 1x scroll while the edge only rises at heroPar, the front
+     is at or above it for every scroll position. The edge is therefore always
+     under the shader's own black, and never visible at all.
+
+     Children that were measured against the fold are pinned to 100vh
+     explicitly below rather than to 100% of this box. */
+  height: calc(100vh * var(--bg-overscan));
+  overflow: hidden;
+  background: var(--ground);
+  isolation: isolate;   /* keeps the scrim's multiply off whatever precedes it */
+  /* The drift. Written by the shader's draw loop so it lands on the same frame
+     as the render and cannot tear against the envelope.
+
+     The panel is fixed and this translate IS its motion, so --hero-creep is
+     -scrollY * heroPar directly: at heroPar 0.20 the hero travels up at 20% of
+     the page. Section 2 below is untouched and still rises at 100%, so it
+     closes on the hero and overlaps it — which is what sells the hero being
+     left behind rather than merely moving slowly.
+
+     NOTHING SCALES HERE. The recede lives on .hero__bg img, inside the frame —
+     see the note there. Scaling the panel shrank the whole composition and
+     opened a margin around it; the ask was the elements INSIDE the bg frame. */
+  transform: translateY(var(--hero-creep, 0px));
+  will-change: transform;
+}
+
+/* The part of the hero the black has NOT reached yet, losing its light. A flat
+   veil and not filter:brightness(), because the shimmer line is drawn on the
+   canvas ABOVE this and brightness would crush that too. */
+.hero__panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--hero-dark, 0);
+  pointer-events: none;
+}
+
+/* Set once the envelope has finished AND faded — before that the hero is still
+   the thing being devoured and has to stay visible under the canvas. */
+.hero[data-off="1"] { visibility: hidden; }
+
+/* -- 0. background ---------------------------------------------------------
+   Two boxes now, not one. The flattened single piece (bg.jpg, the hero frame at
+   1920x1200) could not zoom out: it had already been cropped to the frame, so
+   shrinking it revealed background instead of more image. assets/img/bg-frame.jpg
+   is the Figma 'bg' FRAME exported at its own 2291x1526 with the overhang
+   intact, which is the material the zoom-out eats into. */
+
+/* This box is the HERO FRAME: design 1920x1200, the thing Figma clips to. It
+   carries no image of its own — it is only the coordinate space the oversized
+   bg frame inside it is positioned against. */
+.hero__bg {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(100vh * var(--bg-overscan));
+}
+
+/* The Figma 'bg' FRAME, 784:13579 — 2291x1526 at (-302,-300) in hero space,
+   clipsContent:false, i.e. deliberately bigger than the frame that clips it. It
+   holds the photo (2131x1526) and the two TV-screen overlay marks, and it is
+   exported as one piece so those marks keep their subtract blend against the
+   photo without being rebuilt as separate layers.
+
+   Every number below is that geometry as a percentage of the 1920x1200 frame
+   box above, so it stays correct at any viewport the frame box is stretched to:
+
+     left   -302/1920    top    -300/1200
+     width  2291/1920    height 1526/1200
+
+   THIS is what shrinks. Scaling the frame box would shrink the whole hero
+   composition and open a margin around it; scaling the oversized content INSIDE
+   the frame is a zoom-out with no edge, because the overhang is what it eats
+   into. The ceiling is set by the tightest overhang — the right edge, which
+   only clears the frame by 69 design px (1989 vs 1920), against 302 on the
+   left. That asymmetry is why the origin is NOT on the visible frame centre:
+   at design x 960 the image could only reach 0.9329 before the right edge
+   entered shot, and --hero-zoom is driven to 0.9298. Shifting the origin to
+   design x 1010 spends the left overhang's spare room to buy the right's and
+   puts that edge on 1920.3, just inside. The frame centre pans 3.5px over the
+   whole scroll as a result, which is invisible. HERO_ZOOM in shader.js is the
+   other half of this calculation — change one and you must redo the other. */
+.hero__bg img {
+  position: absolute;
+  left:    -15.72917%;   /*  -302 / 1920 */
+  top:     -25%;         /*  -300 / 1200 */
+  width:   119.32292%;   /*  2291 / 1920 */
+  height:  127.16667%;   /*  1526 / 1200 */
+  object-fit: cover;
+  object-position: 50% 50%;
+  /* Origin = design (1010,540) — see above — expressed in this element's own
+     box: (1010+302)/2291, (540+300)/1526. Scaling about a point near the frame
+     centre rather than the image's own keeps it a zoom rather than a pan. */
+  transform: scale(var(--hero-zoom, 1));
+  transform-origin: 57.268% 55.045%;
+  will-change: transform;
+}
+
+/* -- 1. line grid ----------------------------------------------------------
+   Generated, not traced. Anchored to the bottom edge so the rows always land
+   flush there and a taller viewport simply reveals more of them going up. */
+.hero__grid {
+  position: absolute;
+  /* 100vh, not the panel's full height: the rows are anchored 50% 100% so they
+     land flush on the BOTTOM of this box, and that has to stay the fold. */
+  inset: 0 0 auto 0;
+  height: 100vh;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right,  var(--grid-line) 0 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 0 1px, transparent 1px);
+  background-size: var(--grid-pitch) var(--grid-pitch);
+  background-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 0, #000 var(--grid-fade-hold), transparent var(--grid-fade-end));
+          mask-image: linear-gradient(to top, #000 0, #000 var(--grid-fade-hold), transparent var(--grid-fade-end));
+}
+
+/* -- 2. plus field ---------------------------------------------------------
+   The 6x6 union exported from Figma, tiled on a fixed 200x170 pitch. Centred
+   so the field stays symmetrical about the content box as the window grows. */
+.hero__plus {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 100vh;   /* centred in the fold, as measured, not in the taller panel */
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='170'%3E%3Cpath d='M3.42871 2.57227H6V3.42871H3.42871V6H2.57129V3.42871H0V2.57227H2.57129V0H3.42871V2.57227Z' fill='%23D9D9D9'/%3E%3C/svg%3E");
+  background-size: var(--plus-pitch-x) var(--plus-pitch-y);
+  background-position: 50% 50%;
+  opacity: var(--plus-opacity);
+}
+
+/* -- 3. scrim (Rectangle 869555614) --------------------------------------- */
+.hero__scrim {
+  position: absolute;
+  left: -65px;
+  right: -65px;
+  /* Was bottom:-142px against a 100vh panel, i.e. design y 802..1222. Pinned to
+     the fold explicitly now that the panel is taller: 1080 - 420 + 142 = 802. */
+  top: calc(100vh - 278px);
+  height: 420px;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgba(20, 20, 20, 0)  6.094%,
+    rgba(20, 20, 20, .4) 58.214%);
+  mix-blend-mode: multiply;
+}
+
+/* -- 4. content box (784:13605) — 1600 wide, fixed ------------------------ */
+.hero__content {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-left: calc(var(--content-w) / -2);
+  width: var(--content-w);
+  height: 100vh;   /* the fold, not the panel: every child inside is a % of it */
+}
+
+/* Section nav (784:13607) — lives inside the content box, never full-bleed. */
+.nav {
+  position: absolute;
+  top: 71px;
+  right: 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: 'VCR OSD Mono', ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  letter-spacing: .42px;
+  white-space: nowrap;
+}
+.nav a .box { letter-spacing: .14px; }
+
+/* Availability tag (784:14034) */
+.avail {
+  position: absolute;
+  top: 48.7037%;      /* design y 526 of 1080 */
+  left: -2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: .7;
+}
+.avail .dot { width: 4px; height: 4px; background: #79b524; }
+.avail span {
+  font-family: 'VCR OSD Mono', ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 14px;
+  letter-spacing: .56px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* "Recently:" pill (784:14026) */
+.recent {
+  position: absolute;
+  bottom: 311px;      /* design top 733 + 36 tall, in a 1080 frame */
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  --glass-fill: rgba(255, 255, 255, .04);  /* Figma: white fill, 4% */
+  overflow: hidden;
+}
+.recent p {
+  margin: 0;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: .8;
+  letter-spacing: .32px;
+  opacity: .7;
+  white-space: nowrap;
+}
+.recent .item { display: flex; align-items: center; gap: 6px; }
+.recent .favicon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 2.58065px;
+  overflow: hidden;
+  flex: none;
+}
+.recent .favicon img {
+  position: absolute;
+  left: -.64px;
+  top: 0;
+  width: 20.756px;
+  height: 20.645px;
+  object-fit: cover;
+}
+
+/* Headline (784:13998) */
+.headline {
+  margin: 0;
+  font-weight: 400;
+  position: absolute;
+  bottom: 99px;       /* design top 789 + 192 tall */
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.headline .line {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: 'OT Marmo', Georgia, serif;
+  font-size: 96px;
+  line-height: 1;
+  letter-spacing: -1.92px;
+  white-space: nowrap;
+}
+.headline .mark { width: 92px; height: 78px; flex: none; }
+
+/* Logo strip (784:14005) — static, not a marquee.
+   The bar (its hairlines and its fill) fades away at both ends; the logos
+   themselves are left alone and stay at full strength edge to edge. */
+.logostrip {
+  position: absolute;
+  bottom: 29px;
+  left: 0;
+  width: 960px;
+  height: 62px;
+  overflow: hidden;
+}
+.logostrip__bar {
+  position: absolute;
+  inset: 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  background: linear-gradient(to right,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, .02) 56.731%,
+    rgba(255, 255, 255, 0));
+  backdrop-filter: blur(16.827px);
+  -webkit-backdrop-filter: blur(16.827px);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 11%, #000 89%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 11%, #000 89%, transparent 100%);
+}
+.logostrip__row {
+  position: absolute;
+  left: 32.82px;      /* 1017-wide inner, 73.82 pad, centred on 50% - 12.5 */
+  top: 50%;
+  transform: translateY(-50%);
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 80px;
+  opacity: .7;
+  mix-blend-mode: plus-lighter;
+}
+.logostrip__row img { flex: none; object-fit: fill; }
+
+/* Right stack (784:14015) — two cards, 4px apart, mirrored corner radii. */
+.stack {
+  position: absolute;
+  bottom: 29px;
+  right: 0;
+  width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Each card is a 1px border layer with an inset gradient layer clipped to the
+   same squircle one pixel smaller — a plain border would be sliced off by the
+   clip at the corners. */
+.card {
+  position: relative;
+  padding: 1px;                 /* the border liner, in flow so it counts */
+  background: linear-gradient(180deg, rgba(114, 114, 114, .6), rgba(0, 0, 0, .5));
+}
+/* 784:14019 carries stroke-opacity .5 on top of the same gradient */
+.card--btm { background: linear-gradient(180deg, rgba(114, 114, 114, .3), rgba(0, 0, 0, .25)); }
+.card__in {
+  position: absolute;
+  inset: 1px;
+  z-index: 0;
+}
+.card__body { position: relative; z-index: 1; padding: 6px; }
+
+.card--top .card__in { background: linear-gradient(to bottom, #21211f, #171717 95.556%); }
+.card--btm .card__in { background: linear-gradient(to bottom, #171717, #000 95.556%); }
+
+.card--btm .card__body { display: flex; flex-direction: column; gap: 8px; }
+
+.pitch {
+  margin: 0;
+  padding: 4px 8px;
+  font-family: 'OT Scholar', Georgia, serif;
+  font-size: 32px;
+  line-height: 1.35;
+  letter-spacing: -.32px;
+}
+.deck {
+  margin: 0;
+  padding: 6px 10px;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: .8;
+  letter-spacing: .32px;
+  opacity: .4;
+  white-space: nowrap;
+}
+.field {
+  padding: 10px 14px;
+  --glass-fill: rgba(255, 255, 255, .09);  /* Figma: white fill, 9% */
+  position: relative;          /* containing block for .glass__in */
+  overflow: hidden;
+}
+.field input {
+  display: block;
+  width: 423px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-family: 'OT Scholar', Georgia, serif;
+  font-size: 24px;
+  line-height: 1.35;
+}
+.field input::placeholder { color: #fff; opacity: .5; }
+.field input:focus { outline: none; }
+
+
+/* ---------------------------------------------------------------------------
+   Figma GLASS material — nodes 784:14026 (pill) and 784:14022 (email field).
+   Panel values (ref/glass-params.md): Refraction 80, Depth 100, Dispersion 100,
+   Frost 4, Splay 98, light -45deg @ 80%.
+
+   Frost 4 means there is essentially NO blur, so backdrop-filter is the wrong
+   primary tool here — this is clear refractive glass, not frosted glass. And
+   measured off Figma's own 2x render, the chromatic spread on the rim is
+   1.5/255 mean: Dispersion 100 has nothing to work on, because both elements
+   sit on near-uniform dark grounds.
+
+   What the material actually renders here is a 1px specular rim whose
+   brightness follows each edge's normal against the -45deg light. Measured
+   alpha over backdrop: top .50, left .44, right .27, bottom .27 — so top and
+   left (normals facing the light) are bright, right and bottom are dim, which
+   a slightly-off-vertical linear ramp reproduces closely.
+
+   Built as two clipped layers rather than a border, because the rim is an
+   EFFECT: it must not consume layout the way the cards' inside stroke does. */
+.glass { background: var(--glass-fill); }  /* host supplies its own positioning */
+.glass > .glass__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--glass-rim);
+}
+.glass > :not(.glass__rim) { position: relative; z-index: 1; }
+
+/* -- 5. the 100vh marker -------------------------------------------------- */
+.vhline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100vh;   /* the fold. Was bottom:0, which is the panel's edge, now 1200. */
+  height: 0;
+  border-top: 1px dashed #ff2d2d;
+  pointer-events: none;
+  display: none;
+}
+body.dev .vhline { display: block; }
+
+/* ============================================================================
+   THE SHADER ENVELOPE
+   ==========================================================================*/
+
+/* The vignette, on the shader's own geometry rather than a re-derived one:
+   --vig-top is written by applyCss() straight from P.vigTop and buildVig()
+   fills it with the same 25-stop smootherstep ramp run 3 used.
+
+   HONEST NOTE: at the shipped vigTop of 105.5vh this sits entirely below the
+   panel's 100vh clip and is therefore invisible — which is exactly what it did
+   in run 3, where the same 105.5vh lived inside a 114.7vh composition nested in
+   the same 100vh overflow:hidden panel. It is reproduced rather than corrected
+   because the brief is the shipped values; buildVig() needs a target, and
+   moving it would be a change run 3 never made. Lower --vig-top below 100 to
+   bring it into frame. */
+.hero__vig {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--vig-top, 105.5vh);
+  bottom: 0;
+  pointer-events: none;
+}
+
+/* The shader canvas: fixed, full viewport, and BEHIND section 2 by plain source
+   order — it sits before that section in the DOM and carries no z-index.
+
+   Section 2 is what clips it, and that is the point rather than a limitation.
+   The two share one fill (#141414, the shader's own black floor), so the
+   section's top edge cuts the shader off invisibly and the effect reads as
+   emerging upward out of it. There is no artificial cut line. */
+#env {
+  position: fixed;
+  /* UNDER section 2, by plain source order and no z-index — as in run 3.
+
+     What stops the section overtaking the effect is not stacking, it is that
+     the section carries NO FILL (see .offerings). An opaque section painted
+     over this canvas is what made its headline readable across a half-devoured
+     hero; a transparent one lets the shader's black show straight through, so
+     the section's own type and lines ride ON the effect and are visible the
+     whole way up without ever covering it.
+
+     Lifting the canvas above the section instead was tried and is worse: the
+     shader's black then covers the section, and nothing in it can be seen until
+     the envelope has finished fading. */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Section 2 lives in assets/css/offerings.css. It keeps the .sec2 class the
+   shader welds its front to, and the same #141414 fill. */
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}

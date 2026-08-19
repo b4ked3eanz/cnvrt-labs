@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cnvrt — CTA button experiment</title>
+
+<!-- Faces are base64'd inside fonts.css. An @font-face pointing at a file on
+     disk is fetched under CORS, and on file:// every local file counts as
+     cross-origin, so a plain url(../fonts/x.woff2) would silently fall back to
+     Georgia when the page is opened straight off the drive. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/cta.css">
+</head>
+
+<body>
+
+<!-- ==========================================================================
+     CTA BUTTON EXPERIMENT
+
+     The hero's background plate and nothing else, so the button can be judged
+     against the exact colours it was sampled from. See assets/js/cta-shader.js
+     for the dissection of "Screen Recording 2026-08-15 154141.mp4" that every
+     number in the material comes from.
+
+     Press T for the tuner.
+     ======================================================================= -->
+
+<section class="hero">
+
+  <div class="hero__bg">
+    <img src="assets/img/bg-frame.jpg" alt="" width="4582" height="3052">
+  </div>
+
+  <div class="hero__content">
+
+    <!-- The glass recipe is the hero's own, verbatim: squircle 10-ish at
+         smoothing 1, GLASS at refraction .8 / depth 100 / dispersion 1 /
+         frost 4. data-silk is the only addition, and it is what cta-shader.js
+         looks for. -->
+    <a class="cta glass" href="#" data-silk
+       data-squircle="12" data-smoothing="1"
+       data-glass
+       data-glass-refraction="0.8"
+       data-glass-depth="100"
+       data-glass-dispersion="1"
+       data-glass-frost="4"
+       data-glass-radius="12">
+      <canvas class="cta__shader" aria-hidden="true"></canvas>
+      <span class="glass__rim" data-squircle="12" data-smoothing="1" data-squircle-ring="1"></span>
+      <span class="cta__label">Book a call</span>
+    </a>
+
+    <!-- The material at 3.5x, on the same plate, so it can actually be judged.
+         A 145x48 button is too small to tell a good field from a lucky one.
+         Off unless the URL ends in #lab — plain :target, no JS. -->
+    <div class="lab" id="lab">
+      <a class="cta cta--lab glass" href="#lab" data-silk
+         data-squircle="40" data-smoothing="1"
+         data-glass
+         data-glass-refraction="0.8"
+         data-glass-depth="100"
+         data-glass-dispersion="1"
+         data-glass-frost="4"
+         data-glass-radius="40">
+        <canvas class="cta__shader" aria-hidden="true"></canvas>
+        <span class="glass__rim" data-squircle="40" data-smoothing="1" data-squircle-ring="1"></span>
+        <span class="cta__label">Book a call</span>
+      </a>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- squircle first: glass.js reads the resolved box, and the clip has to exist
+     before the displacement map is baked against it. -->
+<script>
+  /* ?nolabel=1 hides the CTA text so verify.py can measure the shader that sits
+     under it. Inline and first so it lands before the first paint. */
+  document.addEventListener('DOMContentLoaded', function () {
+    if (/[?&]nolabel=1/.test(location.search)) document.body.classList.add('nolabel');
+  });
+</script>
+<script src="assets/js/squircle.js"></script>
+<script src="assets/js/glass.js"></script>
+<script src="assets/js/cta-shader.js"></script>
+<script src="assets/js/cta-tuner.js"></script>
+
+</body>
+</html>

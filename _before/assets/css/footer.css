@@ -1,0 +1,598 @@
+/* ============================================================================
+   THE FOOTER — Figma `954:3008`, which is not one frame but THREE.
+
+   The wrapper is 1920x3712 and holds three 1080-tall `footer` frames stacked at
+   y 0, 1316 and 2632. They are not three sections: they are the three KEYFRAMES
+   of one panel, and `ref/faq-footer-plan.md` names them —
+
+     step 1  937:1209  the plus field and `Ship stronger. / Ship faster.`
+     step 2  937:1623  the headline goes, the HUD and the CTA arrive
+     step 3  937:320   the world rises and the footer bar reveals
+
+   So this is ONE 1080 panel on the shared stage whose contents move between the
+   three states as it travels, not three panels stacked. `footer.js` drives it
+   off `--sec2-y` the way sections 3, 4 and 5 do.
+
+   FIFTH PANEL ON THE STAGE, at 3274 + the faq's own 1013 = 4287.
+
+   Every number is frame-local out of `ref/_footer.json` and `ref/footer-hud.json`.
+   ==========================================================================*/
+
+.footer {
+  position: relative;
+  /* ---- THE PAGE ENDS HERE, AND THE HEIGHT IS SOLVED FOR IT ----------------
+     This is the last section, so the document has to stop the moment the panel
+     has landed — its bottom edge on the screen's bottom edge. At 2600 it ran
+     2739px past that, which is a third of a screen of scrolling with nothing
+     left to see, and it is what "it keeps scrolling for whatever reason" is.
+
+     Measured on the page (`FOOT.fit()` reports all four): the panel lands at
+     scroll **21005**, so at a 1080 viewport the document should be 22085 and
+     it was 24824.
+
+     Solved rather than dialled, because the target moves with the viewport.
+     The panel lands when its top reaches `vh - 1080`, the stage travels at
+     LANDED = 0.60, and `.work` is 200vh, so with K the viewport-independent
+     content:
+
+       want(vh)     = 21005 + (1080 - vh)/0.6 + vh   =  22805 - 0.6667 vh
+       document(vh) = K + 2vh + footer
+       footer(vh)   = 22805 - 0.6667vh - K - 2vh
+
+     K was 20064 and .faq gives up 500 of its own, so K = 19564 and
+
+       footer(vh) = 3241px - 2.6667 vh
+
+     which is 361px at 1080, 41px at 1200, and grows on shorter windows exactly
+     as the extra travel needs. Do NOT replace this with a number: a constant is
+     only right at one window height, and too short means the footer can never
+     finish arriving.
+
+     PLUS THE HOLD. The frame lands and then takes 200px of scroll before the
+     swap fires, and the stage is clamped through those 200 so the panel does
+     not move — see THE HOLD in footer.js. That scroll has to exist in the
+     document or there is nothing to give.
+
+     AND THE LANDING IS 21100, NOT 21005. `FOOT.fit()` extrapolates it from a
+     sample taken ~2400px earlier at an assumed exactly-0.60 slope, and that
+     drifts about 95px over the distance. Walked directly — stepping 25px and
+     taking the first scroll at which the panel's top reaches `vh - 1080` — it
+     is 21100. So the document wants 21100 + vh + 200, which is 100 more than
+     the extrapolation said: 3241 + 200 + 100. */
+  /* 3541 -> 3341. THE 200 WAS THE HOLD. The panel used to land and then take
+     200px of scroll before the swap fired, and that scroll had to exist in the
+     document or there was nothing to give. There is no swap now, so the
+     document ends where the panel lands: 3241 base + 100 for the landing being
+     21100 rather than the 21005 `FOOT.fit()` extrapolates.
+
+     Still solved rather than dialled, because the target moves with the
+     viewport — see the derivation above. `FOOT.fit()` reports the overshoot. */
+  height: calc(3341px - 266.67vh);
+  background: transparent; /* the stage's own rule: no fill, ever */
+}
+
+.footer__col {
+  position: absolute;
+  left: 0;
+  top: 4287px;             /* 3274 + the faq's 1013 — flush, as they all are */
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;        /* the sky is 3044 wide at step 1 and must be cut */
+  background: #141414;
+  --f-u: 0;                /* 0..1 across the whole three-beat run */
+}
+
+/* THE PLANET'S RISE is a TIMED beat, not a scrub. The note beside the last
+   frame gives it exactly: it starts 300ms after the swap, runs 1200ms, and
+   carries cubic-bezier(0.22, 0.58, 0.25, 0.98) — the curve is the second asset
+   pinned to the storyboard. footer.js adds `is-planet` when the clock says so
+   and the transition below does the rest. */
+.footer__col.is-planet .footer__sky {
+  transform: none;
+  transition: transform 1200ms cubic-bezier(.22, .58, .25, .98);
+}
+
+/* ---- the sky --------------------------------------------------------------
+   `sky-2-earth-curvature 1`, and it is the SAME rectangle in all three frames
+   at two different sizes: 3044.5x1717.5 at (-548.3, 458) for steps 1 and 2, and
+   2049.6x1155.7 at (-50.8, 146) at step 3. So the world does not fade in — it
+   RISES AND CLOSES IN, from big and low to smaller and higher, which is what
+   the brief means by "the world image comes in".
+
+   blendMode SCREEN in the file, so `mix-blend-mode: screen` here: the plate is
+   a photograph on black and screening it is what keeps the black transparent
+   instead of laying a dark rectangle over the panel. */
+.footer__sky {
+  position: absolute;
+  /* its STEP 3 rect is the rest state; footer.js transforms it back out to the
+     step 1 one. 2049.6x1155.7 at (-50.8, 146). */
+  left: -50.8px; top: 146px;
+  width: 2049.6px; height: 1155.7px;
+  /* 0 0, and the transform below is DERIVED from the two rects rather than
+     dialled: the element's box is the step-3 rect (2049.6x1155.7 at
+     (-50.8, 146)) and this carries it back out to the step-1 one
+     (3044.5x1717.5 at (-548.3, 458)).
+
+       scale = 3044.5 / 2049.6            = 1.4854
+       dx    = -548.3 - (-50.8)           = -497.5
+       dy    =  458   -  146              =  312
+
+     Check: 1.4854 x 1155.7 = 1716.7 against the file's 1717.5. */
+  transform-origin: 0 0;
+  transform: translate(-497.5px, 312px) scale(1.4854);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  /* will-change is at the bottom of this file, behind `is-near` */
+}
+
+/* ---- the plus field -------------------------------------------------------
+   1806x1196 at (-43, -58) and a lattice, not a tracing: 6x6 unions on a 200 x
+   170 pitch, `#D9D9D9`, the whole field at the file's own 0.40. Generated in
+   footer.js from those four numbers, the way the hero's field is.
+
+   It travels: fast on the way in, then slowing to the stage's own speed as the
+   headline lands. That is step 1's whole brief. */
+.footer__plus {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1920px; height: 1080px;
+  opacity: .40;
+  pointer-events: none;
+  /* will-change is at the bottom of this file, behind `is-near` */
+  /* footer.js publishes its scrub offset HERE rather than writing
+     `plus.style.transform`, so the evacuation at the bottom of this file can
+     COMPOSE with it — an inline transform beats any selector, and there would
+     otherwise be no way to move the field once the HUD arms. */
+  transform: translateY(var(--f-plusy, 0px));
+}
+.footer__plus path { fill: #D9D9D9; }
+
+/* ---- step 1: the headline -------------------------------------------------
+   Two lines, each `Ship` + an 80x80 pixel glyph + a word, OT Marmo Book 96/96
+   at -0.96 in #F2EAE4. The glyphs are EXPORTED (`Dumbell` and `Starship space`
+   are 80x80 instances over vectors) and come back pixel-stepped, the same icon
+   language as the faq's cloud and the chevron. */
+.footer__head {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1920px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  /* will-change is at the bottom of this file, behind `is-near` */
+}
+.footer__line {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  font: 450 96px/96px 'OT Marmo', Georgia, serif;
+  letter-spacing: -.96px;
+  color: #F2EAE4;
+  white-space: pre;
+}
+.footer__line--a { left: 557px; top: 439px; }   /* Ship [dumbell] stronger. */
+.footer__line--b { left: 774px; top: 545px; }   /* Ship [starship] faster.  */
+/* The glyph box is 80x80 and the file leaves 8px either side of it inside the
+   line, which is what puts `stronger.` at 859 against `Ship`'s 557 + 206. */
+.footer__glyph { width: 80px; height: 80px; margin: 0 8px; display: block; }
+
+/* ---- step 2: the HUD ------------------------------------------------------
+   `hud piece 1`, 1839x976 at (46, 68) — nineteen 1px rules, four 2x2 pixel dot
+   clusters and four `00./` labels. Generated in footer.js out of
+   ref/footer-hud.json, which was extracted from the node rather than typed.
+
+   The labels are MDTherm0v3Trial-Medium 8/12 in the file and the site has no
+   MD Therm; VCR OSD Mono is the mono this build already uses for every HUD
+   label and stands in. Recorded in PLAN.md with the other substitutions. */
+.footer__hud {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1920px; height: 1080px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  /* will-change is at the bottom of this file, behind `is-near` */
+}
+.footer__hud line, .footer__hud path { stroke: #fff; stroke-width: 1; }
+.footer__hud rect.dot { fill: #D9D9D9; }
+.footer__hud text {
+  fill: #fff; fill-opacity: .70;
+  font: 400 8px/12px 'VCR OSD Mono', monospace;
+  letter-spacing: .72px;
+}
+
+/* ---- step 2: the CTA ------------------------------------------------------
+   105x29 at (908, 511), radius 7 at `cornerSmoothing: 1.0` — a SQUIRCLE, so
+   clip-path and not border-radius — carrying the file's GLASS material. Both
+   are the site's own machinery: squircle.js reads `data-squircle`, glass.js
+   reads `data-glass-*`. Text is NeueMontreal-Bold 16/12.8 at 0.32. */
+.footer__cta {
+  position: absolute;
+  /* 311/159, not 908/511: the button is now a CHILD of `.footer__zone`, which
+     sits at (597, 352). 908-597 and 511-352. It had to move inside the zone —
+     as a sibling it fires `pointerleave` on the zone the moment the cursor
+     crosses onto it, collapsing the HUD exactly as you go to click. */
+  left: 311px; top: 159px;
+  width: 105px; height: 29px;
+  display: grid;
+  place-items: center;
+  /* NOT A GREY BOX. Cropped out of Figma's own render the pill is darker than
+     the panel around it with a light hairline along its top and bottom edges —
+     that is the GLASS material's rim, and a flat 10% white fill reads as a
+     rectangle sitting on top of the artwork instead. */
+  background: rgba(255, 255, 255, .04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28),
+              inset 0 -1px 0 rgba(255, 255, 255, .14);
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  /* will-change is at the bottom of this file, behind `is-near` */
+}
+.footer__cta span {
+  font: 700 16px/12.8px 'Neue Montreal', sans-serif;
+  /* the site has no Neue Montreal Bold; do not let Chrome fake one */
+  font-synthesis-weight: none;
+  font-synthesis: none;
+  letter-spacing: .32px;
+  color: #fff;
+}
+
+/* ---- step 3: the bar ------------------------------------------------------
+   y 833..1016 in the file, plus `Line 284` — 1996 wide at (-53, 796), so it
+   runs off both edges of the frame on purpose. */
+.footer__bar { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+               pointer-events: none; }
+.footer__bar > * { pointer-events: auto; }
+.footer__rule {
+  position: absolute; left: -53px; top: 796px; width: 1996px; height: 1px;
+  background: rgba(255, 255, 255, .20);
+  transform: scaleX(0); transform-origin: 50% 50%;
+}
+.footer__col.is-bar .footer__rule {
+  transform: scaleX(1);
+  transition: transform 1100ms cubic-bezier(.22, 1, .36, 1);
+}
+
+/* THE LABEL IS 50%, THE CONTENT IS NOT, and it cannot be done with `opacity`
+   on the block: a child cannot exceed its parent's composited alpha, so the
+   links inside would be capped at 50% too. The 50% goes on the colour. */
+.footer__meta { position: absolute; font: 400 14px/16.8px 'VCR OSD Mono', monospace;
+                letter-spacing: .84px; color: rgba(255,255,255,.50); margin: 0; }
+/* THE HEIGHTS ARE LOAD-BEARING, and not for layout. Each of these blocks is a
+   TRFB reveal target, and the reveal bakes its mask from the target's own
+   box — so an absolutely-positioned child that sticks out below an auto-height
+   parent falls OUTSIDE the mask and is hidden outright. That is what happened:
+   at the bottom of the page the two labels were up and the three jump links
+   and the email under them were simply not there. The file's own frames are
+   106x79 and 206x41, which is exactly what covers them. */
+.footer__jump  { left: 20px;   top: 833px; width: 106px; height: 79px; }
+.footer__reach { left: 493px;  top: 833px; width: 206px; height: 41px; }
+.footer__addr  { left: 1678px; top: 836px; width: 206px; white-space: pre-line; }
+.footer__legal { left: 1200px; top: 861px; width: 206px; }
+
+/* the links under each label are full strength, 14/14 and tighter tracked */
+.footer__links { position: absolute; margin: 0; padding: 0; list-style: none;
+                 font: 400 14px/19px 'VCR OSD Mono', monospace; letter-spacing: .14px;
+                 color: #fff; }
+.footer__links a { color: inherit; text-decoration: none; }
+.footer__links a:hover .bx { color: #F2EAE4; }
+.footer__links .bx { display: inline-block; width: 28px; }
+.footer__jump .footer__links { left: 0; top: 27px; }
+
+.footer__mail { position: absolute; left: 0; top: 27px;
+                font: 400 14px/14px 'VCR OSD Mono', monospace; letter-spacing: .42px;
+                color: #fff; text-decoration: none; }
+.footer__social { position: absolute; left: 1200px; top: 833px;
+                  width: 38px; height: 14px; display: block; }
+
+/* `Break the internet with your next website.` — OT Scholar 40/40 at -0.8, and
+   the last word is NOT solid: the file fills it white at 16% and puts a 1px
+   white 50% stroke on it, i.e. an outlined word. */
+.footer__closer {
+  position: absolute; left: 597px; top: 976px; margin: 0;
+  font: 350 40px/40px 'OT Scholar', Georgia, serif;
+  letter-spacing: -.8px; color: #fff; white-space: pre;
+}
+.footer__closer em {
+  font-style: inherit;
+  color: rgba(255, 255, 255, .16);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, .50);
+}
+
+/* ---- THE SWAP -------------------------------------------------------------
+   EVERY NUMBER HERE IS THE STORYBOARD'S, not a guess. `962:5051` lays the beats
+   out left to right as five 1920x1080 frames with the brief written between
+   them, and two of those frames are the swap's own endpoints:
+
+     962:3647   headline at 96px (scale 1), HUD 2503x1328, CTA 143.7x38.8
+     962:4022   headline at 59px,           HUD 1839x976,  CTA 105x29
+
+   So the headline and the HUD cross in opposite directions and BOTH are on
+   screen while it happens — the headline does not blur out and then the HUD
+   arrive; they swap. The numbers fall out of the two frames:
+
+     headline  96 -> 59       = 0.6185
+     HUD       1839 -> 2503   = 1.361 coming in
+     CTA       105 -> 143.7   = 1.369 coming in
+
+   And the headline's scale is about a POINT, not its own box. Solving both
+   lines' centres between the two frames gives (958.6, 540.0) from either one
+   independently — the panel's own centre. The HUD's 1.361 is about its own
+   centre, (965.5, 556), which is what the two rects say when you compare them.
+
+   The curve and the duration are the asset pinned next to the note:
+   600ms at cubic-bezier(0, 0.91, 0, 0.97). It is nearly a step — instant
+   departure, long settle — which is the "quick swap" the brief asks for. */
+.footer__head, .footer__hud, .footer__cta {
+  transition: opacity 600ms cubic-bezier(0, .91, 0, .97),
+              transform 600ms cubic-bezier(0, .91, 0, .97);
+}
+.footer__bar { transition: opacity 420ms ease; }
+
+/* EVERY TRANSITION OFF, for the two frames it takes to stamp the final state on
+   at load. See settle() in footer.js. */
+.footer__col.is-instant, .footer__col.is-instant * { transition: none !important; }
+
+/* beat 1 — the headline is the only thing up */
+.footer__head { transform-origin: 958.6px 540px; }
+.footer__hud  { transform-origin: 965.5px 556px; transform: scale(1.361); opacity: 0; }
+.footer__cta  { transform: scale(1.369); opacity: 0; }
+.footer__bar  { opacity: 0; }
+
+/* beat 2 — they cross */
+.footer__col.is-swap .footer__head { transform: scale(.6185); opacity: 0; }
+.footer__col.is-swap .footer__hud  { transform: scale(1); opacity: 1; }
+.footer__col.is-swap .footer__cta  { transform: scale(1); opacity: 1; }
+
+/* beat 3 — the bar, 750ms into the planet's rise */
+.footer__col.is-bar .footer__bar { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .footer__head, .footer__hud, .footer__cta, .footer__bar, .footer__rule,
+  .footer__sky, .footer__plus { transition-duration: 1ms !important; }
+}
+
+
+/* ============================================================================
+   THE HOVER STATE — the starfield warp. Figma `963:5052`, behaviour out of
+   demon.md §4.1-4.9, and the whole of it written up in ref/starfield-plan.md.
+
+   `963:5497` is a frame filled red at 10% named `hover state 1 star trigger
+   area`: 726 x 351 at (597, 352). It is an annotation, not an element — the
+   designer marking a hit box — and its centre (960, 527.5) is the reticle's own
+   centre (960, 527) to the half pixel.
+
+   Entering it arms the instrument: the starfield arrives and becomes the
+   ground, the flat HUD hands over to the lens, and everything else leaves.
+   Hovering the CTA inside it kicks the field to hyperwarp.
+   ==========================================================================*/
+
+/* demon.md's evacuation is written in two easing tokens this build does not
+   have. Declared on the panel rather than at :root — nothing else here wants
+   them, and a root token is a promise to the whole page. */
+.footer__col {
+  --ease: cubic-bezier(.22, .61, .36, 1);    /* opacity and filter */
+  --expo: cubic-bezier(.16, 1,   .3,  1);    /* transform */
+}
+
+/* ---- the two viewport layers ----------------------------------------------
+   ABSOLUTE, NOT FIXED, and the reason is the one work.css:409 already records:
+   the stage carries a transform, and a fixed descendant of a transformed
+   element resolves against THAT element rather than the viewport, so `fixed`
+   would ride the stage. Negating the stage's own translate pins these to the
+   viewport in pure CSS.
+
+   And they are never clipped, on any window, which is not luck. The stage is
+   `height: 5367px` — the last panel's top plus its height, 4287 + 1080 — and at
+   the landed state `--sec2-y` is `(vh - 1080) - 4287`, so
+
+       top + height  =  -((vh - 1080) - 4287) + vh  =  5367
+
+   exactly, at 900, 1080 and 1200 alike. The box ends flush on the stage's own
+   bottom edge whatever the window does.
+
+   `width: 100%` and not `100vw`: the stage carries
+   `min-width: calc(var(--content-w) + 80px)` = 1680, so on a narrower window
+   the document is 1680 wide and scrolls sideways. 100vw would be the viewport
+   and leave a starless strip at the right of that scroll; 100% is the frame. */
+.ftr-layer {
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--sec2-y, 0px));
+  width: 100%;
+  height: 100vh;
+  display: block;
+  pointer-events: none;
+}
+
+/* THE GROUND. The canvas carries a flat #141414 under its own drawing buffer,
+   because demon.md's field is opaque and IS the ground, and the end state here
+   is that same picture — additive stars on #141414.
+
+   The panel hands its background over on the SAME class in the SAME frame. Two
+   identical colours swapping instantly is invisible; cross-fading them would
+   let the page behind show through the middle of the transition, since two 50%
+   layers of one colour compose to 75% and not to 100%.
+
+   `ftr-stars` and not `ftr-hud`: ftrstars.js owns this one, because it has to
+   OUTLIVE the pointer — the field is still easing out for 0.40s after the
+   cursor has left, and hiding the ground with the cursor would cut it off. */
+#ftrStars { background: #141414; visibility: hidden; }
+/* The lens gets the same treatment, and for the same reason: an unhidden
+   full-viewport canvas is a composited layer for the entire 22000px document
+   even with nothing drawn in it. ftrlens.js raises this itself on wake and drops
+   it when the loop tears down, so it outlives the pointer by the lens's own
+   0.40s fall rather than being cut off mid-relax. */
+#ftrLens  { visibility: hidden; }
+html.ftr-stars #ftrStars    { visibility: visible; }
+html.ftr-stars .footer__col { background-color: transparent; }
+
+/* ---- the trigger zone -----------------------------------------------------
+   Draws nothing; it is a hit box, and the CTA is its child. */
+.footer__zone {
+  position: absolute;
+  left: 597px; top: 352px;
+  width: 726px; height: 351px;
+  pointer-events: none;
+}
+/* ARMED ON THE LAST BEAT ONLY, so sweeping the cursor through the section on
+   the way down cannot fire it half-arrived. footer.js holds the same gate in JS
+   (`HUD.live`); this is the half that costs nothing to enforce. */
+.footer__col.is-bar .footer__zone { pointer-events: auto; }
+.footer__zone > * { pointer-events: auto; }
+
+/* ---- the flat HUD hands over to the lens ----------------------------------
+   OPACITY ONLY. The lens measures this element's rect to place its plate, so
+   the box has to stay exactly where it is — a transform here would drag the
+   projection off its own geometry. Coming back it takes the base 600ms swap
+   transition, which is the same relax the rest of the state takes. */
+html.ftr-hud .footer__col.is-swap .footer__hud {
+  opacity: 0;
+  transition: opacity .26s var(--ease);
+}
+
+/* ---- the clearing ---------------------------------------------------------
+   Everything but the instrument leaves, and each piece along the axis it sits
+   on, so the screen reads as being CLEARED BY the HUD rather than as a set of
+   elements fading out together. demon.md §4.8: its `--u` is
+   min(1px, 100vw/1920) and this panel is design-space 1:1, so u is 1px and the
+   distances transfer unchanged — 34 / 46 / 26, blur 4, stagger 0 / .03 / .06.
+
+   SCOPED TO `.is-bar`. These transitions must not exist while the panel is
+   still arriving: the plus field is scrubbed per frame on the way in, and a
+   620ms transition on its transform would make it lag the entire approach. By
+   is-bar every one of these is at rest. */
+.footer__col.is-bar .footer__jump,
+.footer__col.is-bar .footer__reach,
+.footer__col.is-bar .footer__social,
+.footer__col.is-bar .footer__legal,
+.footer__col.is-bar .footer__addr,
+.footer__col.is-bar .footer__closer {
+  /* settling back is slower than leaving, and delayed: a HUD snaps to alert
+     and relaxes out of it */
+  transition: opacity .34s var(--ease) .12s,
+              transform .62s var(--expo) .12s,
+              filter .34s var(--ease) .12s;
+}
+
+html.ftr-hud .footer__col.is-bar .footer__jump,
+html.ftr-hud .footer__col.is-bar .footer__reach,
+html.ftr-hud .footer__col.is-bar .footer__social,
+html.ftr-hud .footer__col.is-bar .footer__legal,
+html.ftr-hud .footer__col.is-bar .footer__addr,
+html.ftr-hud .footer__col.is-bar .footer__closer {
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity .26s var(--ease) 0s,
+              transform .44s var(--expo) 0s,
+              filter .26s var(--ease) 0s;
+}
+
+/* the bottom block SINKS, peeled left to right */
+html.ftr-hud .footer__col.is-bar .footer__jump,
+html.ftr-hud .footer__col.is-bar .footer__reach  { transform: translateY(34px); }
+html.ftr-hud .footer__col.is-bar .footer__social,
+html.ftr-hud .footer__col.is-bar .footer__legal  { transform: translateY(34px);
+                                                   transition-delay: .03s; }
+html.ftr-hud .footer__col.is-bar .footer__addr   { transform: translateY(26px);
+                                                   transition-delay: .06s; }
+html.ftr-hud .footer__col.is-bar .footer__closer { transform: translateY(46px);
+                                                   transition-delay: .06s; }
+/* THE FIELD GOES WITH THEM, composed on top of its own scrub offset — and its
+   transition is scoped to `ftr-stars`, NOT to `.is-bar` like the rest.
+
+   This one is scrubbed. `field(u)` writes `--f-plusy` every frame, and `.is-bar`
+   is not dropped until `rewind()` at `top >= vh` — so on the way back OUT the
+   scrub runs 0 -> 300px with a 620ms eased transition still attached, and the
+   field smears a third of a second behind the scroll. Inbound that never showed,
+   because is-bar only exists once the field has already come to rest.
+
+   `ftr-stars` is on for exactly the window the evacuation needs — it is raised
+   on wake and outlives the pointer by the field's own 0.40s fall, which covers
+   the 740ms return — and it is gone long before the scrub can see it. */
+html.ftr-stars .footer__col.is-bar .footer__plus {
+  transition: opacity .34s var(--ease) .12s,
+              transform .62s var(--expo) .12s,
+              filter .34s var(--ease) .12s;
+}
+html.ftr-hud .footer__col.is-bar .footer__plus {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(calc(var(--f-plusy, 0px) + 58px));
+  transition: opacity .26s var(--ease) .03s,
+              transform .44s var(--expo) .03s,
+              filter .26s var(--ease) .03s;
+}
+
+/* nothing under there is clickable or tabbable once it has gone */
+html.ftr-hud .footer__col.is-bar .footer__bar { pointer-events: none; }
+
+/* the rule closes the way it opened */
+html.ftr-hud .footer__col.is-bar .footer__rule {
+  transform: scaleX(0);
+  transition: transform .44s var(--expo);
+}
+
+/* THE WORLD LEAVES THE WAY IT CAME. The sky's entrance is documented above as
+   "it RISES AND CLOSES IN, from big and low to smaller and higher", and its
+   step-1 rect is already written down as `translate(-497.5px, 312px)
+   scale(1.4854)`. So the exit is that transform again — down 312 and back out
+   to 3044 wide — derived rather than dialled, and it reads as the planet
+   sinking away rather than as an image being switched off.
+
+   .62s and not the type's .44s: this is a 2050px plate and the beat that
+   brought it in is 1200ms. Whipping it out in 440 reads cheap. */
+html.ftr-hud .footer__col.is-planet .footer__sky {
+  transform: translate(-497.5px, 312px) scale(1.4854);
+  opacity: 0;
+  filter: blur(4px);
+  transition: transform .62s var(--expo),
+              opacity .44s var(--ease),
+              filter .44s var(--ease);
+}
+
+
+/* ==========================================================================
+   PROMOTION, AND ONLY WHILE IT IS WORTH HOLDING
+
+   These five carry the whole footer sequence and every one of them genuinely
+   needs its own layer while the sequence runs: `will-change` on a thing that
+   is moving is load-bearing here, and taking it off globally measured 29 ms
+   WORSE (PICKUPFROMHERE.md §4, "do NOT fix these"). The cost is not the
+   promotion, it is WHEN. Declared on the resting rule, the layer exists from
+   first paint — so the census at scroll 6000, thirteen thousand pixels before
+   the footer, reads:
+
+       img.footer__sky    2050x1156   9.0 MB
+       svg.footer__plus   1920x1080   7.9 MB
+       div.footer__bar    1920x1080   7.9 MB   (overlap, not its own rule)
+       svg.footer__hud    1920x1080   7.9 MB
+                                     -------
+                                      32.7 MB of composited layer, held
+                                      through the whole of section 3
+
+   On a shared-memory GPU that is 32.7 MB competing with the compositor's own
+   tiles for the entire work pin, which is the longest and heaviest band on the
+   page. `is-near` is footer.js's own `top` turned into a class with 1.5
+   viewports of lead.
+
+   THE LEAD IS THE POINT, and it is why this is a class off a number footer.js
+   already has rather than an IntersectionObserver. Promoting on the frame the
+   motion starts is worse than not promoting at all: the layer has to be
+   rasterised from scratch on exactly the frame that can least afford it.
+   Arriving 1.5 viewports early, the raster happens while nothing is moving.
+
+   And it de-promotes LATER than it promotes — 3.5 viewports out against 2.5
+   in — because dropping a layer from something that is still moving is the
+   expensive direction, and a scroll that idles on the boundary would otherwise
+   build and discard 32.7 MB on alternate frames. footer.js owns the
+   hysteresis; this file only reads the class.
+   ========================================================================== */
+.footer__col.is-near .footer__sky,
+.footer__col.is-near .footer__plus { will-change: transform; }
+
+.footer__col.is-near .footer__head,
+.footer__col.is-near .footer__hud,
+.footer__col.is-near .footer__cta  { will-change: transform, filter, opacity; }
+
+/* No lens, no field, no warp. The flat HUD is the whole instrument. */
+@media (prefers-reduced-motion: reduce) {
+  .ftr-layer { display: none; }
+}

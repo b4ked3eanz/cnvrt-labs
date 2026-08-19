@@ -1,0 +1,1707 @@
+{
+ "harness": "tools/perf.mjs",
+ "url": "http://127.0.0.1:8811/",
+ "viewport": "1440x900",
+ "mode": "sections",
+ "stacks": true,
+ "step": 24,
+ "tickMs": 16,
+ "startedAt": "2026-08-18T14:29:14.921Z",
+ "windows": [
+  {
+   "name": "section:offerings-sec2",
+   "wallMs": 1513,
+   "y": {
+    "first": 1217,
+    "last": 3017,
+    "min": 1217,
+    "max": 3017,
+    "moved": 1800
+   },
+   "frames": 21,
+   "avg": 66.48,
+   "p50": 55.6,
+   "p95": 194.4,
+   "p99": 222.4,
+   "worst": 222.4,
+   "fps": 15,
+   "over16": 19,
+   "over16pct": 90,
+   "over50": 11,
+   "layoutReads": 197,
+   "rafRegistrations": 100,
+   "topSites": [
+    [
+     "getComputedStyle  assets/js/faq.js:269",
+     41
+    ],
+    [
+     "getComputedStyle  assets/js/footer.js:143",
+     41
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:1611",
+     21
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:988",
+     21
+    ],
+    [
+     "getComputedStyle  assets/js/studio.js:366",
+     21
+    ],
+    [
+     "getBoundingClientRect  assets/js/offerings.js:500",
+     20
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:1864",
+     20
+    ],
+    [
+     "clientWidth  assets/js/shader.js:1187",
+     3
+    ],
+    [
+     "clientHeight  assets/js/shader.js:1188",
+     3
+    ],
+    [
+     "clientWidth  assets/js/shader.js:1235",
+     3
+    ],
+    [
+     "getBoundingClientRect  assets/js/textreveal.js:484",
+     2
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:2007",
+     1
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "assets/js/scroll.js:47",
+     "calls": 20,
+     "ms": 204.1,
+     "max": 13.3
+    },
+    {
+     "site": "assets/js/scroll.js:55",
+     "calls": 1,
+     "ms": 10,
+     "max": 10
+    },
+    {
+     "site": "assets/js/shader.js:1378",
+     "calls": 3,
+     "ms": 2.2,
+     "max": 1.6
+    },
+    {
+     "site": "assets/js/textreveal.js:444",
+     "calls": 30,
+     "ms": 2,
+     "max": 0.2
+    },
+    {
+     "site": "assets/js/prwave.js:292",
+     "calls": 22,
+     "ms": 0.8,
+     "max": 0.1
+    },
+    {
+     "site": "assets/js/pxenv.js:284",
+     "calls": 22,
+     "ms": 0.7,
+     "max": 0.1
+    },
+    {
+     "site": "assets/js/textreveal.js:449",
+     "calls": 1,
+     "ms": 0,
+     "max": 0
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 344,
+     "ms": 69.3,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.10000000894069672,
+      "assets/js/scroll.js:47": 10.799999997019768
+     },
+     "y": 1673
+    },
+    {
+     "at": 407,
+     "ms": 62.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.09999999403953552,
+      "assets/js/scroll.js:47": 9.799999997019768
+     },
+     "y": 1769
+    },
+    {
+     "at": 462,
+     "ms": 55.6,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.09999999403953552,
+      "assets/js/scroll.js:47": 10.100000008940697
+     },
+     "y": 1841
+    },
+    {
+     "at": 525,
+     "ms": 62.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0.10000000894069672,
+      "assets/js/textreveal.js:444": 0,
+      "assets/js/scroll.js:47": 9
+     },
+     "y": 1937
+    },
+    {
+     "at": 601,
+     "ms": 76.4,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.10000000894069672,
+      "assets/js/scroll.js:47": 9.599999994039536
+     },
+     "y": 2057
+    },
+    {
+     "at": 664,
+     "ms": 62.4,
+     "reads": 10,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:2007": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.10000000894069672,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.09999999403953552,
+      "assets/js/scroll.js:47": 11
+     },
+     "y": 2153
+    },
+    {
+     "at": 733,
+     "ms": 69.5,
+     "reads": 11,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/textreveal.js:484": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.09999999403953552,
+      "assets/js/textreveal.js:449": 0,
+      "assets/js/scroll.js:47": 9.300000011920929
+     },
+     "y": 2249
+    },
+    {
+     "at": 948,
+     "ms": 194.4,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.10000000894069672,
+      "assets/js/prwave.js:292": 0.09999999403953552,
+      "assets/js/textreveal.js:444": 0.10000000894069672,
+      "assets/js/scroll.js:47": 8.699999988079071
+     },
+     "y": 2561
+    },
+    {
+     "at": 1073,
+     "ms": 125.1,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.10000000894069672,
+      "assets/js/scroll.js:47": 8.700000002980232
+     },
+     "y": 2729
+    },
+    {
+     "at": 1157,
+     "ms": 83.3,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.10000000894069672,
+      "assets/js/scroll.js:47": 8
+     },
+     "y": 2873
+    },
+    {
+     "at": 1407,
+     "ms": 222.4,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0.10000000894069672,
+      "assets/js/textreveal.js:444": 0.09999999403953552,
+      "assets/js/scroll.js:47": 10.600000008940697
+     },
+     "y": 3017
+    }
+   ],
+   "longtasks": [],
+   "stacksOn": true,
+   "engine": {
+    "LayoutCount": 34,
+    "RecalcStyleCount": 68,
+    "RecalcStyleDuration": 0.204,
+    "LayoutDuration": 0.003,
+    "ScriptDuration": 0.032,
+    "TaskDuration": 0.309,
+    "ThreadTime": 0.304,
+    "ProcessTime": 0.455,
+    "JSHeapUsedSize": 4581876,
+    "Nodes": 63,
+    "LayoutObjects": 0,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 66.48,
+    "mainThreadTask": 14.71,
+    "recalcStyle": 9.71,
+    "layout": 0.14,
+    "script": 1.52,
+    "rafCallbacks": 10.47,
+    "notMainThread": 51.77
+   },
+   "layoutsPerFrame": 1.6,
+   "readsPerFrame": 9.4,
+   "range": {
+    "from": 1217,
+    "to": 3017,
+    "px": 1800
+   },
+   "yEnd": 3017,
+   "layers": {
+    "nodes": 1103,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0.7) 0px 0px 6px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(135.5px)",
+     "g-near :: blur(10.5px)",
+     "g-soft :: blur(17px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 1217,
+     "got": 1217,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 1217,
+     "got": 1217,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:work-pin",
+   "wallMs": 4601,
+   "y": {
+    "first": 3041,
+    "last": 9137,
+    "min": 3041,
+    "max": 9137,
+    "moved": 6096
+   },
+   "frames": 106,
+   "avg": 42.65,
+   "p50": 34.8,
+   "p95": 97.2,
+   "p99": 111.1,
+   "worst": 118.1,
+   "fps": 23.4,
+   "over16": 106,
+   "over16pct": 100,
+   "over50": 14,
+   "layoutReads": 3735,
+   "rafRegistrations": 1017,
+   "topSites": [
+    [
+     "getBoundingClientRect  assets/js/work.js:473",
+     2632
+    ],
+    [
+     "getComputedStyle  assets/js/faq.js:269",
+     210
+    ],
+    [
+     "getComputedStyle  assets/js/footer.js:143",
+     210
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:1611",
+     107
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:988",
+     107
+    ],
+    [
+     "getComputedStyle  assets/js/studio.js:366",
+     107
+    ],
+    [
+     "getBoundingClientRect  assets/js/offerings.js:500",
+     103
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:1864",
+     103
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:541",
+     46
+    ],
+    [
+     "Range.getBoundingClientRect  assets/js/work.js:524",
+     40
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:564",
+     30
+    ],
+    [
+     "getComputedStyle  assets/js/work.js:467",
+     30
+    ],
+    [
+     "getComputedStyle  assets/js/work.js:619",
+     5
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:561",
+     5
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "assets/js/scroll.js:47",
+     "calls": 106,
+     "ms": 791.7,
+     "max": 46.7
+    },
+    {
+     "site": "assets/js/work.js:492",
+     "calls": 584,
+     "ms": 13.9,
+     "max": 0.2
+    },
+    {
+     "site": "assets/js/scroll.js:55",
+     "calls": 1,
+     "ms": 10,
+     "max": 10
+    },
+    {
+     "site": "assets/js/textreveal.js:444",
+     "calls": 107,
+     "ms": 8.8,
+     "max": 0.3
+    },
+    {
+     "site": "assets/js/pxenv.js:284",
+     "calls": 107,
+     "ms": 3.6,
+     "max": 0.3
+    },
+    {
+     "site": "assets/js/prwave.js:292",
+     "calls": 107,
+     "ms": 3.2,
+     "max": 0.2
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 1138,
+     "ms": 111.1,
+     "reads": 294,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/work.js:467": 3,
+      "getBoundingClientRect  assets/js/work.js:473": 281,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0.10000000894069672,
+      "assets/js/textreveal.js:444": 0.19999998807907104,
+      "assets/js/work.js:492": 0.20000000298023224,
+      "assets/js/scroll.js:47": 46.70000000298023
+     },
+     "y": 4577
+    },
+    {
+     "at": 1402,
+     "ms": 104.2,
+     "reads": 10,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0,
+      "assets/js/work.js:492": 0.29999999701976776,
+      "assets/js/scroll.js:47": 3.7000000029802322
+     },
+     "y": 4937
+    },
+    {
+     "at": 1485,
+     "ms": 83.3,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.10000000894069672,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.19999998807907104,
+      "assets/js/work.js:492": 0.20000000298023224,
+      "assets/js/scroll.js:47": 7.5999999940395355
+     },
+     "y": 5057
+    },
+    {
+     "at": 1847,
+     "ms": 55.6,
+     "reads": 224,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/work.js:467": 2,
+      "getBoundingClientRect  assets/js/work.js:473": 212,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0.09999999403953552,
+      "assets/js/textreveal.js:444": 0,
+      "assets/js/work.js:492": 0.09999999403953552,
+      "assets/js/scroll.js:47": 24.80000001192093
+     },
+     "y": 5609
+    },
+    {
+     "at": 2131,
+     "ms": 90.2,
+     "reads": 10,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.20000000298023224,
+      "assets/js/work.js:492": 0.19999998807907104,
+      "assets/js/scroll.js:47": 5.399999991059303
+     },
+     "y": 6017
+    },
+    {
+     "at": 2194,
+     "ms": 62.5,
+     "reads": 10,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.10000000894069672,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.20000000298023224,
+      "assets/js/work.js:492": 0.09999999403953552,
+      "assets/js/scroll.js:47": 4.9000000059604645
+     },
+     "y": 6089
+    },
+    {
+     "at": 2895,
+     "ms": 97.2,
+     "reads": 10,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.09999999403953552,
+      "assets/js/work.js:492": 0.30000001192092896,
+      "assets/js/scroll.js:47": 4.899999991059303
+     },
+     "y": 7097
+    },
+    {
+     "at": 2958,
+     "ms": 62.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0.10000000894069672,
+      "assets/js/textreveal.js:444": 0.09999999403953552,
+      "assets/js/work.js:492": 0.09999999403953552,
+      "assets/js/scroll.js:47": 6.800000011920929
+     },
+     "y": 7193
+    },
+    {
+     "at": 3360,
+     "ms": 62.4,
+     "reads": 365,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/work.js:467": 4,
+      "getBoundingClientRect  assets/js/work.js:473": 351,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/textreveal.js:444": 0.09999999403953552,
+      "assets/js/work.js:492": 0.10000000894069672,
+      "assets/js/scroll.js:47": 41.70000000298023
+     },
+     "y": 7769
+    },
+    {
+     "at": 3506,
+     "ms": 55.4,
+     "reads": 10,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/work.js:492": 0.4000000059604645,
+      "assets/js/scroll.js:47": 5.9000000059604645
+     },
+     "y": 7961
+    },
+    {
+     "at": 3687,
+     "ms": 97.3,
+     "reads": 10,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/work.js:492": 0.30000001192092896,
+      "assets/js/scroll.js:47": 5.399999991059303
+     },
+     "y": 8249
+    },
+    {
+     "at": 3749,
+     "ms": 62.6,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/work.js:492": 0.20000000298023224,
+      "assets/js/scroll.js:47": 7
+     },
+     "y": 8345
+    },
+    {
+     "at": 4437,
+     "ms": 118.1,
+     "reads": 10,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/work.js:492": 0.29999999701976776,
+      "assets/js/scroll.js:47": 6.299999997019768
+     },
+     "y": 9137
+    },
+    {
+     "at": 4548,
+     "ms": 111.1,
+     "reads": 6,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getBoundingClientRect  assets/js/work.js:541": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 1,
+      "getComputedStyle  assets/js/footer.js:143": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0.10000000894069672,
+      "assets/js/work.js:492": 0.20000000298023224,
+      "assets/js/scroll.js:47": 7.5999999940395355
+     },
+     "y": 9137
+    }
+   ],
+   "longtasks": [
+    {
+     "start": 13577,
+     "dur": 50,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    }
+   ],
+   "stacksOn": true,
+   "engine": {
+    "LayoutCount": 2818,
+    "RecalcStyleCount": 3024,
+    "RecalcStyleDuration": 0.432,
+    "LayoutDuration": 0.175,
+    "ScriptDuration": 0.763,
+    "TaskDuration": 1.814,
+    "ThreadTime": 1.344,
+    "ProcessTime": 3.395,
+    "JSHeapUsedSize": 3692864,
+    "Nodes": -131,
+    "LayoutObjects": 10,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 42.65,
+    "mainThreadTask": 17.11,
+    "recalcStyle": 4.08,
+    "layout": 1.65,
+    "script": 7.2,
+    "rafCallbacks": 7.84,
+    "notMainThread": 25.54
+   },
+   "layoutsPerFrame": 26.6,
+   "readsPerFrame": 35.2,
+   "range": {
+    "from": 3017,
+    "to": 9137,
+    "px": 6120
+   },
+   "yEnd": 9137,
+   "layers": {
+    "nodes": 1103,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0.004) 0px 0px 0.0264296px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(135.5px)",
+     "g-near :: blur(10.5px)",
+     "g-soft :: blur(17px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 3017,
+     "got": 3017,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 3017,
+     "got": 3017,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "section:pricing-turn",
+   "wallMs": 3170,
+   "y": {
+    "first": 10037,
+    "last": 14087,
+    "min": 10037,
+    "max": 14087,
+    "moved": 4050
+   },
+   "frames": 64,
+   "avg": 49.37,
+   "p50": 41.7,
+   "p95": 104.1,
+   "p99": 222.3,
+   "worst": 222.3,
+   "fps": 20.3,
+   "over16": 52,
+   "over16pct": 81,
+   "over50": 21,
+   "layoutReads": 514,
+   "rafRegistrations": 193,
+   "topSites": [
+    [
+     "getComputedStyle  assets/js/faq.js:269",
+     113
+    ],
+    [
+     "getComputedStyle  assets/js/footer.js:143",
+     113
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:1611",
+     62
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:988",
+     62
+    ],
+    [
+     "getComputedStyle  assets/js/studio.js:366",
+     62
+    ],
+    [
+     "getBoundingClientRect  assets/js/offerings.js:500",
+     51
+    ],
+    [
+     "getBoundingClientRect  assets/js/work.js:1864",
+     51
+    ]
+   ],
+   "rafCost": [
+    {
+     "site": "assets/js/prwave.js:292",
+     "calls": 65,
+     "ms": 260.9,
+     "max": 218.2
+    },
+    {
+     "site": "assets/js/scroll.js:47",
+     "calls": 61,
+     "ms": 89.4,
+     "max": 5
+    },
+    {
+     "site": "assets/js/scroll.js:55",
+     "calls": 1,
+     "ms": 4.6,
+     "max": 4.6
+    },
+    {
+     "site": "assets/js/pxenv.js:284",
+     "calls": 65,
+     "ms": 3,
+     "max": 0.2
+    }
+   ],
+   "listeners": {},
+   "slowFrames": [
+    {
+     "at": 114,
+     "ms": 76.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0.20000000298023224,
+      "assets/js/scroll.js:47": 0.29999999701976776
+     },
+     "y": 10205
+    },
+    {
+     "at": 260,
+     "ms": 90.3,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 2.7999999970197678
+     },
+     "y": 10421
+    },
+    {
+     "at": 371,
+     "ms": 111.1,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3.0999999940395355
+     },
+     "y": 10589
+    },
+    {
+     "at": 475,
+     "ms": 104.1,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0.09999999403953552,
+      "assets/js/scroll.js:47": 3.7000000029802322
+     },
+     "y": 10733
+    },
+    {
+     "at": 545,
+     "ms": 69.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3.5
+     },
+     "y": 10829
+    },
+    {
+     "at": 614,
+     "ms": 69.4,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 2.7999999970197678
+     },
+     "y": 10949
+    },
+    {
+     "at": 684,
+     "ms": 69.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3
+     },
+     "y": 11045
+    },
+    {
+     "at": 746,
+     "ms": 62.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 2.8999999910593033
+     },
+     "y": 11141
+    },
+    {
+     "at": 816,
+     "ms": 69.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 2.9000000059604645
+     },
+     "y": 11237
+    },
+    {
+     "at": 885,
+     "ms": 69.4,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3.4000000059604645
+     },
+     "y": 11357
+    },
+    {
+     "at": 962,
+     "ms": 76.4,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 2.7000000029802322
+     },
+     "y": 11453
+    },
+    {
+     "at": 1031,
+     "ms": 69.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3.4000000059604645
+     },
+     "y": 11573
+    },
+    {
+     "at": 1114,
+     "ms": 83.2,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 5
+     },
+     "y": 11693
+    },
+    {
+     "at": 1198,
+     "ms": 83.4,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3.5
+     },
+     "y": 11813
+    },
+    {
+     "at": 1288,
+     "ms": 90.2,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.09999999403953552,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3.7000000029802322
+     },
+     "y": 11957
+    },
+    {
+     "at": 1371,
+     "ms": 83.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0.09999999403953552,
+      "assets/js/scroll.js:47": 3.2999999970197678
+     },
+     "y": 12077
+    },
+    {
+     "at": 1462,
+     "ms": 90.1,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3.2999999970197678
+     },
+     "y": 12221
+    },
+    {
+     "at": 1538,
+     "ms": 76.5,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3.199999988079071
+     },
+     "y": 12341
+    },
+    {
+     "at": 1607,
+     "ms": 69.4,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 0,
+      "assets/js/scroll.js:47": 3.7999999970197678
+     },
+     "y": 12437
+    },
+    {
+     "at": 1830,
+     "ms": 222.3,
+     "reads": 5,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 1,
+      "getComputedStyle  assets/js/footer.js:143": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0.10000000894069672,
+      "assets/js/prwave.js:292": 218.19999998807907,
+      "assets/js/scroll.js:47": 0.5
+     },
+     "y": 12437
+    },
+    {
+     "at": 3017,
+     "ms": 145.9,
+     "reads": 9,
+     "sites": {
+      "getBoundingClientRect  assets/js/work.js:1611": 1,
+      "getBoundingClientRect  assets/js/work.js:988": 1,
+      "getComputedStyle  assets/js/studio.js:366": 1,
+      "getComputedStyle  assets/js/faq.js:269": 2,
+      "getComputedStyle  assets/js/footer.js:143": 2,
+      "getBoundingClientRect  assets/js/offerings.js:500": 1,
+      "getBoundingClientRect  assets/js/work.js:1864": 1
+     },
+     "raf": {
+      "assets/js/pxenv.js:284": 0,
+      "assets/js/prwave.js:292": 1.5,
+      "assets/js/scroll.js:47": 0.5
+     },
+     "y": 14087
+    }
+   ],
+   "longtasks": [
+    {
+     "start": 19994,
+     "dur": 223,
+     "name": "self",
+     "attr": [
+      "unknown/window"
+     ]
+    }
+   ],
+   "stacksOn": true,
+   "engine": {
+    "LayoutCount": 36,
+    "RecalcStyleCount": 79,
+    "RecalcStyleDuration": 0.11,
+    "LayoutDuration": 0.005,
+    "ScriptDuration": 0.417,
+    "TaskDuration": 0.789,
+    "ThreadTime": 0.519,
+    "ProcessTime": 1.294,
+    "JSHeapUsedSize": 6034016,
+    "Nodes": 0,
+    "LayoutObjects": 0,
+    "Documents": 0,
+    "Frames": 0
+   },
+   "perFrameMs": {
+    "frameDelta": 49.37,
+    "mainThreadTask": 12.33,
+    "recalcStyle": 1.72,
+    "layout": 0.08,
+    "script": 6.52,
+    "rafCallbacks": 5.59,
+    "notMainThread": 37.04
+   },
+   "layoutsPerFrame": 0.6,
+   "readsPerFrame": 8,
+   "range": {
+    "from": 10037,
+    "to": 14087,
+    "px": 4050
+   },
+   "yEnd": 14087,
+   "layers": {
+    "nodes": 1109,
+    "willChange": 37,
+    "filter": 40,
+    "backdropFilter": 6,
+    "filters": [
+     "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+     "I :: blur(6px)",
+     "I :: blur(24px)",
+     "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+     "g-far :: blur(135.5px)",
+     "g-near :: blur(10.5px)",
+     "g-soft :: blur(17px)",
+     "work__sglow work__sglow--far :: blur(139.61px)",
+     "work__sglow work__sglow--near :: blur(10.74px)",
+     "I :: blur(3px)",
+     "I :: blur(12px)",
+     "I :: blur(3px)"
+    ]
+   },
+   "seek": {
+    "atSeek": {
+     "asked": 10037,
+     "got": 10037,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    },
+    "afterSettle": {
+     "asked": 10037,
+     "got": 10037,
+     "sh": 19998,
+     "cls": "",
+     "bodyCls": "",
+     "ovfY": "visible",
+     "htmlH": "19998.5px",
+     "workH": "12440px"
+    }
+   },
+   "valid": true
+  }
+ ],
+ "loadPhase": {
+  "navToScrollableMs": 7017,
+  "gateWaitMs": 6155
+ },
+ "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "geometry": {
+  "sections": {
+   "hero": {
+    "top": 0,
+    "h": 1217
+   },
+   "offerings": {
+    "top": 1217,
+    "h": 2700
+   },
+   "work": {
+    "top": 3917,
+    "h": 12440
+   },
+   "studio": {
+    "top": 16357,
+    "h": 1800
+   },
+   "faq": {
+    "top": 18157,
+    "h": 900
+   },
+   "footer": {
+    "top": 19057,
+    "h": 941
+   }
+  },
+  "beat": {
+   "pinStart": 3017.484375,
+   "held": 11070,
+   "len": 1370,
+   "open": 1370,
+   "gap": 253.75,
+   "start": 1116.25,
+   "rate": 1,
+   "landed": 0.6
+  },
+  "wkState": {
+   "pinT": 0,
+   "pinLen": 6120,
+   "shown": 0,
+   "relLen": 900,
+   "relP": 0,
+   "par": 0,
+   "exitLen": 4050,
+   "exitP": 0,
+   "a": 0,
+   "rot": 0,
+   "devP": 0,
+   "devStart": 1140,
+   "landed": false,
+   "drawn": false,
+   "revealed": false,
+   "landLog": [],
+   "glow": "#FF9638"
+  },
+  "docHeight": 19998,
+  "maxScroll": 19098,
+  "maxScrollProbed": 19098,
+  "docHeightDeclared": 19998,
+  "vh": 900,
+  "vw": 1440,
+  "dpr": 1
+ },
+ "layersFresh": {
+  "nodes": 1103,
+  "willChange": 37,
+  "filter": 40,
+  "backdropFilter": 6,
+  "filters": [
+   "[object SVGAnimatedString] :: drop-shadow(rgba(255, 255, 255, 0) 0px 0px 0px)",
+   "I :: blur(6px)",
+   "I :: blur(24px)",
+   "work__monitor :: brightness(0.365) contrast(1.545) saturate(1.19)",
+   "g-far :: blur(135.5px)",
+   "g-near :: blur(10.5px)",
+   "g-soft :: blur(17px)",
+   "work__sglow work__sglow--far :: blur(139.61px)",
+   "work__sglow work__sglow--near :: blur(10.74px)",
+   "I :: blur(3px)",
+   "I :: blur(12px)",
+   "I :: blur(3px)"
+  ]
+ },
+ "bands": [
+  {
+   "band": "hero",
+   "from": 0,
+   "to": 1217,
+   "px": 1217
+  },
+  {
+   "band": "offerings-sec2",
+   "from": 1217,
+   "to": 3017,
+   "px": 1800
+  },
+  {
+   "band": "work-pin",
+   "from": 3017,
+   "to": 9137,
+   "px": 6120
+  },
+  {
+   "band": "work-release",
+   "from": 9137,
+   "to": 10037,
+   "px": 900
+  },
+  {
+   "band": "pricing-turn",
+   "from": 10037,
+   "to": 14087,
+   "px": 4050
+  },
+  {
+   "band": "studio-envelope",
+   "from": 14087,
+   "to": 15457,
+   "px": 1370
+  },
+  {
+   "band": "studio-spacer",
+   "from": 15457,
+   "to": 18157,
+   "px": 2700
+  },
+  {
+   "band": "faq",
+   "from": 18157,
+   "to": 19057,
+   "px": 900
+  },
+  {
+   "band": "footer",
+   "from": 19057,
+   "to": 19098,
+   "px": 41
+  }
+ ],
+ "notes": "no #pricing element in the DOM — the pricing panel shares the work/sec3 scroll band; see PLAN.md",
+ "canary": {
+  "beforeMs": 11,
+  "afterMs": 21,
+  "note": "fixed CPU spin loop, ms. ~17ms on an idle i5-10500H; much higher means another process was competing and the frame numbers in this run are inflated"
+ },
+ "consoleErrors": []
+}

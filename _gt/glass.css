@@ -1,0 +1,9 @@
+.card { background: var(--card-tint); }
+.card--top { --card-tint: linear-gradient(180deg, rgba(33,33,31,.62), rgba(23,23,23,.68) 95.556%); }
+.card--btm { --card-tint: linear-gradient(180deg, rgba(23,23,23,.62), rgba(0,0,0,.70) 95.556%); }
+.card__edge {
+  position:absolute; inset:0; z-index:3; pointer-events:none;
+  background: linear-gradient(180deg, rgba(114,114,114,.6), rgba(0,0,0,.5));
+}
+.card--btm .card__edge { background: linear-gradient(180deg, rgba(114,114,114,.3), rgba(0,0,0,.25)); }
+.card__body { position:relative; z-index:4; }

@@ -1,0 +1,132 @@
+/* ============================================================================
+   WORK -> PRICING, per Figma 978:2390. All behind html[data-fin], so index.html
+   keeps demon.md's 180deg turn untouched as the reference. Companion to
+   assets/js/wkexit.js — the storyboard and the probed values are there.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- THE RIG ---
+   978:2142 + 978:2391 as one travelling element, 640 + 1080. wkexit.js writes
+   the transform straight off scroll; there is no transition here on purpose,
+   because a transition on a scrubbed value is a lag, not an ease. */
+html[data-fin] .wkx__rig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1720px;
+  z-index: 8;
+  pointer-events: none;
+  will-change: transform;
+}
+html[data-fin] #wkCol.is-priced .wkx__rig { pointer-events: auto; }
+
+/* 978:2142. Probed: GRADIENT_LINEAR, handles (0.5,0) -> (0.5,1), so vertical,
+   #141414 at 0 to #2D3D84 at 1. The top end is the page's own black, which is
+   why the rig's leading edge is invisible against the section it is rising
+   into — there is nothing to see until the blue starts. */
+html[data-fin] .wkx__bridge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 640px;
+  background: linear-gradient(180deg, #141414 0%, #2D3D84 100%);
+}
+
+/* ----------------------------------------------------- THE PRICING FRAME ---
+   #wkSeed stops being the white frame born out of a hairline and becomes
+   978:2391: full bleed, its own photograph, its own cards.
+
+   overflow VISIBLE, and that is not an oversight — 978:2391 has clipsContent
+   false, and the join below depends on it: the rectangle is authored at y -109
+   and has to bleed up out of the frame into the bridge. */
+html[data-fin] .wkx__rig > .work__seed {
+  left: 0;
+  top: 640px;
+  width: 100%;
+  height: 1080px;
+  background: transparent;
+  overflow: visible;
+  visibility: visible;
+  -webkit-clip-path: none;
+          clip-path: none;
+  transform: none;
+}
+
+/* 978:2540 — the join. Probed: 2105 x 235 at (-140,-109), horizontal fill
+   #2A387B -> #354285, LAYER_BLUR 134.
+
+   A screenshot shows none of this: on its own it is a flat blue bar, and the
+   only thing that makes it work is the blur bleeding 134px in every direction
+   across the line where the bridge's gradient meets the photograph. Centred on
+   the 1920 design frame rather than pinned left, so it stays put on a column
+   that is 1680 wide at a 1440 viewport.
+
+   `filter`, not `backdrop-filter`: LAYER_BLUR blurs the layer itself. */
+html[data-fin] .wkx__join {
+  position: absolute;
+  left: 50%;
+  margin-left: -1052.5px;   /* 2105 / 2 */
+  top: -109px;
+  width: 2105px;
+  height: 235px;
+  display: block;
+  background: linear-gradient(90deg, #2A387B 0%, #354285 100%);
+  filter: blur(134px);
+  pointer-events: none;
+  /* over both background plates, under the veil and the cards — the file's own
+     child order, see the note in wkexit.js */
+  z-index: 2;
+}
+/* the envelope's darkening sits above the join, so the shader dims it too */
+html[data-fin] .wkx__rig .work__seed__veil { z-index: 3; }
+
+/* The photograph fills the frame. --px-zoom is still the envelope's, written by
+   work.js's setEnv when the shader beat opens; the rotate(180deg) that used to
+   cancel the turn goes with the turn. */
+html[data-fin] .wkx__rig .work__seed__img {
+  transform: scale(var(--px-zoom, 1.02));
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------- THE CARDS ---
+   OPEN, AND STATIC. 978:2391 draws the stack at 931 x 928.19 with no earlier
+   keyframe, so there is nothing to animate: 928 tall, centred on the frame's
+   midline at 540, which puts its top at 76.
+
+   scale(0.71523186) was 1373.25/1920 — the fit into the seed's old box, and
+   there is no old box. A 1920 stage centred in the column puts the cards in the
+   same design-pixel space every other panel on this stage uses.
+
+   pricing.css:13 puts rotate(180deg) on .work__seed__cards to cancel the 180
+   the old exit applied to everything inside #wkExit; with nothing left to
+   cancel it renders the cards upside down. */
+html[data-fin] .wkx__rig .work__seed__cards { transform: none; }
+html[data-fin] .wkx__rig .price__stack {
+  left: 50%;
+  margin-left: -960px;
+  width: 1920px;
+  height: 1080px;
+  transform: none;
+  z-index: 4;
+}
+html[data-fin] .wkx__rig .price__cards {
+  visibility: visible;
+  height: 928px;
+  top: 76px;
+}
+
+/* ------------------------------------------------- THE DRAW-ON GLOW GOES ----
+   `.work__col.is-drawing .wcons` is drop-shadow(0 0 6px rgba(255,255,255,.7))
+   over the whole construction SVG on an 800ms transition — a full-viewport
+   re-raster for every frame of it, and the reported "random blur quickly
+   changing intensity at the end of the work bit".
+
+   It is not random. Sampled through the band, the ramp runs 0.7 -> 0 across
+   scroll 11240..12280, nowhere near where the construction is drawn. The class
+   comes off on a CLOCK, `LAST + 60` after drawCons(), which is about 3s; the
+   draw fires on section 2's mark, and three seconds later you are most of the
+   way down the work pin. So it fades out at whatever scroll the reader happened
+   to reach, and lands somewhere different at every scrolling speed. */
+html[data-fin] .work__col.is-drawing .wcons,
+html[data-fin] .wcons { filter: none; transition: none; }

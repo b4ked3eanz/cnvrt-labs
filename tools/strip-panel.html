@@ -1,0 +1,263 @@
+<!-- ==========================================================================
+     THE STRIP PANEL. Injected into strip.html by tools/make-strip.py.
+     ========================================================================== -->
+<style id="strip-css"></style>
+<style>
+#strip {
+  position: fixed; top: 10px; right: 10px; z-index: 2147483647;
+  width: 292px; max-height: calc(100vh - 20px); overflow: auto;
+  font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace;
+  color: #e8e8e8; background: rgba(14,14,14,.94);
+  border: 1px solid rgba(255,255,255,.16); border-radius: 8px;
+  padding: 9px 10px 11px; user-select: none;
+  box-shadow: 0 8px 30px rgba(0,0,0,.6);
+}
+#strip.is-min { width: auto; }
+#strip.is-min .strip-body { display: none; }
+#strip h4 { margin: 9px 0 4px; font-size: 10px; letter-spacing: .09em;
+            text-transform: uppercase; color: #8d8d8d; font-weight: 600; }
+#strip label { display: flex; align-items: center; gap: 6px; padding: 1px 0; cursor: pointer; }
+#strip label:hover { color: #fff; }
+#strip input[type=checkbox] { margin: 0; accent-color: #ff7a2f; }
+#strip .row { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0; }
+#strip button {
+  font: inherit; color: #e8e8e8; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.16); border-radius: 5px;
+  padding: 3px 7px; cursor: pointer;
+}
+#strip button:hover { background: rgba(255,255,255,.17); }
+#strip button.on { background: #ff7a2f; border-color: #ff7a2f; color: #131313; font-weight: 700; }
+#strip .meter { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+#strip .fps { font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+#strip .sub { color: #9a9a9a; }
+#strip .bar { height: 3px; background: rgba(255,255,255,.1); border-radius: 2px; margin: 5px 0 2px; overflow: hidden; }
+#strip .bar i { display: block; height: 100%; background: #ff7a2f; }
+#strip .note { color: #7e7e7e; margin-top: 7px; padding-top: 6px;
+               border-top: 1px solid rgba(255,255,255,.1); }
+#strip .warn { color: #ffb27a; }
+#strip .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+</style>
+
+<div id="strip">
+  <div class="hd">
+    <div class="meter">
+      <span class="fps" id="s-fps">--</span>
+      <span class="sub">fps</span>
+      <span class="sub" id="s-p50"></span>
+    </div>
+    <button id="s-min" title="collapse">_</button>
+  </div>
+  <div class="bar"><i id="s-bar" style="width:0"></i></div>
+  <div class="sub" id="s-where">idle</div>
+
+  <div class="strip-body">
+    <h4>levels &mdash; cumulative, in measured cost order</h4>
+    <div class="row" id="s-levels"></div>
+    <div class="row">
+      <button id="s-none">all on</button>
+      <button id="s-allcss">kill all CSS fx</button>
+      <button id="s-allmod">kill all modules</button>
+      <button id="s-reload">reload</button>
+    </div>
+    <div id="s-groups"></div>
+    <div class="note" id="s-note"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ---------------------------------------------------------------- the switches
+     `css` applies live through one stylesheet. `mod` needs a reload, because the
+     point of a module kill is that the script never runs at all. */
+  var SW = [
+    ['CSS effects', [
+      ['blur',   'filter: all of them',            'css', '*,*::before,*::after{filter:none!important}'],
+      ['f-glow', '  └ work room bloom (animated radius)', 'css', '.work__glow i{filter:none!important}'],
+      ['f-sglow','  └ screen bloom (139px)',   'css', '.work__sglow{filter:none!important}'],
+      ['bdf',    'backdrop-filter',                'css', '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'],
+      ['blend',  'mix-blend-mode',                 'css', '*,*::before,*::after{mix-blend-mode:normal!important;background-blend-mode:normal!important;isolation:auto!important}'],
+      ['shadow', 'box/text-shadow',                'css', '*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}'],
+      ['clip',   'clip-path / mask',               'css', '*,*::before,*::after{clip-path:none!important;-webkit-clip-path:none!important;mask:none!important;-webkit-mask:none!important}'],
+      ['wc',     'will-change (promotion)',        'css', '*,*::before,*::after{will-change:auto!important}'],
+      ['img',    'background images + <img>',      'css', '*,*::before,*::after{background-image:none!important}img{visibility:hidden!important}'],
+      ['svg',    'every <svg>',                    'css', 'svg{visibility:hidden!important}'],
+      ['canvas', 'every <canvas> (composite only)','css', 'canvas{visibility:hidden!important}']
+    ]],
+    ['Clip / mask, one at a time', [
+      ['c-glasset','glasset rim - 2-layer mask, subtract, animated position', 'css',
+       '.glasset__hi,.glasset__lo{-webkit-mask-image:none!important;mask-image:none!important}'],
+      ['c-glowb',  'work glow shape - path() clip under an animated blur', 'css',
+       '.work__glow i > b{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-sglow',  'screen bloom - clip written per frame by work.js', 'css',
+       '.work__sglow{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-screen', 'work screen - path() clip', 'css',
+       '.work__screen{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-devclip','the television - inset clip on an animated scale', 'css',
+       '.work__devclip{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-seed',   'the seed photo - inset clip', 'css',
+       '.work__seed{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-hero',   'hero grid + logo fades - mask-image gradients', 'css',
+       '.hero__grid,.hero__logos,.hero__rail{-webkit-mask-image:none!important;mask-image:none!important}']
+    ]],
+    ['Modules — reload to apply', [
+      ['m-shader',    'shader.js — hero WebGL',        'mod'],
+      ['m-prwave',    'prwave.js — pricing ripple',    'mod'],
+      ['m-three',     '  └ three.js bundle (766 KB)',  'mod'],
+      ['m-pxenv',     'pxenv.js — the envelope',       'mod'],
+      ['m-ftrstars',  'ftrstars.js — footer starfield','mod'],
+      ['m-ftrlens',   'ftrlens.js — footer lens',      'mod'],
+      ['m-textreveal','textreveal.js — the ink masks', 'mod'],
+      ['m-glass',     'glass.js — glass material',     'mod'],
+      ['m-squircle',  'squircle.js — corner smoothing','mod'],
+      ['m-work',      'work.js — the whole section 3', 'mod'],
+      ['m-studio',    'studio.js',                         'mod'],
+      ['m-offerings', 'offerings.js — the stage',      'mod'],
+      ['m-faq',       'faq.js',                            'mod'],
+      ['m-footer',    'footer.js',                         'mod'],
+      ['m-loader',    'loader.js — the 5s hold',       'mod']
+    ]],
+    ['Sections — paint nothing, keep the geometry', [
+      ['s-hero',   'hero',            'css', '#hero{visibility:hidden!important}'],
+      ['s-off',    'offerings',       'css', '#offerings{visibility:hidden!important}'],
+      ['s-work',   'work column',     'css', '.work__col{visibility:hidden!important}'],
+      ['s-glow',   '  └ its glow plates', 'css', '.work__glow,.work__sglow{visibility:hidden!important}'],
+      ['s-studio', 'studio',          'css', '.studio__col{visibility:hidden!important}'],
+      ['s-price',  'pricing + cards', 'css', '.price,.work__cards{visibility:hidden!important}'],
+      ['s-faq',    'faq',             'css', '.faq{visibility:hidden!important}'],
+      ['s-foot',   'footer',          'css', '.footer__panel{visibility:hidden!important}']
+    ]]
+  ];
+
+  /* CUMULATIVE LEVELS. Ordered by what the measurements ranked, cheapest to
+     apply first: the paired sweep on 2026-08-19 put the animated work bloom
+     above the noise floor and nothing else, so it goes first; WebGL priced at
+     2.4 ms for all five contexts, so it goes late. Each level INCLUDES the ones
+     before it, so the first level that feels smooth is the answer. */
+  var LEVELS = [
+    ['0', 'everything on', []],
+    ['1', 'work room bloom off', ['f-glow']],
+    ['2', '+ screen bloom', ['f-glow', 'f-sglow']],
+    ['3', '+ every filter', ['blur']],
+    ['4', '+ shadows, clips, masks', ['blur', 'shadow', 'clip']],
+    ['5', '+ all WebGL modules', ['blur', 'shadow', 'clip', 'm-shader', 'm-prwave', 'm-three', 'm-pxenv', 'm-ftrstars', 'm-ftrlens']],
+    ['6', '+ blend modes', ['blur', 'shadow', 'clip', 'm-shader', 'm-prwave', 'm-three', 'm-pxenv', 'm-ftrstars', 'm-ftrlens', 'blend']],
+    ['7', '+ the ink masks', ['blur', 'shadow', 'clip', 'm-shader', 'm-prwave', 'm-three', 'm-pxenv', 'm-ftrstars', 'm-ftrlens', 'blend', 'm-textreveal']],
+    ['8', 'bare DOM', ['blur', 'shadow', 'clip', 'm-shader', 'm-prwave', 'm-three', 'm-pxenv', 'm-ftrstars', 'm-ftrlens', 'blend', 'm-textreveal', 'canvas', 'wc', 'bdf']]
+  ];
+
+  var ALL = {};
+  SW.forEach(function (g) { g[1].forEach(function (s) { ALL[s[0]] = s; }); });
+
+  var sheet = document.getElementById('strip-css');
+  function applyCss() {
+    var out = [];
+    for (var k in ALL) {
+      var s = ALL[k];
+      if (s[2] === 'css' && window.STRIP.off(k)) out.push(s[3]);
+    }
+    sheet.textContent = out.join('\n');
+  }
+
+  /* ------------------------------------------------------------------ the panel */
+  var box = document.getElementById('s-groups');
+  SW.forEach(function (g) {
+    var h = document.createElement('h4'); h.textContent = g[0]; box.appendChild(h);
+    g[1].forEach(function (s) {
+      var l = document.createElement('label');
+      var c = document.createElement('input');
+      c.type = 'checkbox'; c.checked = window.STRIP.off(s[0]);
+      c.onchange = function () {
+        window.STRIP.set(s[0], c.checked);
+        if (s[2] === 'css') { applyCss(); flash(); }
+        else needReload();
+      };
+      l.appendChild(c);
+      l.appendChild(document.createTextNode(s[1]));
+      box.appendChild(l);
+    });
+  });
+
+  var note = document.getElementById('s-note');
+  var dirty = false;
+  function needReload() {
+    dirty = true;
+    note.className = 'note warn';
+    note.textContent = 'module change — reload to apply';
+  }
+  function flash() {
+    if (dirty) return;
+    note.className = 'note';
+    note.textContent = 'applied';
+    setTimeout(function () { if (!dirty) note.textContent = tip; }, 700);
+  }
+  var tip = 'levels are cumulative. the first one that feels smooth is your answer. '
+          + 'module rows need a reload; css rows are live.';
+  note.textContent = tip;
+
+  var lv = document.getElementById('s-levels');
+  LEVELS.forEach(function (L) {
+    var b = document.createElement('button');
+    b.textContent = L[0]; b.title = L[1];
+    b.onclick = function () {
+      for (var k in ALL) window.STRIP.set(k, false);
+      L[2].forEach(function (k) { window.STRIP.set(k, true); });
+      window.STRIP.save();
+      location.reload();
+    };
+    lv.appendChild(b);
+  });
+  document.getElementById('s-none').onclick = function () {
+    for (var k in ALL) window.STRIP.set(k, false);
+    window.STRIP.save(); location.reload();
+  };
+  document.getElementById('s-allcss').onclick = function () {
+    for (var k in ALL) if (ALL[k][2] === 'css') window.STRIP.set(k, true);
+    window.STRIP.save(); location.reload();
+  };
+  document.getElementById('s-allmod').onclick = function () {
+    for (var k in ALL) if (ALL[k][2] === 'mod') window.STRIP.set(k, true);
+    window.STRIP.save(); location.reload();
+  };
+  document.getElementById('s-reload').onclick = function () { location.reload(); };
+  document.getElementById('s-min').onclick = function () {
+    document.getElementById('strip').classList.toggle('is-min');
+  };
+
+  applyCss();
+
+  /* ------------------------------------------------------------------ the meter
+     p50 over a rolling two-second window, not a mean: one 200 ms stall would
+     drag a mean down for two seconds and hide what the other 119 frames did.
+     Worst is reported beside it because that stall is the thing you can feel. */
+  var el = document.getElementById('s-fps'), p50El = document.getElementById('s-p50');
+  var bar = document.getElementById('s-bar'), where = document.getElementById('s-where');
+  var t = [], last = performance.now(), worst = 0, since = performance.now();
+  function tick(now) {
+    var dt = now - last; last = now;
+    if (dt > 0 && dt < 2000) { t.push(dt); if (dt > worst) worst = dt; }
+    while (t.length > 120) t.shift();
+    if (now - since > 250 && t.length > 8) {
+      since = now;
+      var s = t.slice().sort(function (a, b) { return a - b; });
+      var med = s[s.length >> 1];
+      var fps = 1000 / med;
+      el.textContent = fps.toFixed(0);
+      el.style.color = fps >= 55 ? '#7ee08a' : fps >= 40 ? '#ffd27a' : '#ff7a6b';
+      p50El.textContent = med.toFixed(1) + ' ms  ·  worst ' + worst.toFixed(0) + ' ms';
+      bar.style.width = Math.min(100, fps / 60 * 100).toFixed(0) + '%';
+      worst = 0;
+      var y = Math.round(scrollY);
+      var sec = y < 1200 ? 'hero' : y < 3000 ? 'offerings' : y < 9600 ? 'work pin'
+              : y < 10600 ? 'work release' : y < 14000 ? 'the turn'
+              : y < 17000 ? 'studio' : y < 18800 ? 'faq' : 'footer';
+      where.textContent = 'y ' + y + '  ·  ' + sec;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  addEventListener('keydown', function (e) {
+    if (e.key === 'p' || e.key === 'P') document.getElementById('strip').classList.toggle('is-min');
+  });
+})();
+</script>

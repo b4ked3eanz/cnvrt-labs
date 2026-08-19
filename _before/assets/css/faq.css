@@ -1,0 +1,249 @@
+/* ============================================================================
+   SECTION 5 — FAQ. Figma `951:2787` inside `952:2990`, 1920x1013, fill #141414.
+
+   FOURTH PANEL ON THE SHARED STAGE. `.faq__col`'s top is the entire offset, the
+   same way `.work__col`'s 1080 and `.studio__col`'s 2450 are. Studio's slot is
+   1080 tall whatever its own frame measures, so this sits at 2450 + 1080.
+
+   Every number below is frame-local out of `ref/faq-probe.txt` — the ffsbruh
+   property dump, not the codegen and not a screenshot. The column is the same
+   1400 (260..1660) sections 2, 3 and 4 use.
+   ==========================================================================*/
+
+.faq {
+  position: relative;
+  /* 900, down from 1400. A spacer's ONLY job is document length: the stage's
+     position is a function of scrollY alone, so no section's dwell depends on
+     which spacer supplied the scroll, which makes them interchangeable budget.
+     500 of this pays for the footer being able to end the page — see the sum
+     in footer.css. */
+  height: 900px;
+  background: transparent; /* the stage's own rule: no fill, ever */
+}
+
+.faq__col {
+  position: absolute;
+  left: 0;
+  /* 2450 + studio's OWN 824. The wrapper 952:2990 is 1837 = 824 + 1013 and
+     the two frames are flush in it, so the panels have to be flush here: at
+     3530 there were 256px of black between them and every vertical the two
+     frames share — 260, 720, 1660 — was cut in half at the join. */
+  top: 3274px;
+  width: 100%;
+  height: 1013px;
+  overflow: hidden;        /* Figma clipsContent: true */
+  background: #141414;     /* the same black the shader floors to */
+}
+
+/* ---- the construction ----------------------------------------------------
+   Generated in faq.js from the measured geometry, exactly as sections 2 and 4
+   generate theirs. Held under everything by source order.
+
+   THE FIELD IS SECTION 2'S. Both gradient stops sit at the drawing value while
+   the strokes draw on, then the OUTER one settles down and the inner one lifts,
+   so the construction rests dim and brightens under the cursor. Section 2 rests
+   at 5%; this rests at 8%, which is what was asked for. */
+.faq__cons {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.faqcons__line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+/* The glow, while the lines are drawing — section 2's, at section 2's
+   strength. The faq had the settle and the 8% but not this, so the lines
+   arrived without the bloom that makes the draw read as growth. */
+.faq__cons { transition: filter 800ms ease; }
+.faq__col.is-drawing .faq__cons { filter: drop-shadow(0 0 6px rgba(255,255,255,.7)); }
+
+.faqcons__stop     { transition: stop-opacity 700ms ease; }
+.faqcons__stop--in { stop-color: #fff; stop-opacity: .20; }
+.faqcons__stop--out{ stop-color: #fff; stop-opacity: .20; }
+.faq__col.is-settled .faqcons__stop--in  { stop-opacity: .30; }
+.faq__col.is-settled .faqcons__stop--out { stop-opacity: .08; }
+
+/* The six 6x6 plus marks, the file's own union path. They pop rather than fade
+   — section 2's scale(.4) -> scale(1) on a slight overshoot — and the per-mark
+   delay that holds them until the lines have landed is set in faq.js. */
+.faqcons__mark {
+  fill: #D9D9D9;
+  opacity: 0;
+  transform: scale(.4);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.faq__col.is-marked .faqcons__mark { opacity: 1; transform: scale(1); }
+
+/* ---- the heading ---------------------------------------------------------
+   Two lines, and the second is INSET 54px — (260, 222) and (314, 289) in the
+   file. Same face and metrics as studio's own head. */
+.faq__head {
+  position: absolute;
+  left: 260px;
+  top: 222px;
+  margin: 0;
+  width: 482px;
+  font: 500 56px/67.2px 'Neue Montreal', sans-serif;
+  letter-spacing: -.56px;            /* the file's own, and it was missing */
+  color: #fff;
+}
+.faq__head span { display: block; }
+/* The 54 is not a design flourish, it is the CLOUD'S SLOT. `wondering...` sits
+   at x 314 because a 44x44 `cloud` instance sits at 260 — 260 + 54. The first
+   pass reproduced the inset and left the hole empty. */
+.faq__head span + span { margin-left: 54px; }
+
+/* The cloud, EXPORTED (I951:2861;771:7520 is a VECTOR — never hand-drawn). It
+   comes back pixel-stepped in 3.667px blocks, the same icon language as the
+   chevron and the plus marks, which is the argument for exporting it: nobody
+   writing this by hand would have drawn the steps. */
+.faq__cloud {
+  position: absolute;
+  left: 260px;
+  top: 304px;
+  width: 44px;
+  height: 44px;
+  display: block;
+  pointer-events: none;
+}
+
+/* ---- the accordion -------------------------------------------------------
+   930 wide at x 730. Rows are 73 shut and 179 open, and BOTH states are
+   authored in the file, so the open height is measured rather than chosen: the
+   answer is already laid out at full size inside a row the height clips. One
+   animated value, everything else layout — the same construction the pricing
+   cards use. */
+.faq__list {
+  position: absolute;
+  left: 730px;
+  top: 222px;
+  width: 930px;
+}
+
+.faq__row {
+  position: relative;
+  width: 930px;
+  height: 73px;
+  overflow: hidden;                 /* what hides the answer when shut */
+  /* BOTTOM, NOT TOP, and the file says so outright:
+       individualStrokeWeights { top: 0, right: 0, bottom: 1, left: 0 }
+       strokeAlign: INSIDE
+     Built as a top border it put a rule at 222 that Figma does not have and
+     moved every other one up a pixel — measured at 222/295/368/441/514/587/766
+     against Figma's 294/367/440/513/586/765. The rule over row 1 is not a row
+     border at all, it is Line 287 in the construction at y 219. */
+  border-bottom: 1px solid rgba(255, 241, 233, .12);
+  transition: height 520ms cubic-bezier(.22, 1, .36, 1);
+  cursor: pointer;
+}
+/* The file's LAST row carries an empty stroke array — no rule under it at all.
+   Easy to miss; it is in the dump and not in the render. */
+.faq__row:last-child { border-bottom: 0; height: 72px; }
+.faq__row.is-open    { height: 179px; }
+
+.faq__q {
+  position: absolute;
+  left: 24px;
+  top: 28px;
+  margin: 0;
+  /* THE FILE WANTS NeueMontreal-Bold 700, ls 0.32, AND THE SITE HAS NO BOLD.
+     `fonts.css` ships one Neue Montreal face, weight 500, so 700 resolves to a
+     synthesised bold: the stems thicken, the advances do not. Measured on the
+     page, every question then lands 5-8px short of the file's own box widths
+     (232 -> 224.3, 216 -> 207.7, 173 -> 166.7) and no letter-spacing fixes that
+     honestly — widening the tracking to make the total match would put the
+     right width on the wrong rhythm. Declared at 700 so the day a real
+     NeueMontreal-Bold.woff2 lands in fonts.css the numbers close on their own.
+     The substitution is recorded in PLAN.md next to ABC Monument Grotesk's. */
+  font: 700 16px/16px 'Neue Montreal', sans-serif;
+  /* AND DO NOT FAKE IT. `fonts.css` has one Neue Montreal, weight 500, so 700
+     makes Chrome synthesise a bold — it smears the 500 outline wider and the
+     questions come out visibly chunky, which is worse than the substitution it
+     was meant to declare. With synthesis off the real face renders untouched
+     and the 700 still resolves the day NeueMontreal-Bold.woff2 is added. */
+  font-synthesis-weight: none;
+  font-synthesis: none;                /* older Chrome/Safari spelling */
+  letter-spacing: .32px;
+  color: #fff;
+  opacity: .70;                      /* the file's own layerOpacity */
+  transition: opacity 300ms ease;
+}
+.faq__row:hover .faq__q,
+.faq__row.is-open .faq__q { opacity: 1; }
+
+/* The chevron. A 10x6 BOOLEAN UNION in the file — exported, not drawn, and the
+   export is why: it is a PIXEL-STEPPED chevron, 2x2 blocks in a stair, not the
+   smooth one anybody would have written. It sits at (7, 9) inside its 24x24
+   instance box, so 882 + 7 and 24 + 9. */
+.faq__chev {
+  position: absolute;
+  left: 889px;
+  top: 33px;
+  width: 10px;
+  height: 6px;
+  display: block;
+  transition: transform 520ms cubic-bezier(.22, 1, .36, 1);
+  /* NO OPACITY. The 0.70 layerOpacity in the file is on the question's TEXT
+     node alone; the chevron instance carries none, and it was inheriting the
+     question's by hand. Measured against Figma's render it read 185 where the
+     file renders 255 — 0.725, which is the .7 showing up in the pixels. */
+}
+.faq__row.is-open .faq__chev { transform: rotate(180deg); }
+
+/* The answer, laid out at full size from the first frame and simply clipped.
+
+   THE TYPE IS SOLVED, NOT PICKED. The file gives the block as 889 x 86 at
+   (754, 655) inside a row at 587 — so it sits 68 down from the row's top, and 86
+   over the two lines that copy wraps to is a 43.2 line-height. That is exactly
+   the site's own serif body setting, which studio already carries: OT Scholar
+   350 32px/43.2px. Two measurements agreeing is what says it is the right face
+   rather than one that merely fits. */
+.faq__a {
+  position: absolute;
+  left: 24px;
+  top: 68px;
+  width: 889px;
+  margin: 0;
+  font: 350 32px/43.2px 'OT Scholar', Georgia, serif;
+  letter-spacing: -.64px;            /* the file's own, and it was missing */
+  color: #fff;
+  opacity: 0;
+  transition: opacity 420ms ease 120ms;
+}
+.faq__row.is-open .faq__a { opacity: 1; }
+
+/* ---- the hover rule ------------------------------------------------------
+   A 1px sweep that draws in from the left under the cursor, on the same colour
+   the row's own stroke uses. Transform, not width — width would lay out. */
+.faq__row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  /* ON the border, not above it. With the rule moved to the row's BOTTOM edge
+     where the file has it, a sweep at bottom:0 sits one pixel higher and the
+     open row draws two lines — measured 97 at y 764 and 70 at 765 against
+     Figma's single 49. -1px puts the sweep over the rule it is brightening. */
+  bottom: -1px;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 241, 233, .45);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 520ms cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.faq__row:hover::after,
+.faq__row.is-open::after { transform: scaleX(1); }
+
+/* reduced motion: the states still change, they just do not travel */
+@media (prefers-reduced-motion: reduce) {
+  .faq__row, .faq__chev, .faq__a, .faq__row::after { transition-duration: 1ms; }
+}

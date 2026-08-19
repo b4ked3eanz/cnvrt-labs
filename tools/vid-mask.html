@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8">
+<!-- How the reference reveal was dissected.
+
+     Recovers the animation's ALPHA MASK from the screen recording. For each
+     sampled time it grabs the frame, registers it against the fully-revealed
+     frame (the clip is a screen recording of a page that is smooth-scrolling
+     throughout, so every frame sits at a different y — dy is solved by
+     correlating row-ink profiles), then divides ink-now by ink-when-finished
+     per pixel. That ratio IS the mask. Rendered as a heat map: black = 0,
+     orange = mid, white = 1.
+
+     Run it through tools/shot.js and read the picture:
+       node tools/shot.js "file:///.../tools/vid-mask.html" shots/x.png "" 40000 1270 1400
+
+     What it showed: the boundary cuts through glyphs (so it is a per-pixel
+     mask, not per-character opacity), it is a left-to-right front with a very
+     wide soft edge, and it is displaced by a static 2D noise field — patches
+     ignite ahead of it and holes linger behind. See assets/js/textreveal.js. -->
+<style>html,body{margin:0;background:#101010;color:#7f7;font:12px monospace}
+#g{display:grid;grid-template-columns:repeat(2,max-content);gap:6px;padding:6px}
+figure{margin:0;position:relative;line-height:0}
+figcaption{position:absolute;left:0;top:0;background:#000d;padding:2px 6px;color:#7f7;line-height:1.3}
+</style>
+<div id="g"></div>
+<script>
+const X0=55,Y0=250,W=620,H=340;      // generous crop around the block
+const TFULL=3.95;
+const TIMES=[2.50,2.567,2.633,2.70,2.766,2.833,2.90,2.966];
+const v=document.createElement('video');v.src='../text reveal.mp4';v.muted=true;
+window.__done=false;window.__info=[];
+const seek=t=>new Promise(r=>{v.onseeked=r;v.currentTime=t}).then(()=>
+  new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+
+v.addEventListener('loadedmetadata',async()=>{
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  const grab=async t=>{await seek(t);g.drawImage(v,0,0);
+    const d=g.getImageData(X0,Y0,W,H).data; const a=new Float32Array(W*H);
+    for(let i=0,j=0;i<d.length;i+=4,j++) a[j]=d[i]; return a;};
+  const bgOf=a=>{const h=new Uint32Array(256);for(const p of a)h[p|0]++;
+    let acc=0;for(let k=255;k>=0;k--){acc+=h[k];if(acc>a.length*0.25)return k;}return 255;};
+  const rowInk=(a,bg)=>{const r=new Float64Array(H);
+    for(let y=0;y<H;y++){let s=0;for(let x=0;x<W;x++){const q=bg-a[y*W+x];if(q>8)s+=q;}r[y]=s;}return r;};
+
+  const full=await grab(TFULL); const bgF=bgOf(full); const rF=rowInk(full,bgF);
+  const box=document.getElementById('g');
+  for(const t of TIMES){
+    const cur=await grab(t); const bg=bgOf(cur); const rC=rowInk(cur,bg);
+    // register: find dy minimising normalised diff of row-ink profiles (cur is subset of full)
+    let best=0,bestS=-1;
+    for(let dy=-60;dy<=60;dy++){
+      let num=0,dF=0,dC=0;
+      for(let y=40;y<H-40;y++){const a=rF[y+dy]||0,b=rC[y]; num+=a*b; dF+=a*a; dC+=b*b;}
+      const s=num/Math.sqrt(dF*dC+1e-9); if(s>bestS){bestS=s;best=dy;}
+    }
+    // alpha per pixel over glyph pixels of the (shifted) full frame
+    const out=document.createElement('canvas');out.width=W;out.height=H;
+    const oc=out.getContext('2d');const img=oc.createImageData(W,H);
+    let sumA=0,nA=0;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const yf=y+best; let R=32,G=32,B=32;
+      if(yf>=0&&yf<H){
+        const inkF=bgF-full[yf*W+x];
+        if(inkF>45){
+          const inkC=bg-cur[y*W+x];
+          let al=inkC/inkF; al=Math.max(0,Math.min(1,al));
+          sumA+=al;nA++;
+          // heat: 0 -> deep blue, .5 -> orange, 1 -> white
+          R=Math.round(255*Math.min(1,al*1.7)); G=Math.round(255*Math.max(0,al*1.7-0.5)); B=Math.round(255*Math.max(0,al*2-1));
+        }
+      }
+      const o=(y*W+x)*4; img.data[o]=R;img.data[o+1]=G;img.data[o+2]=B;img.data[o+3]=255;
+    }
+    oc.putImageData(img,0,0);
+    const f=document.createElement('figure');
+    const cap=document.createElement('figcaption');
+    cap.textContent=t.toFixed(3)+'s  dy='+best+'  mean\u03B1='+(sumA/nA).toFixed(3);
+    f.append(out,cap);box.append(f);
+    window.__info.push({t,dy:best,meanA:+(sumA/nA).toFixed(4)});
+  }
+  window.__done=true;
+});
+</script>

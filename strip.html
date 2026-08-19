@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cnvrt — build an unmistakable presence</title>
+
+<!-- Faces are base64'd inside fonts.css. An @font-face pointing at a file on
+     disk is fetched under CORS, and on file:// every local file counts as
+     cross-origin, so a plain url(../fonts/x.woff2) would silently fall back to
+     Georgia when the page is opened straight off the drive. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/hero.css">
+<link rel="stylesheet" href="assets/css/offerings.css">
+<link rel="stylesheet" href="assets/css/work.css">
+<link rel="stylesheet" href="assets/css/studio.css">
+<link rel="stylesheet" href="assets/css/pricing.css">
+<link rel="stylesheet" href="assets/css/faq.css">
+<link rel="stylesheet" href="assets/css/footer.css">
+<link rel="stylesheet" href="assets/css/loader.css">
+
+<!-- ==========================================================================
+     THE ABLATION HOOK — dev only, and inert unless asked for.
+
+     ?kill=blur,bdf,blend,wc,shadow,gl,anim disables one class of expensive
+     rendering at a time so a frame-time change can be ATTRIBUTED rather than
+     guessed at. It exists because the page's frame is ~60% raster/GPU and
+     nothing in a JS profile can see that half:
+
+         node tools/perf.mjs --mode=range --from=1217 --to=3017
+              --url="http://127.0.0.1:8811/?kill=blur"
+
+     Costs one URLSearchParams read on a normal load and nothing else.
+     ======================================================================= -->
+<script>
+(function () {
+  var k = location.search.indexOf('kill=') < 0 ? null
+        : new URLSearchParams(location.search).get('kill');
+  if (!k) return;
+  var CSS = {
+    blur:   '*,*::before,*::after{filter:none!important}',
+    /* PER-FILTER BISECT. `blur` above prices EVERY CSS filter on the page as
+       one number - 23.6 ms of GPU per tick before the monitor grade was baked
+       into its asset, 19.0 after - and a single number cannot say which of the
+       fourteen `filter` declarations to spend the next hour on. These five
+       partition that number. They are disjoint and together they are `blur`,
+       so f-mon + f-sglow + f-glow + f-ds + f-small should add up to it; where
+       they do not, the missing part is a filter that only exists because
+       another one is creating the render surface it draws into.
+
+         f-mon    the television's colour grade. NOW BAKED into
+                  monitor-graded.webp, so this is the CONTROL: it should read
+                  ~0, and if it does not, the sweep is measuring noise.
+         f-sglow  the screen's internal bloom, blur 139.61 and 10.74 over a
+                  933x488.6 box. Static radii, but the gradient's two colours
+                  are the ITEM's, so the blurred texture is re-derived on every
+                  item switch rather than once.
+         f-glow   the room bloom, blur 135.5 / 17 / 10.5 - all three scaled by
+                  var(--wk-shut), so through the shut the RADIUS ITSELF is
+                  animated and no cached texture can survive a frame.
+         f-ds     the four drop-shadow constellations, which are cheap per
+                  element but sit on SVGs that redraw.
+         f-small  every remaining blur, 3-25px: the offerings pin, the pricing
+                  badge, studio's alert and HUD, the work rule, the footer bar
+                  and sky. */
+    'f-mon':   '.work__monitor{filter:none!important}',
+    'f-sglow': '.work__sglow{filter:none!important}',
+    'f-glow':  '.work__glow i{filter:none!important}',
+    'f-ds':    '.wcons,.cons,.stcons,.faq__cons{filter:none!important}',
+    'f-small': '.offerings__pin i,.price__badge i,.studio__alert-l,'
+             + '.studio__hud>*,.work__rule>div+div,.footer__jump,.footer__reach,'
+             + '.footer__social,.footer__legal,.footer__addr,.footer__closer,'
+             + '.footer__plus,.footer__sky{filter:none!important}',
+    bdf:    '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+    blend:  '*,*::before,*::after{mix-blend-mode:normal!important;background-blend-mode:normal!important;isolation:auto!important}',
+    wc:     '*,*::before,*::after{will-change:auto!important}',
+    shadow: '*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}',
+    clip:   '*,*::before,*::after{clip-path:none!important;-webkit-clip-path:none!important;mask:none!important;-webkit-mask:none!important}',
+    gl:     'canvas{visibility:hidden!important}',
+    img:    '*,*::before,*::after{background-image:none!important}img{visibility:hidden!important}',
+    svg:    'svg{visibility:hidden!important}',
+    /* SUBTREE BISECT. visibility:hidden keeps layout, geometry and every
+       scroll trigger identical and removes only the painting, so a frame-time
+       delta is that section's raster cost and nothing else. */
+    's-hero':    '#hero{visibility:hidden!important}',
+    's-off':     '#offerings{visibility:hidden!important}',
+    's-frame':   '.offerings__frame{visibility:hidden!important}',
+    's-col2':    '.offerings__col{visibility:hidden!important}',
+    's-work':    '.work__col{visibility:hidden!important}',
+    's-glow':    '.work__glow,.work__sglow{visibility:hidden!important}',
+    's-studio':  '.studio__col{visibility:hidden!important}',
+    's-price':   '.price,.work__cards{visibility:hidden!important}',
+    's-faq':     '.faq{visibility:hidden!important}',
+    's-foot':    '.footer__panel{visibility:hidden!important}',
+    /* everything above except gl — "how fast is the DOM alone" */
+    allfx:  '*,*::before,*::after{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;mix-blend-mode:normal!important;box-shadow:none!important;text-shadow:none!important;will-change:auto!important}'
+  };
+  /* NOT-CSS ABLATIONS. The frame's cost is in the GPU process - tools/raster.mjs
+     prices CrGpuMain::GPUTask at 71 ms a tick against RasterTask's 1.5 - and no
+     stylesheet override can tell WebGL apart from compositing. These two can.
+
+       nogl   every WebGL draw call becomes a no-op. Contexts are still created,
+              textures still uploaded, canvases still composited: only the
+              drawing stops, so what it removes is exactly the shaders' share.
+       noraf  every requestAnimationFrame callback the page asks for is dropped
+              (the harness keeps one, or the scroll never advances). Whatever
+              frame time survives is the cost of scrolling a page that is doing
+              nothing at all, which is the floor this design can reach. */
+  if (/(^|,)nogl(,|$)/.test(k)) {
+    ['WebGLRenderingContext', 'WebGL2RenderingContext'].forEach(function (n) {
+      var C = window[n]; if (!C) return;
+      ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced',
+       'drawArraysInstancedANGLE', 'drawElementsInstancedANGLE'].forEach(function (m) {
+        if (C.prototype[m]) C.prototype[m] = function () {};
+      });
+    });
+  }
+  if (/(^|,)noraf(,|$)/.test(k)) {
+    var _raf = window.requestAnimationFrame.bind(window);
+    var _live = 0;
+    window.requestAnimationFrame = function () {
+      if (_live) return 0;
+      _live = 1;
+      return _raf(function () { _live = 0; });
+    };
+  }
+  var css = k.split(',').map(function (n) { return CSS[n] || ''; }).join(String.fromCharCode(10));
+  var st = document.createElement('style');
+  st.id = 'kill';
+  st.textContent = css;
+  document.head.appendChild(st);
+  document.documentElement.setAttribute('data-kill', k);
+})();
+</script>
+
+<!-- ==========================================================================
+     STRIP HARNESS - generated by tools/make-strip.py, do not hand-edit.
+     ========================================================================== -->
+<script>
+window.STRIP = (function () {
+  var DEF = {};
+  var raw = null;
+  try { raw = localStorage.getItem('strip'); } catch (e) {}
+  var cfg = {};
+  if (raw) { try { cfg = JSON.parse(raw) || {}; } catch (e) { cfg = {}; } }
+  /* the URL wins over the store, so a link can pin a state */
+  var q = new URLSearchParams(location.search).get('off');
+  if (q !== null) { cfg = {}; q.split(',').filter(Boolean).forEach(function (k) { cfg[k] = 1; }); }
+  return {
+    cfg: cfg,
+    off: function (k) { return !!cfg[k]; },
+    set: function (k, v) { cfg[k] = v ? 1 : 0; try { localStorage.setItem('strip', JSON.stringify(cfg)); } catch (e) {} },
+    save: function () { try { localStorage.setItem('strip', JSON.stringify(cfg)); } catch (e) {} }
+  };
+})();
+/* A MODULE THAT IS OFF IS NEVER FETCHED. document.write keeps the tag in the
+   parser's own stream, so the ordering index.html calls load-bearing - SY before
+   shader.js, work.js before pxenv.js - survives exactly. A dynamically injected
+   script would not guarantee that. */
+window.SL = function (src, key) {
+  if (key && window.STRIP.off(key)) return;
+  document.write('<scr' + 'ipt src="' + src + '"></scr' + 'ipt>');
+};
+</script>
+</head>
+
+<!-- no "dev" class: the red 100vh guide is off. Press D for it. -->
+<body>
+
+<!-- ==========================================================================
+     HERO — Figma 784:12627
+     ======================================================================= -->
+<!-- Held up while the expensive first-time work is done. See loader.css. -->
+<div class="loader" id="loader">
+  <div class="loader__bar"><i></i></div>
+  <div class="loader__pct">000</div>
+</div>
+
+<section class="hero" id="hero">
+ <div class="hero__panel">
+
+    <!-- bg: the Figma 'bg' FRAME (784:13579) at its own 2291x1526, overhang
+         intact, so the zoom-out has material to eat into. The photo and the two
+         subtract-blend TV marks are still flattened together inside it. -->
+    <div class="hero__bg">
+      <!-- THE FILE IS THE 2x EXPORT. hero.css's own note has the frame at
+           2291x1526; this ships at 4582x3052, which is 53 MB of decoded RGBA
+           for a box that is ~2000 CSS px wide. x-descriptors hand a 1dppx
+           screen the 1x plate (13 MB) and a 2dppx screen every pixel that was
+           exported. Both are the same picture — bg-frame-2291.jpg is a LANCZOS
+           halving of the same file, made by tools/imgopt.py. -->
+      <img src="assets/img/bg-frame-2291.jpg"
+           srcset="assets/img/bg-frame-2291.jpg 1x, assets/img/bg-frame.jpg 2x"
+           alt="" width="2291" height="1526">
+    </div>
+
+    <div class="hero__grid" aria-hidden="true"></div>
+    <div class="hero__plus" aria-hidden="true"></div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+
+    <div class="hero__content">
+
+      <nav class="nav">
+        <a href="#work"><span class="box">[ ]</span><span>Work</span></a>
+        <a href="#offerings"><span class="box">[ ]</span><span>Offerings</span></a>
+        <a href="#pricing"><span class="box">[ ]</span><span>Pricing</span></a>
+      </nav>
+
+      <div class="avail">
+        <span class="dot" aria-hidden="true"></span>
+        <span>[Available for projects]</span>
+      </div>
+
+      <div class="recent glass" data-squircle="10" data-smoothing="1" data-glass data-glass-refraction="0.8" data-glass-depth="100" data-glass-dispersion="1" data-glass-frost="4" data-glass-radius="10">
+        <span class="glass__rim" data-squircle="10" data-smoothing="1" data-squircle-ring="1"></span>
+        <p>Recently:</p>
+        <div class="item">
+          <span class="favicon">
+            <img src="assets/img/mocha.png" alt="">
+          </span>
+          <p>MochaTrade launches on YCombinator</p>
+        </div>
+      </div>
+
+      <h1 class="headline">
+        <span class="line">
+          Build an
+          <img class="mark" src="assets/img/mark.svg" alt="" width="92" height="78">
+        </span>
+        <span class="line">unmistakable presence.</span>
+      </h1>
+
+      <div class="logostrip">
+        <div class="logostrip__bar" aria-hidden="true"></div>
+        <div class="logostrip__row">
+          <img src="assets/img/logos/1-loop.png"        alt="loop"        width="44.369"  height="22.184">
+          <img src="assets/img/logos/2-barbie.png"      alt="Barbie"      width="63.267"  height="32.044">
+          <img src="assets/img/logos/3-clanx.png"       alt="clanX"       width="67.375"  height="16.844">
+          <img src="assets/img/logos/4-daolens.png"     alt="DaoLens"     width="88.327"  height="22.184">
+          <img src="assets/img/logos/5-servicebell.png" alt="ServiceBell" width="111.724" height="40">
+          <img src="assets/img/logos/6-hitachi.png"     alt="HITACHI"     width="74.77"   height="25.882">
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card card--top" data-squircle="16 16 4 4" data-smoothing="1">
+          <div class="card__in" data-squircle="16 16 4 4" data-smoothing="1" data-squircle-inset="1"></div>
+          <div class="card__body">
+            <p class="pitch">Design and GTM partner for sector-defining companies.</p>
+          </div>
+        </div>
+
+        <div class="card card--btm" data-squircle="4 4 16 16" data-smoothing="1">
+          <div class="card__in" data-squircle="4 4 16 16" data-smoothing="1" data-squircle-inset="1"></div>
+          <div class="card__body">
+            <p class="deck">Recieve our deck.</p>
+            <form class="field glass" data-squircle="10" data-smoothing="1" data-glass data-glass-refraction="0.8" data-glass-depth="100" data-glass-dispersion="1" data-glass-frost="4" data-glass-radius="10" onsubmit="return false">
+              <span class="glass__rim" data-squircle="10" data-smoothing="1" data-squircle-ring="1"></span>
+              <input type="email" placeholder="Enter Email..." aria-label="Email">
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- design's red 100vh guide. Press D to toggle. -->
+    <div class="vhline" aria-hidden="true"></div>
+
+  <!-- Target for buildVig(). Clipped by the panel at the shipped vigTop of
+       105.5vh, exactly as it was in run 3 — see the note in hero.css. -->
+  <div class="hero__vig" id="vig" aria-hidden="true"></div>
+
+ </div>
+</section>
+
+<!-- The shimmer/devour canvas. Placed HERE and nowhere else: being before the
+     next section in source order is what puts it BEHIND that section, which is
+     what clips it. -->
+<canvas id="env" aria-hidden="true"></canvas>
+
+<!-- ==========================================================================
+     SECTION 2 — Figma 820:14438 ("offerings"), 1920x802, clips.
+     The shader front is welded to this element's top edge, so where this
+     section sits IS the effect's clock, and its #141414 fill is the exact
+     black the fragment shader floors to.
+
+     The asset (Frame 2085667846, the big glass form bottom-left) is
+     deliberately not built yet.
+     ======================================================================= -->
+<section class="offerings sec2" id="offerings">
+  <div class="offerings__frame">
+    <div class="offerings__col">
+
+      <!-- construction lines, generated from the math in offerings.js -->
+      <svg class="cons" viewBox="0 -576 1400 1416" aria-hidden="true"></svg>
+
+      <p class="offerings__lede">No one understands your GTM better than you.</p>
+
+      <h2 class="offerings__head">
+        <span>But you need someone to bring it to</span>
+        <span class="offerings__plant"><img src="assets/img/icons/plant.svg" alt="" width="44" height="44"></span>
+        <span>life.</span>
+      </h2>
+
+      <a class="offerings__pill glass" href="#" data-squircle="8" data-smoothing="1"
+         data-glass data-glass-refraction="0.8" data-glass-depth="100"
+         data-glass-dispersion="1" data-glass-frost="4" data-glass-radius="8">
+        <span class="glass__rim" data-squircle="8" data-smoothing="1" data-squircle-ring="1"></span>
+        <img src="assets/img/icons/arrow-download.svg" alt="" width="18" height="18">
+        <span>Get manifesto</span>
+      </a>
+
+      <div class="offerings__note">
+        <div class="offerings__pin" aria-hidden="true">
+          <i><img src="assets/img/icons/pinpaper-cross.svg" alt="" width="24" height="24"></i>
+          <i><img src="assets/img/icons/pinpaper-cross.svg" alt="" width="24" height="24"></i>
+          <i><img src="assets/img/icons/pinpaper-cross.svg" alt="" width="24" height="24"></i>
+        </div>
+        <div class="offerings__note-text">
+          <p class="offerings__note-t">The software 3.0 manifesto.</p>
+          <p class="offerings__note-b">Building for the next 100M AI users and 1B internet users.</p>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------- the asset ---
+           Figma `glasset` 873:15230, 591x591. LAST child, exactly as in the
+           file: it paints OVER the type and the construction, which is the
+           whole point — those are what it refracts.
+
+           ONE vector, three times. The clipPath below is the real exported
+           path (both subpath groups concatenated, evenodd: the ring's bore and
+           the mark's eye are holes), and glass.js reads the same `d` to build
+           its displacement field, so the lens shape and the clip cannot drift.
+           Motion is driven from offerings.js via --ga-y / --ga-rot.
+        -->
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <defs>
+          <clipPath id="ga-clip" clipPathUnits="userSpaceOnUse">
+            <path clip-rule="evenodd" d="M295.5 0C458.7 0 591 132.3 591 295.5C591 458.7 458.7 591 295.5 591C132.3 591 0 458.7 0 295.5C0 132.3 132.3 0 295.5 0ZM295.5 67.8307C169.762 67.8307 67.8307 169.762 67.8307 295.5C67.8307 421.238 169.762 523.169 295.5 523.169C421.238 523.169 523.169 421.238 523.169 295.5C523.169 169.762 421.238 67.8307 295.5 67.8307Z M253.606 162.446C255.286 160.761 258.026 160.76 259.706 162.446L293.862 196.76C295.542 198.445 298.269 198.444 299.949 196.76L333.882 162.695C335.562 161.008 338.289 161.008 339.969 162.695L375.935 198.806C376.741 199.616 377.837 200.078 378.979 200.079H429.584C431.954 200.081 433.87 201.998 433.873 204.368V255.223C433.873 256.359 434.331 257.447 435.133 258.253L471.44 294.718C473.106 296.394 473.106 299.102 471.44 300.778L435.133 337.243C434.331 338.049 433.873 339.137 433.873 340.273V391.062C433.871 393.433 431.955 395.35 429.584 395.352H379.044C377.902 395.352 376.807 395.815 376.001 396.624L339.969 432.801C338.288 434.488 335.562 434.488 333.882 432.801L299.713 398.5C298.033 396.814 295.306 396.814 293.626 398.5L259.706 432.565C258.025 434.252 255.286 434.252 253.606 432.565L217.574 396.388C216.767 395.578 215.674 395.116 214.531 395.116H163.361C160.987 395.116 159.059 393.187 159.059 390.813V339.394C159.059 338.259 158.612 337.17 157.813 336.364L122.134 300.542C120.47 298.866 120.471 296.158 122.134 294.482L157.813 258.659C158.613 257.855 159.058 256.764 159.059 255.629V204.132C159.06 201.759 160.988 199.843 163.361 199.843H214.596C215.739 199.842 216.833 199.38 217.639 198.57L253.606 162.446ZM350.62 235.39C332.172 235.39 315.612 243.462 304.264 256.259C302.333 258.436 298.811 258.435 296.879 256.259C285.531 243.46 268.96 235.39 250.511 235.39C216.299 235.391 188.559 263.138 188.559 297.354C188.562 331.569 216.301 359.304 250.511 359.306C268.96 359.306 285.531 351.235 296.879 338.437C298.811 336.262 302.334 336.26 304.264 338.437C315.612 351.235 332.172 359.305 350.62 359.306C384.831 359.306 412.569 331.57 412.571 297.354C412.571 263.137 384.833 235.39 350.62 235.39Z"/>
+          </clipPath>
+        </defs>
+      </svg>
+
+      <!-- ONE vector, three times — 873:15230, straight off the file:
+             base  PASS_THROUGH  opacity 1   black @10%  GLASS
+             mid   LINEAR_DODGE  opacity .8  black @10%  GLASS + blur 13.4318
+             top   LINEAR_DODGE  opacity .8  black @10%  GLASS + blur 94.0227
+           Siblings with no wrapper on purpose: `glasset` is a PASS_THROUGH
+           frame, so its LINEAR_DODGE children add onto everything beneath the
+           group. A wrapper carrying the transform would open a stacking context
+           and isolate them into their own little group, so the transform goes
+           to all three from one pair of custom properties instead.
+
+           Panel values, read off Figma by hand because the REST API strips
+           every one of them: Light -155deg @ 30%, Refraction 100, Depth 100,
+           Dispersion 100, Frost 0, Splay 0. Only the base carries data-glass —
+           see offerings.css for why the blurred copies cannot refract. -->
+      <!-- 873:15230. The SAME asset three times — same vector, same clip, same
+           fill, same lens, same rim. The only difference between them is the
+           three properties the file adds:
+             base  PASS_THROUGH  opacity 1   -
+             mid   LINEAR_DODGE  opacity .8  blur 13.4318
+             top   LINEAR_DODGE  opacity .8  blur 94.0227
+           All three refract, so the blurred copies bloom the refraction and not
+           just the surface. Siblings with no wrapper: `glasset` is a
+           PASS_THROUGH frame, so its LINEAR_DODGE children add onto everything
+           beneath the group rather than only onto each other. -->
+      <span class="glasset__l glasset__l--base" aria-hidden="true"
+            data-glass data-glass-path="#ga-clip"
+            data-glass-path-w="591" data-glass-path-h="591"
+            data-glass-refraction="1.1" data-glass-depth="218"
+            data-glass-dispersion="0.89" data-glass-frost="4"
+            data-glass-splay="0.09" data-glass-clamp="1"
+            data-glass-solid="0" data-glass-smooth="7"
+            data-glass-shape-soft="11" data-glass-shape-var="--ga-shape"
+            data-glass-fill="#000000" data-glass-fill-alpha="0.1"
+            data-glass-bloom="145.5:0.8,9.4:0.6">
+        <span class="glasset__hi"></span><span class="glasset__lo"></span>
+      </span>
+
+    </div>
+
+    <!-- ======================================================================
+         SECTION 3 — Figma 876:15298 ("work"), 1920x1080, #141414.
+
+         IT LIVES INSIDE SECTION 2'S FRAME ON PURPOSE. That frame is now the
+         shared STAGE: 2160 tall, one transform, one clip, section 2 at y=0 and
+         section 3 at y=1080. The seam between them is a coordinate offset and
+         not a clip, which is the only way section 2's spiral can run down into
+         this section, this section's verticals can run up into that one, and
+         the screen's 271px bloom can rise past its own top edge. See the SEAM
+         note in work.css.
+
+         `<section class="work" id="work">` below is therefore a pure spacer —
+         it carries the scroll length and the #work anchor, nothing visible.
+         ================================================================== -->
+    <div class="work__col" id="wkCol">
+
+      <!-- construction: two arcs, four verticals, three full-bleed horizontals
+           and the plus lattice where they cross. Generated in work.js from
+           MEASURED row geometry, so an extra line of copy moves the lines. -->
+
+      <!-- THE LENS and THE TURN.
+
+           `.work__lens` is the VIEWPORT's optic, not the piece's — a lens
+           belongs to the thing doing the looking, so it wraps the turning
+           element rather than riding on it. It is oversized -12.5%/125%
+           because a barrel displacement samples from further out than it
+           draws: at inset 0 the outer band comes back transparent and the
+           three colour channels' rims land at three different radii, which
+           reads as a hard red/cyan rectangle around the screen. `.work__exit`
+           puts itself back at 10%/80%, so its box is exactly `.work__col`'s
+           and everything inside keeps the coordinates it already had.
+
+           .work__exit is the ONLY thing that turns. It cannot be .work__dev:
+           that element already carries the entrance's own transform, and one
+           element cannot hold two independent ones. -->
+      <div class="work__lens" id="wkLens">
+       <div class="work__exit" id="wkExit">
+
+      <!-- the piece. ONE transform on .work__dev drives the whole entrance. -->
+      <div class="work__dev" id="wkDev">
+
+        <!-- monitor. Cut to the section box, exactly as the file cuts it; the
+             glow above it deliberately is not. `.work__devcut` is what does the
+             cutting and it is NOT a wrapper for tidiness — see work.css. -->
+        <div class="work__devcut">
+          <div class="work__devclip">
+            <img class="work__monitor" src="assets/img/monitor-graded.webp" alt=""
+                 width="2147" height="1125">
+            <i class="work__monitor work__monitor--veil" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- the bloom. Three plates, all filled from --wk-glow, which is the
+             average colour of whatever the screen is showing. NOT clipped. -->
+        <div class="work__glow" aria-hidden="true">
+          <i class="g-far"><b></b></i><i class="g-near"><b></b></i><i class="g-soft"><b></b></i>
+        </div>
+
+        <!-- THE MASK. `Vector 83` is isMask in the file — a hand-drawn CRT
+             bulge, not a rounded rect. Work items switch INSIDE it and nothing
+             in here ever draws outside it. -->
+        <div class="work__screen" id="wkScreen">
+          <div class="work__pic"  id="wkPic"></div>   <!-- slides, from work.js -->
+          <div class="work__wipe" id="wkWipe"></div>  <!-- 26 strips, from work.js -->
+          <div class="work__sglow work__sglow--far"  aria-hidden="true"></div>
+          <div class="work__sglow work__sglow--near" aria-hidden="true"></div>
+          <!-- `screen item (replacable)` sits ABOVE `rectangle glow` in the file
+               and below `image 989`, and that order is load-bearing: both bloom
+               plates are `screen`, and screen over black is white — a mark
+               painted under them comes out the colour of the screen instead of
+               the near-black the file draws. It measured (255,121,46) against
+               Figma's (90,33,11) before it moved up here. -->
+          <img class="work__mark" id="wkMark" src="assets/img/icons/work-mark.svg" alt="" aria-hidden="true">
+          <div class="work__grid" aria-hidden="true"></div>
+        </div>
+      </div>
+
+        <!-- THE PRICING SECTION. It is not a section below this one — it is
+             THIS: the white frame the screen collapses into, born as the same
+             2px hairline the picture just shut to and grown out over the second
+             90deg. Its contents are children, so the frame's own growing clip
+             masks them and there is no second mask to keep in step.
+
+             The photo counter-rotates 180deg to cancel the turn, so it lands
+             upright at the end. It is there from the FIRST pixel — at the
+             hairline you get a two-pixel strip of the picture itself, which is
+             what makes the hand-off read as one continuous object rather than
+             as a white card appearing over a television. -->
+        <div class="work__seed" id="wkSeed" aria-hidden="true">
+          <img class="work__seed__img" src="assets/img/pricing-bg.webp" alt="">
+          <!-- the veil: the frame losing its light as the front rises. Above the
+               photograph, below the cards — the hero dims its picture and not
+               its copy, and this is the same layer order. -->
+          <i class="work__seed__veil" aria-hidden="true"></i>
+          <!-- counter-rotates the turn so everything inside lands upright -->
+          <div class="work__seed__cards">
+        <!-- THE PRICING CARDS. Figma 943:2493 holds two keyframes of the
+             opening: 943:2203 partly open and 943:2348 final. Exactly ONE
+             value differs between them — the container's HEIGHT, 62 -> 928,
+             with its centre pinned to the section's midline at y 540. The
+             cards are flex children at `flex: 1` behind a FIXED 6px gap, so
+             each is (H - 12) / 3, and they are simply CLIPPED: their content
+             is laid out at full size in both keyframes and never scales.
+
+             That is why this is not a scaleY. A uniform scale would put card
+             1's bottom at 325.5 where the file puts it at 381.333, because a
+             scale takes the gap with it and the gap does not move. -->
+        <div class="price__stack" id="pxStack">
+          <div class="price__cards" id="pxCards">
+          <article class="price__card price__card--1">
+            <div class="price__row">
+              <div class="price__left">
+                <!-- the ripple. Opaque, and it IS the column's surface:
+                     the crests are added on top of it, and a transparent
+                     canvas under a screen blend turns the near-black base
+                     grey. Sized by CSS; the drawing buffer is set in JS. -->
+                <canvas class="price__cv" data-top="#2F2F2F" data-bot="#262626"></canvas>
+                <h3 class="price__title">Web &amp;<br>Branding</h3>
+                <!-- three stacked squares, base + SCREEN@.6 blur 6 +
+                     LINEAR_DODGE@.6 blur 24 — the glow is the same square
+                     twice, not a box-shadow -->
+                <div class="price__badge">
+                  <i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="price__right">
+                <p class="price__price"><span class="price__cur">$</span>499</p>
+                <div class="price__body">
+                  <p class="price__desc">No compromise marketing websites that convey your vision to your audiences.</p>
+                  <ul class="price__bullets">
+              <li><img src="assets/img/icons/price-tick.svg" alt="" width="21" height="21"><span>Boost recall</span></li>
+              <li><img src="assets/img/icons/price-tick.svg" alt="" width="21" height="21"><span>Maximise conversions</span></li>
+              <li><img src="assets/img/icons/price-tick.svg" alt="" width="21" height="21"><span>Generate excitement</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="price__card price__card--2">
+            <div class="price__row">
+              <div class="price__left">
+                <!-- the ripple. Opaque, and it IS the column's surface:
+                     the crests are added on top of it, and a transparent
+                     canvas under a screen blend turns the near-black base
+                     grey. Sized by CSS; the drawing buffer is set in JS. -->
+                <canvas class="price__cv" data-top="#262626" data-bot="#242424"></canvas>
+                <h3 class="price__title">Product<br>Design</h3>
+                <!-- three stacked squares, base + SCREEN@.6 blur 6 +
+                     LINEAR_DODGE@.6 blur 24 — the glow is the same square
+                     twice, not a box-shadow -->
+                <div class="price__badge">
+                  <i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="price__right">
+                <p class="price__price"><span class="price__cur">$</span>499</p>
+                <div class="price__body">
+                  <p class="price__desc">No compromise marketing websites that convey your vision to your audiences.</p>
+                  <ul class="price__bullets">
+              <li><img src="assets/img/icons/price-tick.svg" alt="" width="21" height="21"><span>Maximise delight</span></li>
+              <li><img src="assets/img/icons/price-tick.svg" alt="" width="21" height="21"><span>Minimise churn</span></li>
+              <li><img src="assets/img/icons/price-tick.svg" alt="" width="21" height="21"><span>Boost LTV</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="price__card price__card--3">
+            <div class="price__row">
+              <div class="price__left">
+                <!-- the ripple. Opaque, and it IS the column's surface:
+                     the crests are added on top of it, and a transparent
+                     canvas under a screen blend turns the near-black base
+                     grey. Sized by CSS; the drawing buffer is set in JS. -->
+                <canvas class="price__cv" data-top="#262626" data-bot="#191919"></canvas>
+                <h3 class="price__title">GTM</h3>
+                <!-- three stacked squares, base + SCREEN@.6 blur 6 +
+                     LINEAR_DODGE@.6 blur 24 — the glow is the same square
+                     twice, not a box-shadow -->
+                <div class="price__badge">
+                  <i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="price__right">
+                <p class="price__price"><span class="price__cur">$</span>499</p>
+                <div class="price__body">
+                  <p class="price__desc">No compromise marketing websites that convey your vision to your audiences.</p>
+                  <ul class="price__bullets">
+              <li><img src="assets/img/icons/price-tick.svg" alt="" width="21" height="21"><span>Craft a narrative</span></li>
+              <li><img src="assets/img/icons/price-tick.svg" alt="" width="21" height="21"><span>Generate asymmetric returns</span></li>
+              <li><img src="assets/img/icons/price-tick.svg" alt="" width="21" height="21"><span>Entice investors</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+          </div>
+        </div>
+          </div>
+        </div>
+
+       </div><!-- /.work__exit -->
+      </div><!-- /.work__lens -->
+
+      <!-- the copy. Every row is min-height, so an extra line grows the box and
+           the construction follows it. -->
+      <div class="work__content" id="wkContent">
+
+        <div class="work__head glass" id="wkHeadBox"
+             data-glass data-glass-refraction="2" data-glass-depth="24"
+             data-glass-dispersion="1" data-glass-frost="0" data-glass-splay="0.5"
+             data-glass-radius="0">
+          <span class="glass__rim" data-squircle="0" data-smoothing="0" data-squircle-ring="1"></span>
+          <h2 id="wkHead">Product launch for the leading AI native software for accountants.</h2>
+        </div>
+
+        <div class="work__row2">
+          <div class="work__brand">
+            <div class="work__brandtop">
+              <img id="wkFav" src="assets/img/icons/work-mark.svg" alt="" width="29" height="29">
+              <b id="wkBrand">Abacor</b>
+            </div>
+            <p class="work__sub" id="wkSub">AI for Accountants.</p>
+          </div>
+          <div class="work__desccell">
+            <p class="work__desc" id="wkDesc">No compromise marketing websites than convey the vision of your brand to your audience.</p>
+          </div>
+        </div>
+
+        <div class="work__row3">
+          <div class="work__date"><p class="work__sub" id="wkDate">May 25 - May 26</p></div>
+          <div class="work__tags" id="wkTags"></div>
+          <a class="work__view glass" id="wkView" href="#project"
+             data-glass data-glass-refraction="2" data-glass-depth="24"
+             data-glass-dispersion="1" data-glass-frost="0" data-glass-splay="0.5"
+             data-glass-radius="0">
+            <span class="glass__rim" data-squircle="0" data-smoothing="0" data-squircle-ring="1"></span>
+            <span id="wkViewLabel">View Project</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- construction LAST: in the file the two arcs and the four verticals
+           are siblings of the device frame and come after it, so they draw over
+           the television and over the copy. DOM order is the only z-order in
+           this subtree. Generated in work.js from MEASURED row geometry, so an
+           extra line of copy moves the lines and their plus marks with it. -->
+      <svg class="wcons" id="wkCons" aria-hidden="true"></svg>
+
+      <!-- THE LENS FILTER. Barrel warp + a per-channel chromatic split + an
+           edge blur, all off ONE displacement map sampled three times at three
+           scales — warp, warp+ca and warp-ca — so the red and blue channels
+           land `ca` px apart and green sits between them. Recombined by plain
+           addition (feComposite arithmetic k2=1 k3=1), which is exact only
+           because the lens layer underneath is opaque.
+
+           color-interpolation-filters="sRGB" is NOT optional: the SVG default
+           is linearRGB and every arithmetic result would come out different.
+
+           The blur is masked to the RIM by the second map and merged back over
+           the sharp result, so the middle of the frame stays crisp and only the
+           edges defocus. Both feImages get their data URL on `href` AND
+           `xlink:href` — engines disagree about which they honour — and both
+           are preserveAspectRatio="none" so the falloff is ELLIPTICAL: full
+           strength at the middle of every edge, which a circular falloff on a
+           16:9 box would miss entirely. -->
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <filter id="wkLensFx" x="-6%" y="-6%" width="112%" height="112%"
+                color-interpolation-filters="sRGB">
+          <feImage id="wkLensMap" result="MAP" preserveAspectRatio="none"/>
+          <feDisplacementMap id="wkDispR" in="SourceGraphic" in2="MAP" scale="0"
+                             xChannelSelector="R" yChannelSelector="G" result="DR"/>
+          <feColorMatrix in="DR" type="matrix" result="CR"
+            values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+          <feDisplacementMap id="wkDispG" in="SourceGraphic" in2="MAP" scale="0"
+                             xChannelSelector="R" yChannelSelector="G" result="DG"/>
+          <feColorMatrix in="DG" type="matrix" result="CG"
+            values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+          <feDisplacementMap id="wkDispB" in="SourceGraphic" in2="MAP" scale="0"
+                             xChannelSelector="R" yChannelSelector="G" result="DB"/>
+          <feColorMatrix in="DB" type="matrix" result="CB"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+          <feComposite in="CR"  in2="CG" operator="arithmetic"
+                       k1="0" k2="1" k3="1" k4="0" result="CRG"/>
+          <feComposite in="CRG" in2="CB" operator="arithmetic"
+                       k1="0" k2="1" k3="1" k4="0" result="SPLIT"/>
+          <feGaussianBlur id="wkLensBlur" in="SPLIT" stdDeviation="0" result="BLUR"/>
+          <feImage id="wkLensMask" result="MASK" preserveAspectRatio="none"/>
+          <feComposite in="BLUR" in2="MASK" operator="in" result="RIM"/>
+          <feMerge><feMergeNode in="SPLIT"/><feMergeNode in="RIM"/></feMerge>
+        </filter>
+      </svg>
+
+      <!-- THE SCROLLER, Figma 538:6046 / demon.md 2.2. One of them, never at
+           rest anywhere visible. Two identical layers; the second is the bloom. -->
+      <div class="work__rule" id="wkScr" aria-hidden="true">
+        <div><img src="assets/img/icons/work-tick.svg" alt="" width="20" height="11"><span><i></i><i></i><i></i></span></div>
+        <div><img src="assets/img/icons/work-tick.svg" alt="" width="20" height="11"><span><i></i><i></i><i></i></span></div>
+      </div>
+
+    </div>
+
+    <!-- ==================================================================
+         SECTION 4 — Figma 903:15880 ("studio"). The band at panel-local
+         y 252; see the --st-top note in studio.css.
+
+         THIRD PANEL ON THE SHARED STAGE. `.studio__col`'s top:2160px is the
+         entire offset, the same way `.work__col`'s top:1080px is. The seam
+         above it is OPEN — that is what lets studio's two arcs and its
+         dashed vertical, authored 111px above its own top edge, run up into
+         section 3 instead of being clipped at 2160.
+
+         2160 IS A SPLICE POINT. Studio is not the section after work: the
+         panel work transforms into goes between them, and moving studio is
+         that number plus STAGE_3 in studio.js, nothing else.
+         ============================================================== -->
+
+      <!-- ====================================================================
+           SECTION 5 — FAQ — Figma 951:2787 inside 952:2990.
+
+           FOURTH PANEL ON THE SHARED STAGE. `.faq__col`'s top is the entire
+           offset, the same way `.work__col`'s 1080 and `.studio__col`'s 2450
+           are: studio's slot is 1080 whatever its own frame measures, so this
+           sits at 2450 + 1080 = 3530.
+
+           Every coordinate is frame-local out of ref/faq-probe.txt — the
+           property dump, not the codegen. The column is the same 1400
+           (260..1660) sections 2, 3 and 4 use, with the heading on the left and
+           the accordion 930 wide at x 730.
+
+           The construction is GENERATED in faq.js and inserted as this panel's
+           first child — nothing here is a traced vector.
+           ================================================================= -->
+      <div class="faq__col" id="faqCol">
+
+        <!-- Two lines, and the file insets the second by 54 to clear the CLOUD
+             that sits at (260, 304) — 44x44, exported, pixel-stepped. -->
+        <h2 class="faq__head"><span>If you were</span><span>wondering...</span></h2>
+        <img class="faq__cloud" src="assets/img/icons/faq-cloud.svg"
+             alt="" width="44" height="44" aria-hidden="true">
+
+        <!-- Rows are 73 shut and 179 open and BOTH states are authored, so the
+             open height is measured rather than chosen. The answer is laid out
+             at full size from the first frame and the row's own overflow is
+             what hides it — the pricing stack's construction exactly.
+
+             The LAST row carries an empty stroke array in the file: no rule on
+             it at all. That is in the dump and invisible in the render. -->
+        <div class="faq__list" id="faqList">
+          <div class="faq__row" data-i="0" tabindex="0" role="button"
+               aria-expanded="false">
+            <p class="faq__q">What does CNVRT actually do?</p>
+            <img class="faq__chev" src="assets/img/icons/faq-chevron.svg"
+                 alt="" width="10" height="6" aria-hidden="true">
+          </div>
+          <div class="faq__row" data-i="1" tabindex="0" role="button"
+               aria-expanded="false">
+            <p class="faq__q">Who do you work with?</p>
+            <img class="faq__chev" src="assets/img/icons/faq-chevron.svg"
+                 alt="" width="10" height="6" aria-hidden="true">
+          </div>
+          <div class="faq__row" data-i="2" tabindex="0" role="button"
+               aria-expanded="false">
+            <p class="faq__q">What does agent-first mean?</p>
+            <img class="faq__chev" src="assets/img/icons/faq-chevron.svg"
+                 alt="" width="10" height="6" aria-hidden="true">
+          </div>
+          <div class="faq__row" data-i="3" tabindex="0" role="button"
+               aria-expanded="false">
+            <p class="faq__q">What don&#39;t you do?</p>
+            <img class="faq__chev" src="assets/img/icons/faq-chevron.svg"
+                 alt="" width="10" height="6" aria-hidden="true">
+          </div>
+          <div class="faq__row" data-i="4" tabindex="0" role="button"
+               aria-expanded="false">
+            <p class="faq__q">What does CNVRT actually do?</p>
+            <img class="faq__chev" src="assets/img/icons/faq-chevron.svg"
+                 alt="" width="10" height="6" aria-hidden="true">
+          </div>
+          <div class="faq__row is-open" data-i="5" tabindex="0" role="button"
+               aria-expanded="true">
+            <p class="faq__q">Who owns the work?</p>
+            <img class="faq__chev" src="assets/img/icons/faq-chevron.svg"
+                 alt="" width="10" height="6" aria-hidden="true">
+            <p class="faq__a">You do. Full IP transfer on final payment. Source files, design tokens, the .md brand spec, everything.</p>
+          </div>
+          <div class="faq__row" data-i="6" tabindex="0" role="button"
+               aria-expanded="false">
+            <p class="faq__q">Where are you based?</p>
+            <img class="faq__chev" src="assets/img/icons/faq-chevron.svg"
+                 alt="" width="10" height="6" aria-hidden="true">
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           FOOTER — Figma `954:3008`. ONE 1080 panel through THREE keyframes
+           (937:1209 / 937:1623 / 937:320), not three sections: the same sky,
+           the same plus field and the same HUD in three states. The panel sits
+           at stage 4287 = 3274 + the faq's own 1013, flush like all of them.
+           The plus field and the HUD are GENERATED in footer.js — the field
+           from a 200 x 170 pitch, the HUD out of ref/footer-hud.json, which
+           was extracted from the node rather than typed.
+           ================================================================= -->
+      <!-- THE STARFIELD, and it is BEFORE the panel because DOM order is the
+           z-order here — this section, like the hero, carries no z-index at all.
+           It paints the ground the moment the HUD arms, so the panel hands its
+           own #141414 over (`html.ftr-hud .footer__col { background:transparent }`).
+
+           OUTSIDE `.footer__col`, which is `overflow:hidden` and 1920 wide, and
+           the brief (Figma 565:7314) is explicit that the HUD and the star field
+           are the parts that must scale with the screen.
+
+           ABSOLUTE, NOT FIXED — the same rule #pxenv records below: the stage
+           carries a transform, and a fixed descendant of a transformed element
+           resolves against that element rather than the viewport, so `fixed`
+           would ride the stage. Negating the stage's own translate pins it to
+           the viewport in pure CSS. -->
+      <canvas class="ftr-layer" id="ftrStars" aria-hidden="true"></canvas>
+
+      <div class="footer__col" id="footCol">
+
+        <!-- the world. One plate at two rects: 2049.6x1155.7 at (-50.8, 146)
+             is its rest, and footer.js carries it back out to the 3044.5 the
+             first two frames show. SCREEN in the file, so it screens here. -->
+        <img class="footer__sky" src="assets/img/footer/sky.webp" alt=""
+             aria-hidden="true" decoding="async">
+
+        <!-- step 1. OT Marmo Book 96/96 at -0.96 in #F2EAE4, and the two 80x80
+             glyphs are exported instances, not drawn. -->
+        <div class="footer__head" id="footHead">
+          <div class="footer__line footer__line--a"><span>Ship</span><img
+               class="footer__glyph" src="assets/img/footer/dumbell.svg"
+               alt="" width="80" height="80"><span>stronger.</span></div>
+          <div class="footer__line footer__line--b"><span>Ship</span><img
+               class="footer__glyph" src="assets/img/footer/starship.svg"
+               alt="" width="80" height="80"><span>faster.</span></div>
+        </div>
+
+        <!-- THE TRIGGER ZONE — `963:5497`, a red 10% frame in the file named
+             `hover state 1 star trigger area`. 726 x 351 at (597, 352), and its
+             centre (960, 527.5) is the HUD's own centre (960, 527) to the half
+             pixel, so nothing needed nudging. It draws nothing; it is a hit box.
+
+             THE CTA IS A CHILD OF IT, and that is not a layout preference. As a
+             sibling it fires `pointerleave` on the zone the moment the cursor
+             crosses onto the button, collapsing the HUD exactly as you go to
+             click it (demon.md §4.7). Its 908/511 therefore becomes 311/159. -->
+        <div class="footer__zone" id="footZone">
+
+          <!-- step 2. 105x29 at (908, 511), radius 7 at cornerSmoothing 1.0 —
+               a squircle, so clip-path — carrying the file's GLASS material. -->
+          <button class="footer__cta" id="footCta" type="button"
+                  data-squircle="7" data-smoothing="1"
+                  data-glass-depth="24" data-glass-splay="0.5">
+            <span>Book a call</span>
+          </button>
+        </div>
+
+        <!-- step 3 -->
+        <div class="footer__bar">
+          <div class="footer__rule"></div>
+
+          <div class="footer__meta footer__jump">JUMP TO
+            <ul class="footer__links">
+              <li><a href="#work"><span class="bx">[ ]</span>WORK</a></li>
+              <li><a href="#offerings"><span class="bx">[ ]</span>OFFERINGS</a></li>
+              <li><a href="#pricing"><span class="bx">[ ]</span>PRICING</a></li>
+            </ul>
+          </div>
+
+          <div class="footer__meta footer__reach">REACH US
+            <a class="footer__mail" href="mailto:kl@cnvrtlabs.com">kl@cnvrtlabs.com</a>
+          </div>
+
+          <img class="footer__social" src="assets/img/footer/social.png"
+               alt="LinkedIn and X" width="38" height="14">
+
+          <!-- the file's 206x34 box breaks after the year, not after "ALL" -->
+          <p class="footer__meta footer__legal">CNVRTLABS&copy; 2026<br>ALL RIGHTS RESERVED</p>
+
+          <p class="footer__meta footer__addr">WEWORK, BLOCK-L,
+EMBASSY TECHVILLAGE,
+BANGALORE - 560103</p>
+
+          <!-- the last word is not solid: white at 16% with a 1px white 50%
+               stroke, i.e. an outlined word. -->
+          <p class="footer__closer">Break the internet with your next <em>website.</em></p>
+        </div>
+      </div>
+
+      <!-- THE LENS, and it is AFTER the panel so the curved HUD paints over it.
+           Painting over the CTA too is fine and was checked rather than assumed:
+           the HUD's innermost marks end at x=769.7 and x=1152.7, the button is
+           908..1013, and the barrel map moves artwork INWARD by `edge` — 1.2615
+           at rest, 1.4053 at full warp — landing them at x=809 and x=825. 83px
+           clear of the button at the worst of it. -->
+      <canvas class="ftr-layer" id="ftrLens" aria-hidden="true"></canvas>
+
+
+    <!-- THE SECOND ENVELOPE, BETWEEN THE TWO COLUMNS.
+
+         Above the pricing frame so it can eat it, and BELOW studio so studio
+         rides up ON the effect with the front welded under its top edge — which
+         is the hero pair's arrangement exactly. There, the eaten thing is
+         outside the stage, so `#env` under the stage already sits between them;
+         here the eaten thing is inside the stage, so the canvas has to come in
+         with it and sit between the columns.
+
+         Studio cannot overtake the front because the front IS studio's top edge
+         less the lead: `frontY = studioTop - gap`, measured 290.00 apart on
+         every frame of the beat. It is welded, not raced.
+
+         POSITION: ABSOLUTE, NOT FIXED. The stage carries a transform and a fixed
+         descendant of a transformed element resolves against that element rather
+         than the viewport, so `fixed` would ride the stage. Negating the stage's
+         own translate pins these to the viewport in pure CSS.
+
+         #pxmask is the black floor and #pxenv is the line that eats. See
+         work.css for why the floor is a plate and not the shader's own. -->
+    <i class="pxmask" id="pxmask" aria-hidden="true"></i>
+    <canvas id="pxenv" aria-hidden="true"></canvas>
+
+    <div class="studio__col" id="stCol">
+
+      <h2 class="studio__head">
+        <span>Are we for</span>
+        <span class="studio__faceid"><img src="assets/img/icons/st-faceid.svg" alt="" width="44" height="44"></span>
+        <span>you?</span>
+      </h2>
+
+      <!-- the alert, 903:15771. THREE stacked copies of one 36x36 box: base,
+           4px-blur over SCREEN, 25px-blur over LINEAR_DODGE (= plus-lighter,
+           NOT `linear-dodge`, which is not a CSS value). Each copy carries
+           its own 2px stroke, so the glow is the box and not just the mark. -->
+      <div class="studio__alert" aria-hidden="true">
+        <span class="studio__alert-l"></span>
+        <span class="studio__alert-l is-g1"></span>
+        <span class="studio__alert-l is-g2"></span>
+      </div>
+
+      <p class="studio__note">Not everyone</p>
+
+      <!-- three rows on an even 60px pitch, in FIXED slots. Figma's middle row
+           reads 283.5 to our 281: auto-layout slop from a padded wrapper on
+           the unfocused row. An even pitch reproduces the block's 163 height
+           exactly at both ends, and fixed slots are why lines 1 and 3 do not
+           move when line 2 grows — which is what Figma shows. -->
+      <div class="studio__list" id="stList">
+        <div class="studio__line" data-i="0"><span>Understands you and your audience.</span></div>
+        <div class="studio__line" data-i="1"><span>Thinks like a partner.</span></div>
+        <div class="studio__line" data-i="2"><span>Executes with ownership.</span></div>
+      </div>
+
+      <!-- THE HUD. One instrument, moved — not three sets.
+
+           Positioned from the focused row's CENTRE, one rule for all three
+           rows. Figma's two hand-placed positions are 55px apart while the
+           rows are 60 apart, so transcribing them would leave this 10px off
+           the row by line three. Derived, it lands within 3px of Figma on
+           line 1 and 0.5px on line 2.
+
+           x is transcribed literally; only y is derived. -->
+      <div class="studio__hud" id="stHud" aria-hidden="true">
+        <img class="studio__hud-br st-l" src="assets/img/icons/st-bracket.svg" alt="" width="10" height="62">
+        <img class="studio__hud-br st-r" src="assets/img/icons/st-bracket.svg" alt="" width="10" height="62">
+        <i class="studio__hud-tick st-l"></i>
+        <i class="studio__hud-tick st-r"></i>
+        <i class="studio__hud-dot st-l is-up"></i>
+        <i class="studio__hud-dot st-r is-up"></i>
+        <i class="studio__hud-dot st-l is-dn"></i>
+        <i class="studio__hud-dot st-r is-dn"></i>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     SECTION 3's SPACER. Pure scroll length and the #work anchor; the visible
+     section is `.work__col` above, inside the shared stage. Its height is
+     written by work.js from the item budget, so the two cannot drift.
+     ======================================================================= -->
+<section class="work sec3" id="work" aria-label="Work"></section>
+
+<!-- ==========================================================================
+     SECTION 4's SPACER. Pure scroll length and the #studio anchor; the visible
+     panel is `.studio__col` above, inside the shared stage. Studio adds NO
+     pin, so its whole budget is the runway that carries its own 1080 panel off
+     the top at LANDED: 1080 / 0.6 = 1800.
+     ======================================================================= -->
+<section class="studio" id="studio" aria-label="Studio"></section>
+
+<!-- Scroll for section 5. The visible panel is `.faq__col` above, inside the
+     shared stage; this only supplies length, exactly as .work and .studio do. -->
+<section class="faq" id="faq" aria-label="FAQ"></section>
+
+<!-- Scroll for the footer. The visible panel is `.footer__col` above, inside
+     the shared stage; this only supplies length, exactly as the others do.
+     2600 carries the panel's 1080 off the top at LANDED = 0.60 (1800) plus the
+     runway the three beats need on top of it. -->
+<section class="footer" id="footer" aria-label="Footer"></section>
+
+<script>SL("assets/js/squircle.js", "m-squircle")</script>
+<script>SL("assets/js/glass.js", "m-glass")</script>
+
+<!-- Ordering is load-bearing: SY and docTop() must exist before shader.js runs,
+     and .sec2 must be in the DOM before measureOffTop() reads it. -->
+<script src="assets/js/scroll.js"></script>
+<script>SL("assets/js/shader.js", "m-shader")</script>
+<script>SL("assets/js/offerings.js", "m-offerings")</script>
+<script>SL("assets/js/work.js", "m-work")</script>
+<script>SL("assets/js/studio.js", "m-studio")</script>
+<!-- after shader.js for window.ENVKIT and after work.js for WK_BEAT; it reads
+     both at rAF time, so only the load order matters, not an init order -->
+<script>SL("assets/js/pxenv.js", "m-pxenv")</script>
+<script>SL("assets/js/faq.js", "m-faq")</script>
+<script>SL("assets/js/footer.js", "m-footer")</script>
+<script>SL("assets/js/textreveal.js", "m-textreveal")</script>
+<!-- LAST: it warms what every other module built. -->
+<!-- the ripple on the cards. three.js comes from the vendored IIFE, not a
+     CDN: an ES module import is fetched under CORS and every local file is
+     cross-origin on file://, so the import would be blocked there. -->
+<script>SL("vendor/three-bundle.js", "m-three")</script>
+<script>SL("vendor/three-loader.js", "m-three")</script>
+<script>SL("assets/js/prwave.js", "m-prwave")</script>
+
+<!-- The footer's hover state. AFTER footer.js, which is what builds `#footHud`
+     — the lens serialises that live SVG into its plate rather than carrying a
+     second copy of the geometry. ftrstars.js needs the vendored three above it;
+     ftrlens.js is raw WebGL and needs none of it, deliberately: the HUD is the
+     footer's structure and has no business waiting on a 766KB bundle. -->
+<script>SL("assets/js/ftr-hudfont.js", "m-ftrstars")</script>
+<script>SL("assets/js/ftrstars.js", "m-ftrstars")</script>
+<script>SL("assets/js/ftrlens.js", "m-ftrlens")</script>
+<script>SL("assets/js/loader.js", "m-loader")</script>
+
+<!-- Dev only: the glasset control panel. Press G to hide it. Every control
+     writes to something the page already reads — a data-glass-* attribute,
+     a CSS custom property, or window.GA_TUNE — so deleting this one line
+     removes the panel and changes nothing else. -->
+<!-- <script src="assets/js/tuner.js"></script> -->
+<script>
+  addEventListener('keydown', function (e) {
+    if (e.key === 'd' || e.key === 'D') document.body.classList.toggle('dev');
+  });
+</script>
+<!-- ==========================================================================
+     THE STRIP PANEL. Injected into strip.html by tools/make-strip.py.
+     ========================================================================== -->
+<style id="strip-css"></style>
+<style>
+#strip {
+  position: fixed; top: 10px; right: 10px; z-index: 2147483647;
+  width: 292px; max-height: calc(100vh - 20px); overflow: auto;
+  font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace;
+  color: #e8e8e8; background: rgba(14,14,14,.94);
+  border: 1px solid rgba(255,255,255,.16); border-radius: 8px;
+  padding: 9px 10px 11px; user-select: none;
+  box-shadow: 0 8px 30px rgba(0,0,0,.6);
+}
+#strip.is-min { width: auto; }
+#strip.is-min .strip-body { display: none; }
+#strip h4 { margin: 9px 0 4px; font-size: 10px; letter-spacing: .09em;
+            text-transform: uppercase; color: #8d8d8d; font-weight: 600; }
+#strip label { display: flex; align-items: center; gap: 6px; padding: 1px 0; cursor: pointer; }
+#strip label:hover { color: #fff; }
+#strip input[type=checkbox] { margin: 0; accent-color: #ff7a2f; }
+#strip .row { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0; }
+#strip button {
+  font: inherit; color: #e8e8e8; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.16); border-radius: 5px;
+  padding: 3px 7px; cursor: pointer;
+}
+#strip button:hover { background: rgba(255,255,255,.17); }
+#strip button.on { background: #ff7a2f; border-color: #ff7a2f; color: #131313; font-weight: 700; }
+#strip .meter { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+#strip .fps { font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+#strip .sub { color: #9a9a9a; }
+#strip .bar { height: 3px; background: rgba(255,255,255,.1); border-radius: 2px; margin: 5px 0 2px; overflow: hidden; }
+#strip .bar i { display: block; height: 100%; background: #ff7a2f; }
+#strip .note { color: #7e7e7e; margin-top: 7px; padding-top: 6px;
+               border-top: 1px solid rgba(255,255,255,.1); }
+#strip .warn { color: #ffb27a; }
+#strip .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+</style>
+
+<div id="strip">
+  <div class="hd">
+    <div class="meter">
+      <span class="fps" id="s-fps">--</span>
+      <span class="sub">fps</span>
+      <span class="sub" id="s-p50"></span>
+    </div>
+    <button id="s-min" title="collapse">_</button>
+  </div>
+  <div class="bar"><i id="s-bar" style="width:0"></i></div>
+  <div class="sub" id="s-where">idle</div>
+
+  <div class="strip-body">
+    <h4>levels &mdash; cumulative, in measured cost order</h4>
+    <div class="row" id="s-levels"></div>
+    <div class="row">
+      <button id="s-none">all on</button>
+      <button id="s-allcss">kill all CSS fx</button>
+      <button id="s-allmod">kill all modules</button>
+      <button id="s-reload">reload</button>
+    </div>
+    <div id="s-groups"></div>
+    <div class="note" id="s-note"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ---------------------------------------------------------------- the switches
+     `css` applies live through one stylesheet. `mod` needs a reload, because the
+     point of a module kill is that the script never runs at all. */
+  var SW = [
+    ['CSS effects', [
+      ['blur',   'filter: all of them',            'css', '*,*::before,*::after{filter:none!important}'],
+      ['f-glow', '  └ work room bloom (animated radius)', 'css', '.work__glow i{filter:none!important}'],
+      ['f-sglow','  └ screen bloom (139px)',   'css', '.work__sglow{filter:none!important}'],
+      ['bdf',    'backdrop-filter',                'css', '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'],
+      ['blend',  'mix-blend-mode',                 'css', '*,*::before,*::after{mix-blend-mode:normal!important;background-blend-mode:normal!important;isolation:auto!important}'],
+      ['shadow', 'box/text-shadow',                'css', '*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}'],
+      ['clip',   'clip-path / mask',               'css', '*,*::before,*::after{clip-path:none!important;-webkit-clip-path:none!important;mask:none!important;-webkit-mask:none!important}'],
+      ['wc',     'will-change (promotion)',        'css', '*,*::before,*::after{will-change:auto!important}'],
+      ['img',    'background images + <img>',      'css', '*,*::before,*::after{background-image:none!important}img{visibility:hidden!important}'],
+      ['svg',    'every <svg>',                    'css', 'svg{visibility:hidden!important}'],
+      ['canvas', 'every <canvas> (composite only)','css', 'canvas{visibility:hidden!important}']
+    ]],
+    ['Clip / mask, one at a time', [
+      ['c-glasset','glasset rim - 2-layer mask, subtract, animated position', 'css',
+       '.glasset__hi,.glasset__lo{-webkit-mask-image:none!important;mask-image:none!important}'],
+      ['c-glowb',  'work glow shape - path() clip under an animated blur', 'css',
+       '.work__glow i > b{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-sglow',  'screen bloom - clip written per frame by work.js', 'css',
+       '.work__sglow{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-screen', 'work screen - path() clip', 'css',
+       '.work__screen{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-devclip','the television - inset clip on an animated scale', 'css',
+       '.work__devclip{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-seed',   'the seed photo - inset clip', 'css',
+       '.work__seed{-webkit-clip-path:none!important;clip-path:none!important}'],
+      ['c-hero',   'hero grid + logo fades - mask-image gradients', 'css',
+       '.hero__grid,.hero__logos,.hero__rail{-webkit-mask-image:none!important;mask-image:none!important}']
+    ]],
+    ['Modules — reload to apply', [
+      ['m-shader',    'shader.js — hero WebGL',        'mod'],
+      ['m-prwave',    'prwave.js — pricing ripple',    'mod'],
+      ['m-three',     '  └ three.js bundle (766 KB)',  'mod'],
+      ['m-pxenv',     'pxenv.js — the envelope',       'mod'],
+      ['m-ftrstars',  'ftrstars.js — footer starfield','mod'],
+      ['m-ftrlens',   'ftrlens.js — footer lens',      'mod'],
+      ['m-textreveal','textreveal.js — the ink masks', 'mod'],
+      ['m-glass',     'glass.js — glass material',     'mod'],
+      ['m-squircle',  'squircle.js — corner smoothing','mod'],
+      ['m-work',      'work.js — the whole section 3', 'mod'],
+      ['m-studio',    'studio.js',                         'mod'],
+      ['m-offerings', 'offerings.js — the stage',      'mod'],
+      ['m-faq',       'faq.js',                            'mod'],
+      ['m-footer',    'footer.js',                         'mod'],
+      ['m-loader',    'loader.js — the 5s hold',       'mod']
+    ]],
+    ['Sections — paint nothing, keep the geometry', [
+      ['s-hero',   'hero',            'css', '#hero{visibility:hidden!important}'],
+      ['s-off',    'offerings',       'css', '#offerings{visibility:hidden!important}'],
+      ['s-work',   'work column',     'css', '.work__col{visibility:hidden!important}'],
+      ['s-glow',   '  └ its glow plates', 'css', '.work__glow,.work__sglow{visibility:hidden!important}'],
+      ['s-studio', 'studio',          'css', '.studio__col{visibility:hidden!important}'],
+      ['s-price',  'pricing + cards', 'css', '.price,.work__cards{visibility:hidden!important}'],
+      ['s-faq',    'faq',             'css', '.faq{visibility:hidden!important}'],
+      ['s-foot',   'footer',          'css', '.footer__panel{visibility:hidden!important}']
+    ]]
+  ];
+
+  /* CUMULATIVE LEVELS. Ordered by what the measurements ranked, cheapest to
+     apply first: the paired sweep on 2026-08-19 put the animated work bloom
+     above the noise floor and nothing else, so it goes first; WebGL priced at
+     2.4 ms for all five contexts, so it goes late. Each level INCLUDES the ones
+     before it, so the first level that feels smooth is the answer. */
+  var LEVELS = [
+    ['0', 'everything on', []],
+    ['1', 'work room bloom off', ['f-glow']],
+    ['2', '+ screen bloom', ['f-glow', 'f-sglow']],
+    ['3', '+ every filter', ['blur']],
+    ['4', '+ shadows, clips, masks', ['blur', 'shadow', 'clip']],
+    ['5', '+ all WebGL modules', ['blur', 'shadow', 'clip', 'm-shader', 'm-prwave', 'm-three', 'm-pxenv', 'm-ftrstars', 'm-ftrlens']],
+    ['6', '+ blend modes', ['blur', 'shadow', 'clip', 'm-shader', 'm-prwave', 'm-three', 'm-pxenv', 'm-ftrstars', 'm-ftrlens', 'blend']],
+    ['7', '+ the ink masks', ['blur', 'shadow', 'clip', 'm-shader', 'm-prwave', 'm-three', 'm-pxenv', 'm-ftrstars', 'm-ftrlens', 'blend', 'm-textreveal']],
+    ['8', 'bare DOM', ['blur', 'shadow', 'clip', 'm-shader', 'm-prwave', 'm-three', 'm-pxenv', 'm-ftrstars', 'm-ftrlens', 'blend', 'm-textreveal', 'canvas', 'wc', 'bdf']]
+  ];
+
+  var ALL = {};
+  SW.forEach(function (g) { g[1].forEach(function (s) { ALL[s[0]] = s; }); });
+
+  var sheet = document.getElementById('strip-css');
+  function applyCss() {
+    var out = [];
+    for (var k in ALL) {
+      var s = ALL[k];
+      if (s[2] === 'css' && window.STRIP.off(k)) out.push(s[3]);
+    }
+    sheet.textContent = out.join('\n');
+  }
+
+  /* ------------------------------------------------------------------ the panel */
+  var box = document.getElementById('s-groups');
+  SW.forEach(function (g) {
+    var h = document.createElement('h4'); h.textContent = g[0]; box.appendChild(h);
+    g[1].forEach(function (s) {
+      var l = document.createElement('label');
+      var c = document.createElement('input');
+      c.type = 'checkbox'; c.checked = window.STRIP.off(s[0]);
+      c.onchange = function () {
+        window.STRIP.set(s[0], c.checked);
+        if (s[2] === 'css') { applyCss(); flash(); }
+        else needReload();
+      };
+      l.appendChild(c);
+      l.appendChild(document.createTextNode(s[1]));
+      box.appendChild(l);
+    });
+  });
+
+  var note = document.getElementById('s-note');
+  var dirty = false;
+  function needReload() {
+    dirty = true;
+    note.className = 'note warn';
+    note.textContent = 'module change — reload to apply';
+  }
+  function flash() {
+    if (dirty) return;
+    note.className = 'note';
+    note.textContent = 'applied';
+    setTimeout(function () { if (!dirty) note.textContent = tip; }, 700);
+  }
+  var tip = 'levels are cumulative. the first one that feels smooth is your answer. '
+          + 'module rows need a reload; css rows are live.';
+  note.textContent = tip;
+
+  var lv = document.getElementById('s-levels');
+  LEVELS.forEach(function (L) {
+    var b = document.createElement('button');
+    b.textContent = L[0]; b.title = L[1];
+    b.onclick = function () {
+      for (var k in ALL) window.STRIP.set(k, false);
+      L[2].forEach(function (k) { window.STRIP.set(k, true); });
+      window.STRIP.save();
+      location.reload();
+    };
+    lv.appendChild(b);
+  });
+  document.getElementById('s-none').onclick = function () {
+    for (var k in ALL) window.STRIP.set(k, false);
+    window.STRIP.save(); location.reload();
+  };
+  document.getElementById('s-allcss').onclick = function () {
+    for (var k in ALL) if (ALL[k][2] === 'css') window.STRIP.set(k, true);
+    window.STRIP.save(); location.reload();
+  };
+  document.getElementById('s-allmod').onclick = function () {
+    for (var k in ALL) if (ALL[k][2] === 'mod') window.STRIP.set(k, true);
+    window.STRIP.save(); location.reload();
+  };
+  document.getElementById('s-reload').onclick = function () { location.reload(); };
+  document.getElementById('s-min').onclick = function () {
+    document.getElementById('strip').classList.toggle('is-min');
+  };
+
+  applyCss();
+
+  /* ------------------------------------------------------------------ the meter
+     p50 over a rolling two-second window, not a mean: one 200 ms stall would
+     drag a mean down for two seconds and hide what the other 119 frames did.
+     Worst is reported beside it because that stall is the thing you can feel. */
+  var el = document.getElementById('s-fps'), p50El = document.getElementById('s-p50');
+  var bar = document.getElementById('s-bar'), where = document.getElementById('s-where');
+  var t = [], last = performance.now(), worst = 0, since = performance.now();
+  function tick(now) {
+    var dt = now - last; last = now;
+    if (dt > 0 && dt < 2000) { t.push(dt); if (dt > worst) worst = dt; }
+    while (t.length > 120) t.shift();
+    if (now - since > 250 && t.length > 8) {
+      since = now;
+      var s = t.slice().sort(function (a, b) { return a - b; });
+      var med = s[s.length >> 1];
+      var fps = 1000 / med;
+      el.textContent = fps.toFixed(0);
+      el.style.color = fps >= 55 ? '#7ee08a' : fps >= 40 ? '#ffd27a' : '#ff7a6b';
+      p50El.textContent = med.toFixed(1) + ' ms  ·  worst ' + worst.toFixed(0) + ' ms';
+      bar.style.width = Math.min(100, fps / 60 * 100).toFixed(0) + '%';
+      worst = 0;
+      var y = Math.round(scrollY);
+      var sec = y < 1200 ? 'hero' : y < 3000 ? 'offerings' : y < 9600 ? 'work pin'
+              : y < 10600 ? 'work release' : y < 14000 ? 'the turn'
+              : y < 17000 ? 'studio' : y < 18800 ? 'faq' : 'footer';
+      where.textContent = 'y ' + y + '  ·  ' + sec;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  addEventListener('keydown', function (e) {
+    if (e.key === 'p' || e.key === 'P') document.getElementById('strip').classList.toggle('is-min');
+  });
+})();
+</script>
+</body>
+</html>
