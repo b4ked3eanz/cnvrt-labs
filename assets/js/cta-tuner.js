@@ -106,9 +106,30 @@
      So every write goes to the module default AND to each live instance. The
      default matters because "copy P" pastes it back over the shipped block;
      the instances are what you are actually looking at. */
+  /* THE RAMP JOINED THE PALETTE ON THE PER-BUTTON SIDE OF THE LINE.
+
+     It started shared, on the reasoning that r0..r3 are cuts through the ramp
+     rather than colours, so a button taking a different palette should still
+     take the same bands. That held right up until two buttons were tuned in
+     one sitting and the second one's cuts silently replaced the first's — the
+     two copied blocks came back differing ONLY in r0..r3, which is not two
+     saved states, it is one slider read twice.
+
+     A cut is only meaningful against the palette it is cutting. Five stops
+     whose shares should be 27/2/15/25/31 on one plate and 13/26/34/-2/29 on
+     another are not the same material wearing two coats; they are two
+     materials. So the ramp follows the colour and everything else — the field,
+     the sheen, the edge, the hover curve — stays shared. */
+  var PER_CTA = { r0: 1, r1: 1, r2: 1, r3: 1, blend: 1, phaseOff: 1 };
+
   function writeP(k, v) {
+    if (PER_CTA[k]) {
+      var i = inst();
+      if (i && i.P) i.P[k] = v;
+      return;
+    }
     window.CTA_SILK.P[k] = v;
-    window.CTA_SILK.instances.forEach(function (i) { if (i.P) i.P[k] = v; });
+    window.CTA_SILK.instances.forEach(function (i2) { if (i2.P) i2.P[k] = v; });
   }
   /* COLOUR IS PER-CTA, EVERYTHING ELSE IS SHARED, and that split is the whole
      shape of this panel.
@@ -215,9 +236,9 @@
       });
     });
 
-    /* Re-read the wells from whichever CTA is selected. The sliders are NOT
-       re-read: they are the same on every button by construction, so re-reading
-       them would only ever show the same numbers back. */
+    /* Re-read the wells AND the per-button sliders from whichever CTA is
+       selected. The shared ones are not re-read: they are identical on every
+       instance by construction, so it would only ever show the same numbers. */
     function showSel() {
       var i = inst();
       if (!i) return;
@@ -227,6 +248,12 @@
         var c = i.PAL[k] || i.PAL.c3;
         el.querySelector('#c_' + k).value = hex(c);
         el.querySelector('#oc_' + k).textContent = hex(c).slice(1);
+      });
+      Object.keys(PER_CTA).forEach(function (k) {
+        var s = el.querySelector('#t_' + k), o = el.querySelector('#o_' + k);
+        if (!s) return;
+        s.value = i.P[k];
+        o.textContent = i.P[k];
       });
       /* A SELECTED BUTTON THAT IS OFF SCREEN IS NOT RUNNING. The
          IntersectionObserver in cta-shader.js stops the loop for anything out
@@ -250,7 +277,7 @@
     });
 
     el.querySelector('#t_copy').addEventListener('click', function () {
-      var CUR = (window.CTA_SILK.instances[0] && window.CTA_SILK.instances[0].P) || P;
+      var CUR = (inst() && inst().P) || P;
       var lines = ['  var P = {'];
       SPEC.forEach(function (s) {
         if (s.length === 1) { lines.push('    /* ' + s[0] + ' */'); return; }
