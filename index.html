@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="assets/css/footer.css">
 <link rel="stylesheet" href="assets/css/wkexit.css">
 <link rel="stylesheet" href="assets/css/wktrans.css">
+<link rel="stylesheet" href="assets/css/cta.css">
 <link rel="stylesheet" href="assets/css/loader.css">
 <link rel="stylesheet" href="assets/css/nav.css">
 <link rel="stylesheet" href="assets/css/sidepanel.css">
@@ -425,7 +426,9 @@
 
       <a class="offerings__pill glass" href="#" data-squircle="8" data-smoothing="1"
          data-glass data-glass-refraction="0.8" data-glass-depth="100"
-         data-glass-dispersion="1" data-glass-frost="4" data-glass-radius="8">
+         data-glass-dispersion="1" data-glass-frost="4" data-glass-radius="8"
+         data-silk data-p="phaseOff:3.2">
+        <canvas class="cta__shader" aria-hidden="true"></canvas>
         <span class="glass__rim" data-squircle="8" data-smoothing="1" data-squircle-ring="1"></span>
         <img src="assets/img/icons/arrow-download.svg" alt="" width="18" height="18">
         <span>Get manifesto</span>
@@ -953,9 +956,22 @@
 
           <!-- step 2. 105x29 at (908, 511), radius 7 at cornerSmoothing 1.0 —
                a squircle, so clip-path — carrying the file's GLASS material. -->
+          <!-- ITS OWN PALETTE, because it has its own plate. This button sits
+               on `assets/img/footer/sky.webp` and nothing else, so the five it
+               is made of are that sky's most vibrant rather than the hero's:
+
+                   python tools/ctapal.py assets/img/footer/sky.webp --n 5
+
+               The r* ride `data-p` because the shader's paramsFor() already
+               parses that attribute for any key in P, and a second attribute
+               for four floats would be a second thing to keep in step. -->
           <button class="footer__cta" id="footCta" type="button"
                   data-squircle="7" data-smoothing="1"
-                  data-glass-depth="24" data-glass-splay="0.5">
+                  data-glass-depth="24" data-glass-splay="0.5"
+                  data-silk data-glass-radius="7"
+                  data-pal="c0:be9d63,c1:ca7417,c2:913f12,c3:401609,c4:0d1f37"
+                  data-p="r0:0.187,r1:0.361,r2:0.548,r3:0.772,phaseOff:7.5">
+            <canvas class="cta__shader" aria-hidden="true"></canvas>
             <span>Book a call</span>
           </button>
         </div>
@@ -1159,8 +1175,18 @@ BANGALORE - 560103</p>
     <!-- 85x29, radius 7 at cornerSmoothing 1.0 - probed, a SQUIRCLE, so
          clip-path and not border-radius. The same button as `.footer__cta`.
          mailto is the site's own contact, the one footer.css already uses. -->
+    <!-- THE SILK. `data-silk` is what cta-shader.js looks for; the canvas is
+         the FIRST child so it paints under the label even before cta.css's
+         z-indexes are considered, and the label is wrapped because a bare text
+         node cannot be given one. The palette is the module default — the hero
+         plate's five most vibrant, see tools/ctapal.py — because this button is
+         fixed and travels over the whole page rather than sitting on one plate.
+         `phaseOff` only has to differ from the other two: identical offsets
+         animate in lockstep and that instantly reads as a loop. -->
     <a class="topnav__cta" href="mailto:kl@cnvrtlabs.com"
-       data-squircle="7" data-smoothing="1">Contact</a>
+       data-squircle="7" data-smoothing="1"
+       data-silk data-glass-radius="7" data-p="phaseOff:0">
+      <canvas class="cta__shader" aria-hidden="true"></canvas><span>Contact</span></a>
     <img class="topnav__corner" src="assets/img/nav/corner.svg" alt=""
          width="22.002" height="20">
   </div>
@@ -1256,6 +1282,13 @@ BANGALORE - 560103</p>
 <script src="assets/js/ftr-hudfont.js"></script>
 <script src="assets/js/ftrstars.js"></script>
 <script src="assets/js/ftrlens.js"></script>
+<!-- THE CTA MATERIAL. After glass.js and squircle.js, both of which it needs
+     to have already resolved the button's box: the shader sizes its drawing
+     buffer from the laid-out element and reads data-glass-radius for the SDF
+     that flattens the field into the rim. cta-tuner.js is dev-only in the
+     sense tuner.js is — remove this one tag and nothing on the page changes. -->
+<script src="assets/js/cta-shader.js"></script>
+<script src="assets/js/cta-tuner.js"></script>
 <script src="assets/js/loader.js"></script>
 
 <!-- Dev only: the glasset control panel. Press G to hide it. Every control

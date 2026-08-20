@@ -1,0 +1,221 @@
+/* ============================================================================
+   THE CTA'S INTERNAL SHADER — LIVE CONTROLS. Shift+W.
+
+   Sliders over `CTA_SILK.P` and colour wells over `CTA_SILK.PAL`. Every
+   parameter in that material is a guess until it has been looked at on the real
+   plate at the real size, and guessing through an edit-reload cycle is how you
+   end up shipping the first plausible value instead of the right one.
+
+   SHIFT+W AND NOT W, and not T either. `t` is a letter people type; the lab
+   page could get away with a bare key because it had one button and no forms,
+   and this page has an email field in the hero and a whole side panel. A
+   modified chord cannot be produced by typing. `T` is also already spoken for
+   in spirit — tuner.js owns G for section 2's glass asset — so the two panels
+   answer to different chords and carry different classes (`.ctuner` here,
+   `.tuner` there), because two panels sharing a class means whichever
+   stylesheet loads last decides what both look like.
+
+   DEV-ONLY IN THE SAME SENSE tuner.js IS: delete the one <script> tag in
+   index.html and nothing about the page changes, because there is no value
+   that lives only in this file. Every control writes to something the shader
+   reads on the next frame anyway.
+
+   THE PALETTE IS EDITABLE HERE TOO, and that is the point of it as much as the
+   floats are. `cta button/README.md` records the reason at length: the
+   difference between a muted tan and a saturated amber of the SAME hue is the
+   difference between "dirty" and "vibrant", and no amount of tuning the field
+   fixes a stop that is the wrong colour. The five come from
+   `python tools/ctapal.py <image>` and this is where they get judged.
+   ==========================================================================*/
+(function () {
+  'use strict';
+
+  /* name, min, max, step. A bare [name] is a group heading. */
+  var SPEC = [
+    ['field'],
+    ['scale',      0.5,  8,     0.01],
+    ['speed',      0,    1.2,   0.005],
+    ['phaseOff',   0,    20,    0.05],
+    ['warp',       0,    3,     0.01],
+    ['contrast',   0,    1.5,   0.01],
+    ['lift',      -1.2,  1.2,   0.005],
+    ['spread',     0.2,  6,     0.02],
+
+    ['ramp — where each stop ends'],
+    ['r0',         0,    1,     0.005],
+    ['r1',         0,    1,     0.005],
+    ['r2',         0,    1,     0.005],
+    ['r3',         0,    1,     0.005],
+    ['blend',      0.005, 0.3,  0.005],
+
+    ['sheen — the light in the ramp'],
+    ['bump',       0,    2,     0.005],
+    ['lightAng',   0,    6.283, 0.01],
+    ['lightZ',     0.05, 2,     0.01],
+    ['anisoT',     1.0,  8,     0.05],
+    ['sheenPow',   0.5,  24,    0.1],
+    ['sheenGain',  0,    3,     0.01],
+    ['glintPow',   4,    240,   1],
+    ['glintGain',  0,    1.5,   0.01],
+
+    ['legibility — a floor, not a taste'],
+    ['lumCap',     0.05, 0.6,   0.005],
+    ['lumCapFree', 0.05, 1.0,   0.005],
+    ['safePad',    0,    30,    0.5],
+
+    ['glass edge'],
+    ['edgeW',      0,    40,    0.5],
+    ['edgeFlat',   0,    1,     0.01],
+    ['edgeDark',   0,    1,     0.01],
+    ['edgeAlpha',  0,    1,     0.01],
+
+    ['hover — values AT FULL ENERGY'],
+    ['hoverWarp',  0,    6,     0.01],
+    ['hoverSpeed', 1,    10,    0.05],
+    ['hoverBump',  1,    6,     0.02],
+    ['hoverGlint', 1,    8,     0.02],
+    ['hoverOct',   0,    2,     0.01],
+    ['hoverPull',  0,    1,     0.01],
+    ['riseMs',     40,   1200,  10],
+    ['fallMs',     40,   2000,  10]
+  ];
+
+  var STOPS = ['c0', 'c1', 'c2', 'c3', 'c4'];
+
+  function hex(a) {
+    return '#' + a.map(function (v) {
+      v = Math.round(Math.max(0, Math.min(255, v)));
+      return (v < 16 ? '0' : '') + v.toString(16);
+    }).join('');
+  }
+  function unhex(h) {
+    var n = parseInt(String(h).replace('#', ''), 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+
+  function boot() {
+    if (!window.CTA_SILK) return;
+    var P = window.CTA_SILK.P, PAL = window.CTA_SILK.PAL;
+
+    var el = document.createElement('div');
+    el.className = 'ctuner';
+    var html = '<h4>cta silk &mdash; shift+w</h4>';
+
+    html += '<div class="grp">palette — the five vibrant stops</div>';
+    STOPS.forEach(function (k) {
+      html += '<div class="row">' +
+                '<label for="c_' + k + '">' + k + '</label>' +
+                '<input id="c_' + k + '" type="color" value="' + hex(PAL[k] || PAL.c3) + '">' +
+                '<output id="oc_' + k + '">' + hex(PAL[k] || PAL.c3).slice(1) + '</output>' +
+              '</div>';
+    });
+
+    SPEC.forEach(function (s) {
+      if (s.length === 1) { html += '<div class="grp">' + s[0] + '</div>'; return; }
+      var k = s[0];
+      html += '<div class="row">' +
+                '<label for="t_' + k + '" title="' + k + '">' + k + '</label>' +
+                '<input id="t_' + k + '" type="range" min="' + s[1] + '" max="' + s[2] +
+                       '" step="' + s[3] + '" value="' + P[k] + '">' +
+                '<output id="o_' + k + '">' + P[k] + '</output>' +
+              '</div>';
+    });
+
+    html += '<div class="grp">preview</div>' +
+            '<div class="row">' +
+              '<label for="t_energy">energy</label>' +
+              '<input id="t_energy" type="range" min="-1" max="1" step="0.01" value="-1">' +
+              '<output id="o_energy">auto</output>' +
+            '</div>' +
+            '<button id="t_copy">copy P + PAL</button>' +
+            '<div class="hint">shift+w closes. energy -1 follows the pointer.</div>';
+
+    el.innerHTML = html;
+    document.body.appendChild(el);
+
+    /* THE PANEL IS NOT A SCROLL SURFACE FOR THE PAGE. Every driver on this page
+       reads SY, and a wheel over a 274px column inside a 1080px viewport would
+       otherwise carry the whole document while you are trying to read a slider.
+       Not preventDefault unconditionally — the panel is taller than the screen
+       and has to scroll ITSELF — so the default is only eaten at the ends. */
+    el.addEventListener('wheel', function (e) {
+      var atTop = el.scrollTop <= 0 && e.deltaY < 0;
+      var atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && e.deltaY > 0;
+      if (atTop || atEnd) e.preventDefault();
+      e.stopPropagation();
+    }, { passive: false });
+
+    SPEC.forEach(function (s) {
+      if (s.length === 1) return;
+      var k = s[0];
+      var inp = el.querySelector('#t_' + k), out = el.querySelector('#o_' + k);
+      inp.addEventListener('input', function () {
+        P[k] = parseFloat(inp.value);
+        out.textContent = P[k];
+      });
+    });
+
+    /* THE COLOUR WELLS WRITE THROUGH TO GL, and they have to do it by hand.
+       Everything in P is re-uploaded every frame because it is hover-reactive;
+       the palette is uploaded ONCE at boot, which is correct for a value that
+       never changes at runtime and is exactly why editing it needs this. */
+    STOPS.forEach(function (k) {
+      var inp = el.querySelector('#c_' + k), out = el.querySelector('#oc_' + k);
+      inp.addEventListener('input', function () {
+        PAL[k] = unhex(inp.value);
+        out.textContent = inp.value.slice(1);
+        window.CTA_SILK.instances.forEach(function (i) {
+          if (i.setStop) i.setStop(k, PAL[k]);
+        });
+      });
+    });
+
+    /* Energy override. -1 hands control back to the pointer; anything >= 0 pins
+       it, so the chaos can be held still and looked at while the sliders move. */
+    var eInp = el.querySelector('#t_energy'), eOut = el.querySelector('#o_energy');
+    eInp.addEventListener('input', function () {
+      var v = parseFloat(eInp.value);
+      window.CTA_SILK.instances.forEach(function (i) {
+        i.energyOverride = (v < 0) ? null : v;
+      });
+      eOut.textContent = (v < 0) ? 'auto' : v.toFixed(2);
+    });
+
+    el.querySelector('#t_copy').addEventListener('click', function () {
+      var lines = ['  var P = {'];
+      SPEC.forEach(function (s) {
+        if (s.length === 1) { lines.push('    /* ' + s[0] + ' */'); return; }
+        lines.push('    ' + s[0] + ': ' + P[s[0]] + ',');
+      });
+      lines.push('  };', '', '  var PAL = {');
+      STOPS.forEach(function (k) {
+        var c = PAL[k] || PAL.c3;
+        lines.push('    ' + k + ': [0x' + hex(c).slice(1, 3) + ', 0x' + hex(c).slice(3, 5) +
+                   ', 0x' + hex(c).slice(5, 7) + '],');
+      });
+      lines.push('  };');
+      var txt = lines.join('\n').replace(/,\n(\s*)\};/g, '\n$1};');
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      console.log(txt);
+      var b = el.querySelector('#t_copy');
+      b.textContent = 'copied — also in console';
+      setTimeout(function () { b.textContent = 'copy P + PAL'; }, 1400);
+    });
+
+    /* `event.code`, not `event.key`: with shift held, `key` is the SHIFTED
+       character, so a layout where shift+w is not 'W' would never match. `code`
+       is the physical key and is the same on every layout. */
+    document.addEventListener('keydown', function (ev) {
+      if (!ev.shiftKey || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.code !== 'KeyW') return;
+      var a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+      ev.preventDefault();
+      el.classList.toggle('on');
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else { boot(); }
+})();

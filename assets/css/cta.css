@@ -1,0 +1,129 @@
+/* =============================================================== CTA SILK ===
+   The shader layer inside a call-to-action. Companion to
+   assets/js/cta-shader.js, which owns the material and every number in it —
+   read its header first, and `cta button/README.md` for how the field was
+   derived from the reference recording.
+
+   THIS FILE OWNS ONE THING: where the canvas sits in the button's stack. The
+   three CTAs it applies to already have their own geometry, their own squircle
+   and, for two of them, the glass material — none of that is touched here, and
+   that is the whole reason this is generic on `[data-silk]` rather than being
+   three copies of a rule with three different selectors.
+
+       .topnav__cta      "Contact"        nav.css        85x29
+       .footer__cta      "Book a call"    footer.css    105x29
+       .offerings__pill  "Get manifesto"  offerings.css 172x38
+
+   NO `isolation: isolate`, AND IT WAS THE OBVIOUS THING TO WRITE. Two of the
+   three carry `data-glass`, whose backdrop-filter samples the page BEHIND the
+   element; isolating the host gives that filter a group with nothing in it to
+   sample. All three are stacking contexts already — squircle.js sets a
+   clip-path on every one of them and a clip-path other than `none` creates one
+   — so the z-indexes below resolve inside the button either way.
+   ========================================================================== */
+
+[data-silk] {
+  position: relative;
+  /* the squircle clip already does this; belt and braces for a browser that
+     drops the clip-path, where a full-bleed canvas would otherwise square off
+     a rounded button */
+  overflow: hidden;
+}
+
+/* UNDER EVERYTHING THE BUTTON ALREADY HAD. z-index 0 rather than -1: a negative
+   index would put the canvas behind the host's own background — `.footer__cta`
+   paints rgba(255,255,255,.04) and `.offerings__pill` its own fill — and the
+   material would be showing through a scrim of the thing it is replacing. */
+[data-silk] > .cta__shader {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* The rim sits OVER the field. hero.css:521 puts `.glass__rim` at z-index 0 and
+   everything else at 1, which was right when the field did not exist; left
+   alone the shader's bright lobes eat the hairline. Raised here rather than
+   there, because the rim is only wrong relative to a canvas that is only ever
+   present on these three. */
+[data-silk] > .glass__rim { z-index: 2; }
+
+/* ...and the label over both. The `:not()` pair is what makes this beat
+   hero.css's `.glass > :not(.glass__rim)` on specificity — (0,3,0) against
+   (0,2,0) — without having to touch a rule three other elements share. */
+[data-silk] > :not(.cta__shader):not(.glass__rim) {
+  position: relative;
+  z-index: 3;
+}
+
+/* THE LIFT, and it is scale only. Moving the button would fight the shader's
+   pointer-tracked light, which is measured in ELEMENT space: a translate slides
+   the element out from under the cursor without changing the coordinates the
+   light is solved in, so the highlight lags by exactly the offset. Verbatim
+   from the lab's cta.css. */
+[data-silk] {
+  transform: scale(1);
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+[data-silk]:hover  { transform: scale(1.022); }
+[data-silk]:active { transform: scale(.994); transition-duration: 90ms; }
+
+/* The one concession to legibility that is not in the shader. The body is dark
+   enough on its own, but a warm lobe drifting under the label costs contrast,
+   and a shadow this soft is cheaper than clamping the highlight that makes the
+   material worth having. `lumCap` is still the hard floor — see the shader. */
+[data-silk] > :not(.cta__shader):not(.glass__rim) {
+  text-shadow: 0 1px 3px rgba(3, 12, 22, .55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-silk] { transition: none; }
+  [data-silk]:hover, [data-silk]:active { transform: none; }
+}
+
+/* ------------------------------------------------------------- THE TUNER ---
+   Shift+W. assets/js/cta-tuner.js. Dev-only in the sense that deleting its one
+   <script> tag changes nothing about the page — every control writes to
+   CTA_SILK.P, which the shader reads each frame anyway.
+
+   `.ctuner`, not `.tuner`: tuner.js already owns that class for section 2's
+   glass asset on G, and two panels sharing a class means whichever stylesheet
+   loads last decides what both look like. */
+.ctuner {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 9998;              /* under the loader's 9999, over everything else */
+  display: none;
+  width: 274px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+  background: rgba(8, 12, 18, .93);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 8px;
+  font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace;
+  color: #cfe2f2;
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+}
+.ctuner.on { display: block; }
+.ctuner h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .06em; opacity: .6; text-transform: uppercase; }
+.ctuner .row { display: grid; grid-template-columns: 80px 1fr 48px; gap: 6px; align-items: center; margin-bottom: 3px; }
+.ctuner .row label { opacity: .72; overflow: hidden; text-overflow: ellipsis; }
+.ctuner .row input[type=range] { width: 100%; }
+.ctuner .row input[type=color] { width: 100%; height: 18px; padding: 0; border: 0; background: none; }
+.ctuner .row output { text-align: right; opacity: .9; font-variant-numeric: tabular-nums; }
+.ctuner .grp { margin: 9px 0 4px; opacity: .45; letter-spacing: .08em; text-transform: uppercase; }
+.ctuner .hint { margin-top: 10px; opacity: .45; }
+.ctuner button {
+  margin-top: 8px; width: 100%; padding: 5px;
+  background: rgba(255, 255, 255, .08); color: #cfe2f2;
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: 5px;
+  font: inherit; cursor: pointer;
+}
+.ctuner button:hover { background: rgba(255, 255, 255, .14); }

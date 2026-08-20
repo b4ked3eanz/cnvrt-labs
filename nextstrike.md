@@ -255,3 +255,78 @@ The beat is 900 + 1400 + 400 + 999 = 3699ms now. Nothing needed re-budgeting:
 the pin holds through it whatever its length (`envAt` is Infinity until the pop)
 and `sizeSection()` absorbs the difference. Checked at both ends — dead tail
 73px stopped, 26px at 2200 px/s, where the beat outruns the exit band by 4250px.
+
+---
+
+## The CTA material, shipped
+
+`cta button/` was a complete build sitting beside the site and never wired into
+it. It is now on all three CTAs — `.topnav__cta`, `.footer__cta`,
+`.offerings__pill` — through `assets/js/cta-shader.js`, `assets/css/cta.css` and
+`assets/js/cta-tuner.js`. Read `cta button/README.md` first: every number in the
+field comes from a dissection of the reference recording and none of it changed.
+
+### The palette is the most VIBRANT bits now, not the biggest
+
+`cta button/palette.py` takes the dominant k-means clusters, which on a
+photograph is mostly the dark half of the frame — the hero's four came out
+`#0b4871 / #080a0d / #744210 / #c2996e` and two of those are near-black.
+`tools/ctapal.py` ranks by `S * V * (0.30 + share)` instead, so a stop has to be
+saturated AND lit to be chosen, and the share is a weight rather than the
+decision. Five stops:
+
+    hero plate    04345c  0b4871  9a6c37  c1986e  7c460e
+    footer sky    be9d63  ca7417  913f12  401609  0d1f37
+
+The nav and the pill take the hero's (the nav button is fixed and travels over
+the whole page; the pill sits on flat #141414). The footer CTA sits on
+`footer/sky.webp` and takes that.
+
+**The ORDER is solved, not chosen.** The README's rule — never lerp two lit
+near-complements, a 50/50 of teal and amber is olive — was satisfied by ordering
+"as the photograph stacks", which a generic extractor cannot know. It is stated
+as a cost and minimised over every permutation: `hueDist(a,b) * (1 - dark(a,b))`,
+so a big hue jump is cheap when one side of it is dark.
+
+**The bands are pulled 75% toward even.** Vibrant bits are the SMALL parts of a
+photograph by definition — at raw shares two of the five were under 6%, and
+`blends()` clamps each crossfade to half the narrower segment, so those two
+rendered as hard-edged tan blobs on blue. That is the README's own "a stop in the
+palette that was never once drawn", reached by construction rather than by
+accident. `--mix` owns it.
+
+### Three things the port had to fix
+
+- **The canvas covered the padding box.** `inset: 0` resolves against the
+  ancestor's padding box; the drawing buffer is sized from
+  getBoundingClientRect(), which is the border box. `.footer__cta` is a <button>
+  still carrying the UA's 2px, so buffer 105x29 against element 101x25 with the
+  button's own background showing in the ring. Corrected in `resize()`.
+- **`lumCap` was not firing at all.** `measureSafe()` looked for `.cta__label`,
+  the lab page's class, which none of the site's CTAs has — so the safe box
+  stayed collapsed and only `lumCapFree` applied. Measured, all three: worst
+  luminance under the type 0.298, i.e. `lumCapFree` exactly, 3.02:1 against a
+  4.5:1 requirement, and nothing said so. The box is now the union of every
+  child that is not the canvas or the rim, which is also more correct for the
+  pill (icon AND text).
+- **0.178 is the canvas's ceiling, not the page's.** The rim's hairline and the
+  glint composite over the clamped field. At 0.178 the three measured 4.30 /
+  4.35 / 4.44:1; at 0.165 the pill was still 4.48:1, which is a fail by two
+  hundredths. Verified at **0.157**: 4.82 / 4.61 / 4.70:1, labels hidden.
+
+### The controls — Shift+W
+
+`assets/js/cta-tuner.js`. Every float in `P` plus colour wells for all five
+stops, an energy override that pins the hover state so the chaos can be held
+still, and "copy P + PAL" which writes both blocks back.
+
+Shift+W and not T: `t` is a letter people type and this page has an email field
+and a side panel, where the lab had one button and no forms. `event.code`, not
+`event.key` — with shift held, `key` is the shifted character. The panel is
+`.ctuner` because tuner.js already owns `.tuner` for section 2's glass asset on
+G, and two panels sharing a class means whichever stylesheet loads last decides
+what both look like.
+
+The palette needs a setter (`inst.setStop`) because it is uploaded ONCE at boot,
+which is correct for a value that never changes per frame and is exactly why the
+tuner cannot reach it by writing to an object the way it reaches `P`.
