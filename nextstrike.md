@@ -200,3 +200,58 @@ If a fifth is ever added, that is the question to ask about it.
 Measured after: frame `hidden` from raw >= 1 while the plate is still at alpha
 0.24, and the viewport past the envelope reads [23.4, 23.3, 23.3] — neutral
 #141414, studio's own fill — against the pine's blue-heavy [70.9, 63.5, 83.5].
+
+---
+
+## Addendum 2 — three more, after watching it run
+
+### The work scene was still painting over pricing
+
+Probed with the beat settled, walking the column for anything with a non-zero
+box and a paintable style: 31 elements, and exactly one of them was not pricing.
+`svg#wkCons` at [0, -1024, 1920, 1080], its own group reaching viewport y 497 —
+work's construction lines drawn straight across the top half of the frame.
+
+`.is-wkt-priced .work__lens` hides the device and the seed and everyone had
+stopped looking there. The construction is a direct child of the COLUMN. So is
+`#wkContent`, which is only invisible because the release faded it to zero.
+
+Both now leave on `.is-wkt-zoom` — with the light, not with the switch. The
+construction does not live inside `.work__dev`, so it does not scale: left up it
+sits perfectly still while the television grows four times its size around it.
+
+### The reverse now triggers from the settled frame
+
+The trigger and the landing are not the same place. The beat fires at relEnd and
+plays on a clock while the reader keeps scrolling, so it settles a long way
+further down — measured, 3094px past relEnd at 900 px/s. With one threshold at
+relEnd, scrolling up out of a settled pricing frame did nothing until the reader
+had wound all the way back to the release band.
+
+`landY` is the scroll the pop settled at and it is the undo boundary. It is NOT
+`doneY` — that one is work.js's envelope origin and has to clear the moment the
+machine leaves phase 5, where this one has to outlive the reverse or the
+threshold moves out from under the reader mid-flight.
+
+One boundary for both directions, because two would overlap in the band between
+them and the machine would fire and rewind on alternate frames. It returns to
+relEnd only when the machine is idle AND the reader is genuinely below relEnd.
+
+Traced: settled at y 15132 with landY 15109; scrolled up 250px — nowhere near
+relEnd at 12038 — and it went unpop -> unzoom (device back at 4.3693, full zoom)
+-> 4.37 to 1 -> idle, and stayed idle. No re-fire.
+
+### The glow fade
+
+420ms ease-out cubic -> 900ms smootherstep. Ease-out leaves at full speed from
+the first frame, so however long you make it the light reads as SWITCHED and
+then trailing — the departure is the part you notice and it had no ramp at all.
+Smootherstep has zero first and second derivative at both ends.
+
+`--wkt-glow-ms` is published to CSS so the construction and the copy fade on the
+same clock rather than on a literal that would drift from the knob.
+
+The beat is 900 + 1400 + 400 + 999 = 3699ms now. Nothing needed re-budgeting:
+the pin holds through it whatever its length (`envAt` is Infinity until the pop)
+and `sizeSection()` absorbs the difference. Checked at both ends — dead tail
+73px stopped, 26px at 2200 px/s, where the beat outruns the exit band by 4250px.

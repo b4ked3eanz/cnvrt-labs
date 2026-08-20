@@ -152,6 +152,38 @@ html[data-tr] .work__col.is-wkt-zoom .work__monitor--veil {
   opacity: var(--wkt-bloom, 1);
 }
 
+/* WHAT IS LEFT OF THE WORK SCENE GOES OUT WITH THE LIGHT.
+
+   `.is-wkt-priced .work__lens` hides the device and the seed, and that covered
+   everything anyone had looked for — but the CONSTRUCTION is not in the lens.
+   `#wkCons` is a direct child of the column, and probed with the beat settled it
+   was the one thing still painting there: the svg at [0, -1024, 1920, 1080] with
+   its own group reaching viewport y 497, i.e. work's lines drawn straight across
+   the top half of the pricing frame. `#wkContent` is in the same position and is
+   only invisible because the release faded it to zero, which is a different
+   thing from being told to go.
+
+   ON `.is-wkt-zoom`, NOT ON `.is-wkt-priced`, and the timing is the point. The
+   construction does not live inside `.work__dev`, so it does not scale with the
+   zoom — left up, it sits perfectly still while the television grows four times
+   its size around it, which reads as a backdrop the piece has come unstuck from.
+   Beat 1b (the glow) is the moment the work scene stops being the subject, so
+   this leaves with it, on the same duration.
+
+   Held out through `.is-wkt-priced` as well, or the switch would bring them
+   back on the frame the frame appears. */
+html[data-tr] .work__col #wkCons,
+html[data-tr] .work__col #wkContent {
+  transition: opacity var(--wkt-glow-ms, 900ms) cubic-bezier(.4, 0, .2, 1);
+}
+html[data-tr] .work__col.is-wkt-zoom #wkCons,
+html[data-tr] .work__col.is-wkt-zoom #wkContent,
+html[data-tr] .work__col.is-wkt-priced #wkCons,
+html[data-tr] .work__col.is-wkt-priced #wkContent {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ------------------------------------------------------------ BEAT 3 --------
    "this where the switch happens, no delay, instant".
 

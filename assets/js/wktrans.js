@@ -88,7 +88,7 @@
      Its own step also gives the beat a reading. The screen has just changed to
      the photograph (beat 1); the light in the room dies; then the whole piece
      opens up. That is a sequence rather than three things happening at once. */
-  knob('glowMs', 420);
+  knob('glowMs', 900);
   knob('pineAt', 0.55);           /* relP at which beat 1 hands the CRT over */
 
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -284,6 +284,22 @@
   var doneY = 0;
   /* every timer this machine owns, so either direction can cancel the other's */
   var popTimer = 0, backTimer = 0;
+  /* WHERE THE BEAT SETTLED, AND IT IS THE UNDO BOUNDARY.
+
+     Not the same thing as `doneY`, which work.js reads as the envelope's origin
+     and which has to clear the moment the machine leaves phase 5. This one has
+     to OUTLIVE the reverse, because it is the threshold the reverse is measured
+     against — clearing it mid-flight would move the boundary out from under the
+     reader and the beat would re-fire on the next frame.
+
+     It exists because the trigger and the landing are not the same place. The
+     beat fires at relEnd and then plays on a clock while the reader keeps
+     scrolling, so it settles hundreds or thousands of pixels further down. With
+     one threshold at relEnd, scrolling up out of a settled pricing frame did
+     nothing at all until the reader had wound all the way back to the release
+     band — which is the "if im in a settled pricing section, it should quickly
+     switch back ... and then trigger the reverse" this fixes. */
+  var landY = 0;
   /* THE BEAT HAS BEEN SCRUBBED and has not settled at either end since. It is
      what selects the delay-free transitions in the CSS — see `.is-wkt-back`
      there. Not simply `phase 6 or 7`: re-firing forward out of 6 has to keep
@@ -297,8 +313,10 @@
     /* EXACTLY 5, not `>= 5`. 6 and 7 are the way back, and `done()` is what
        holds work.js's envelope shut — reading them as done would leave the
        shader eating while the beat was retracting underneath it. */
-    if (p === 5) { if (!doneY) doneY = window.SY ? window.SY.y : window.scrollY; }
-    else doneY = 0;
+    if (p === 5) {
+      if (!doneY) doneY = window.SY ? window.SY.y : window.scrollY;
+      if (!landY) landY = doneY;
+    } else doneY = 0;
     if (p === 0 || p === 5) scrubbed = false;
     col.classList.toggle('is-wkt-pine',   p >= 1);
     col.classList.toggle('is-wkt-zoom',   p === 2 || p === 7);
@@ -426,13 +444,22 @@
       if (f) f();
       return;
     }
-    /* ease-out: the light leaves quickly and the last of it lingers, which is
-       how a bloom behaves and what stops the step reading as a switch */
-    setBloom(gFrom + (gTo - gFrom) * (1 - Math.pow(1 - k, 3)));
+    /* SMOOTHERSTEP, both ends, and it replaced an ease-out cubic that read as
+       abrupt. Ease-out leaves at full speed from the first frame, so however
+       long the step is the light appears to be SWITCHED and then to trail —
+       the departure is the part you notice and it had no ramp at all. This one
+       has zero first and second derivative at both ends, so the bloom starts
+       dying imperceptibly, spends its speed in the middle and settles into
+       nothing rather than arriving at it. */
+    var e = k * k * k * (k * (k * 6 - 15) + 10);
+    setBloom(gFrom + (gTo - gFrom) * e);
     gRaf = requestAnimationFrame(gTick);
   }
   function glowTo(to, then) {
     if (gRaf) { cancelAnimationFrame(gRaf); gRaf = 0; }
+    /* the construction and the copy fade on the same clock — see the
+       `#wkCons` rule in wktrans.css, which reads this */
+    col.style.setProperty('--wkt-glow-ms', K.glowMs + 'ms');
     gFrom = bloomV; gTo = to;
     /* scaled by the distance left, so an interrupted step does not take the
        full 420ms to travel the little that is left of it */
@@ -558,7 +585,7 @@
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (gRaf) { cancelAnimationFrame(gRaf); gRaf = 0; }
     clearTimeout(popTimer); clearTimeout(backTimer);
-    zEnd = null; gEnd = null; scrubbed = false;
+    zEnd = null; gEnd = null; scrubbed = false; landY = 0;
     unzoom();
     setPhase(0);
   }
@@ -591,10 +618,29 @@
     var relP = (y - relStart) / (WK.K.release * vh);
     if (phase < 2) setPhase(relP >= K.pineAt ? 1 : 0);
 
-    if (y >= relEnd) fire();
-    else if (y < relEnd - 8) {          /* 8px of slack so a jitter cannot chatter */
+    /* ONE BOUNDARY, AND IT IS WHERE THE BEAT ACTUALLY IS. Before it has landed
+       that is the trigger; after, it is the scroll the pop settled at. Two
+       thresholds would overlap in the band between them and the machine would
+       fire and rewind on alternate frames.
+
+       Stable in every direction, traced:
+         below it, forward-latched   -> rewind, and the reverse plays
+         below it, idle              -> rewind early-returns; the release's own
+                                        pineAt rule holds the CRT on the photograph
+         above it, reversing         -> fire, which resumes forward from the
+                                        scale the piece is at
+         above it, settled           -> fire early-returns */
+    var edge = landY || relEnd;
+    if (y >= edge) fire();
+    else if (y < edge - 8) {            /* 8px of slack so a jitter cannot chatter */
       if (phase >= 2) rewind();
     }
+    /* AND THE BOUNDARY ONLY GOES BACK TO THE TRIGGER once the machine is idle
+       AND the reader is genuinely back in the release band. Releasing it on
+       phase 0 alone would drop the threshold to relEnd while the reader was
+       still above relEnd, and the beat would re-fire on the same frame the
+       reverse finished. */
+    if (phase === 0 && y < relEnd - 8) landY = 0;
   }
 
   if (window.SY && window.SY.sub) window.SY.sub(onScroll);
@@ -613,7 +659,7 @@
     state: function () {
       return { phase: phase, doneY: Math.round(doneY), zoom: +OFF.toFixed(4),
                unzoom: OFF ? +(1 / OFF).toFixed(4) : 1, back: scrubbed,
-               bloom: +bloomV.toFixed(4),
+               bloom: +bloomV.toFixed(4), landY: Math.round(landY),
                names: ['idle', 'pine', 'zoom', 'priced', 'pop', 'done',
                        'unpop', 'unzoom'][phase] };
     },
