@@ -1847,8 +1847,9 @@
                      col.classList.remove('is-cold'); }
       col.classList.remove('is-enveloping');
       if (envOff)  { envOff  = false;
+                     if (trFrameEl) trFrameEl.style.visibility = '';
                      if (seedEl)  seedEl.style.visibility = 'visible';
-                     if (cardsEl) cardsEl.style.visibility = 'visible'; }
+                     if (cardsEl) cardsEl.style.visibility = TR ? '' : 'visible'; }
       if (pxMaskEl) {
         pxMaskEl.style.removeProperty('--px-floor');
         pxMaskEl.style.removeProperty('--px-alpha');
@@ -1943,6 +1944,22 @@
     var off = raw >= 1;
     if (off !== envOff) {
       envOff = off;
+      /* TR: AND THE FRAME THAT IS ACTUALLY ON SCREEN, which is the fourth thing
+         this beat was doing to a hidden element.
+
+         The note below already describes the failure exactly — "a dimmed
+         pricing frame surface back through the fade instead of studio behind
+         it" — and under data-tr it was happening again for a different reason:
+         the thing being hidden was `#wkSeed`, inside the lens, invisible since
+         the switch, while `.wkt__frame` stayed up. So the plate faded out on
+         schedule and the photograph came back through it, with studio's copy
+         and construction sitting on top of a pine.
+
+         Restored to '' rather than to 'visible': `.is-wkt-priced .wkt__frame`
+         is what owns this element's visibility, and an inline 'visible' would
+         keep the frame up through a rewind that has already taken the class
+         off. */
+      if (onTR && trFrameEl) trFrameEl.style.visibility = off ? 'hidden' : '';
       if (seedEl) seedEl.style.visibility = off ? 'hidden' : 'visible';
       /* AND THE STACK EXPLICITLY. `visibility` inherits, but a child that sets
          it back to `visible` WINS over an ancestor's `hidden` — and
@@ -1951,7 +1968,9 @@
          how pricing cards turned up in the studio section once the column's clip
          was released. Hidden here and restored here; setExit does not run during
          the beat, so the two cannot fight over it. */
-      if (cardsEl) cardsEl.style.visibility = off ? 'hidden' : 'visible';
+      /* the cards need their own write either way — see the note above — but
+         under TR the resting value is wktrans.css's, not this function's */
+      if (cardsEl) cardsEl.style.visibility = off ? 'hidden' : (onTR ? '' : 'visible');
     }
   }
 

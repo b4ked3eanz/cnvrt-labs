@@ -174,3 +174,29 @@ reads `.orig` every time and never the shipped file.
   little. That is the file's own placement and it predates the damage; left
   alone rather than changed silently. If the strip ever reads wide, this is the
   line.
+
+---
+
+## Addendum — a FOURTH thing the envelope was doing to a hidden element
+
+Reported after the first pass: studio arrived over the pine instead of over its
+own ground.
+
+`setEnv()` hides the pricing surface at `raw >= 1` — the front covers the
+viewport there, so the hide cannot be seen happening, and the note beside it
+already spells out the failure: "waiting for alpha would let a dimmed pricing
+frame surface back through the fade instead of studio behind it".
+
+It hid `#wkSeed` and `#pxCards`. Under `data-tr` the surface on screen is
+`.wkt__frame`, which is not either of them — so nothing was hidden, the plate
+faded out on schedule at the end of the envelope, and the photograph came back
+through it with studio's copy and construction painted on top.
+
+Same class as section 4 and it should have been found with it: **every write in
+`setEnv()` has to be checked against which element is actually visible under
+`data-tr`.** There are now four — the recede, the veil, the creep and the hide.
+If a fifth is ever added, that is the question to ask about it.
+
+Measured after: frame `hidden` from raw >= 1 while the plate is still at alpha
+0.24, and the viewport past the envelope reads [23.4, 23.3, 23.3] — neutral
+#141414, studio's own fill — against the pine's blue-heavy [70.9, 63.5, 83.5].
