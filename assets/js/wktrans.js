@@ -117,7 +117,19 @@
   pine.src = 'assets/img/pricing-bg.webp';
   pine.alt = '';
   pine.setAttribute('aria-hidden', 'true');
-  screenEl.insertBefore(pine, screenEl.firstChild);
+  /* ABOVE `#wkPic` AND `#wkWipe`, not beneath them.
+
+     Beat 1 leaves the picture on work.js's seventh SLIDE, inside #wkPic, which
+     is a child of the screen — so it scales with the zoom, and this copy is the
+     one that must not. Underneath, it would spend the whole beat hidden behind
+     a slide growing 4.37x. Over them it simply covers them, and because the two
+     show the identical crop at scale 1 the frame it appears on cannot be seen.
+
+     After the wipe rather than before it for the same reason: the strips are
+     the other thing in that box carrying the photograph. */
+  var wipeAnchor = document.getElementById('wkWipe');
+  if (wipeAnchor && wipeAnchor.nextSibling) screenEl.insertBefore(pine, wipeAnchor.nextSibling);
+  else screenEl.appendChild(pine);
 
   /* ------------------------------------------------------- the pricing frame
      990:3194 / 990:3224. Built rather than authored, because every piece of it
@@ -154,18 +166,31 @@
 
      Ratios rather than pixels, so it also survives a stage of any width:
 
-         x  -231 / 1927      w  2391.6 / 1927
-         y   -76 / 1080      h  1338.2 / 1080
+         x  -232 / 1927      w  2391.6 / 1927
+         y   -61 / 1080      h  1338.2 / 1080
 
      The CRT's copy is the same rectangle expressed in `.work__screen`'s own
      coordinates — that element is `left: 50%` with a translate of
      -933/2 + .5, so its left edge sits at (W - 933) / 2 + .5 and its top at
      163. Subtracting that origin is all the difference between them. */
   var FW = 1927, FH = 1080;             /* 990:4328's own frame */
+  /* (-232, -61) AND NOT (-231, -76), AND THE FILE SAYS BOTH.
+
+     990:3187 — the photograph revealed at the END of the zoom — is at
+     (-231, -76). 990:3222 and 990:3225 — the same photograph as the pricing
+     frame's background, in the two frames that follow — are both at
+     (-232, -61). Fifteen pixels apart, in a beat whose entire purpose is that
+     the two are indistinguishable on the frame they swap.
+
+     Two frames agree against one, and the pricing placement is the one that
+     PERSISTS: it is on screen for the rest of the section while the zoom's end
+     state exists for a single frame. So -61 wins, and the zoom simply reveals
+     the photograph where pricing already keeps it. */
+  var PX = -232, PY = -61, PW = 2391.6, PH = 1338.2;
   function fitPine() {
     var W = col.clientWidth || 1920, H = col.clientHeight || 1080;
-    var x = -231 / FW * W, y = -76 / FH * H;
-    var w = 2391.6 / FW * W, h = 1338.2 / FH * H;
+    var x = PX / FW * W, y = PY / FH * H;
+    var w = PW / FW * W, h = PH / FH * H;
 
     bg.style.left = x.toFixed(2) + 'px';
     bg.style.top = y.toFixed(2) + 'px';
@@ -173,6 +198,23 @@
     bg.style.height = h.toFixed(2) + 'px';
 
     var sx = (W - 933) / 2 + 0.5, sy = 163;
+
+    /* AND THE SEVENTH SLIDE, from the same four numbers. work.js builds it
+       (see PINE_I there) and the strip wipe reveals it during beat 1; this
+       gives it the photograph as a BACKGROUND framed exactly as the <img>
+       above is framed, so the crop the bands uncover and the crop the zoom
+       starts from are the same picture. Two elements because they need
+       different things — the slide is what `rollPair` can read, the img is what
+       can be counter-scaled — but one set of numbers, so they cannot drift. */
+    var slide = document.querySelector('.wkt__slide');
+    if (slide) {
+      slide.style.backgroundImage = 'url(assets/img/pricing-bg.webp)';
+      slide.style.backgroundRepeat = 'no-repeat';
+      slide.style.backgroundSize = w.toFixed(2) + 'px ' + h.toFixed(2) + 'px';
+      slide.style.backgroundPosition =
+        (x - sx).toFixed(2) + 'px ' + (y - sy).toFixed(2) + 'px';
+    }
+
     pine.style.left = (x - sx).toFixed(2) + 'px';
     pine.style.top = (y - sy).toFixed(2) + 'px';
     pine.style.width = w.toFixed(2) + 'px';
@@ -196,10 +238,15 @@
        4 POP     beat 4 — the class is on; CSS owns the 400 + 999
        5 DONE    beat 5 — the envelope is allowed to open */
   var phase = 0, t0 = 0, raf = 0;
+  /* the scroll position at which the pop landed. work.js rebases the envelope
+     on it so the shader always starts from the bottom — see the note there. */
+  var doneY = 0;
 
   function setPhase(p) {
     if (p === phase) return;
     phase = p;
+    if (p >= 5 && !doneY) doneY = window.SY ? window.SY.y : window.scrollY;
+    if (p < 5) doneY = 0;
     col.classList.toggle('is-wkt-pine',   p >= 1);
     col.classList.toggle('is-wkt-zoom',   p === 2);
     col.classList.toggle('is-wkt-priced', p >= 3);
@@ -231,11 +278,29 @@
     devEl.style.transform =
       'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(5) + ')';
     screenEl.style.setProperty('--wkt-unzoom', (1 / s).toFixed(6));
+    /* THE BLOOM GOES OUT WITH THE ZOOM, AND WITHOUT THIS THE SWITCH IS A JUMP.
+
+       `.work__glow` and `.work__sglow` are SCREEN and plus-lighter plates sized
+       to sit around a television. Scaled 4.37x they stop being a bloom and
+       become a veil over the whole viewport: measured against Figma's own
+       990:3166 at the end of the zoom, every sample was lifted +21 to +57 on
+       all three channels, strongest in the darks — the signature of an additive
+       blend. The sky read (102,110,164) where the file has (56,68,133).
+
+       That is not just wrong on its own, it breaks beat 3. The pricing frame
+       has no bloom, and `.work__lens` is hidden on the frame of the switch —
+       so a picture carrying +50 of lift is replaced by the same picture without
+       it, and "no visual cuts" becomes a visible pop of about fifty levels.
+
+       Tied to the ZOOM'S OWN eased progress rather than to a clock, so it is
+       exactly 0 on the frame the ease lands, which is the frame that swaps. */
+    col.style.setProperty('--wkt-bloom', (1 - (s - 1) / (K.zoom - 1)).toFixed(4));
     OFF = s;
   }
   function unzoom() {
     devEl.style.transform = '';
     screenEl.style.removeProperty('--wkt-unzoom');
+    col.style.removeProperty('--wkt-bloom');
     OFF = 0;
   }
 
@@ -327,8 +392,12 @@
     /* work.js reads this to hold the envelope shut. 990:4335: "from this point
        on the shader can start eating from the bottom", and not before. */
     done: function () { return phase >= 5; },
+    /* WHERE the pop landed, not just that it did. The beat runs on a clock
+       while the reader keeps scrolling, so "done" and "the end of the exit
+       band" are not the same scroll position — see work.js's rebase. */
+    doneAt: function () { return doneY; },
     state: function () {
-      return { phase: phase, zoom: +OFF.toFixed(4),
+      return { phase: phase, doneY: Math.round(doneY), zoom: +OFF.toFixed(4),
                unzoom: OFF ? +(1 / OFF).toFixed(4) : 1,
                names: ['idle', 'pine', 'zoom', 'priced', 'pop', 'done'][phase] };
     },

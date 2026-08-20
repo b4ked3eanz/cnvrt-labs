@@ -50,7 +50,7 @@ var W = 1920, H = 1013;
 /* EMPTY UNDER FIN. 969:1075 ("studio + faq") draws Line 261, Line 283/267 and
    Line 284 as three SINGLE nodes 1778 tall, spanning the whole combined
    section, so studio.js now owns all three at full length — see the note beside
-   its VERTS. Kept here for index.html, where the two halves are still two
+   its VERTS. Kept here for reference.html, where the two halves are still two
    sections and this panel still draws its own.
 
    They could not simply be left in place under FIN: this panel drew them SOLID

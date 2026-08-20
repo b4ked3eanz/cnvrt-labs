@@ -227,7 +227,7 @@ function resize() {
   var rh = Math.max(1, Math.round(cssH*dpr));
   /* THE ENVELOPE'S BUDGET, NOT THE HERO'S. `P` is shader.js's live table and
      `pxBudget` sizes the hero; this pass is the worst band on the page and can
-     afford far less. Falls back when unset, so index.html is untouched. */
+     afford far less. Falls back when unset, so reference.html is untouched. */
   var budget = P.pxBudgetEnv != null ? P.pxBudgetEnv : P.pxBudget;
   var k  = Math.min(1, Math.sqrt(budget*1e6 / Math.max(1, rw*rh)));
   var w  = Math.max(1, Math.round(rw*k));

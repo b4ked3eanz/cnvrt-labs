@@ -20,12 +20,26 @@
    TWO THINGS DIFFER FROM demon.md, and both are recorded in
    ref/starfield-plan.md:
 
-   1. ONE PLATE, NOT TWO. demon.md crossfades a REST plate into a FULL plate
-      (455:4267 -> 455:4528). Figma `963:5052` has one `hud piece 1` and no FULL
-      to cross to, so there is one pass and `open` drives the wipe, the flare
-      ring, the settle scale and the yaw on that single plate instead. At
-      open = 0 uFade is 0, the pass is skipped, and this module issues no GL
-      calls whatsoever.
+   1. ONE PASS, NOT TWO, AND THE PLATE IS THE FULL COCKPIT.
+
+      demon.md crossfades a REST plate into a FULL plate (455:4267 -> 455:4528),
+      both through this lens. Figma `963:5052` has one `hud piece 1` and no FULL
+      to cross to, so this shipped texturing that bracket — the artwork the
+      flat SVG already draws — and the hover state had the wipe, the flare
+      ring, the settle scale and the yaw with no instrument under them.
+
+      455:4528 is now carried by ftr-hudfull.js and IS the plate. There is still
+      only one pass, because run 4's rest state is the flat DOM bracket rather
+      than a second texture: footer.css fades it out on `html.ftr-hud` while
+      `open` wipes the cockpit on, which is demon.md's REST -> FULL with the
+      rest half kept in the DOM. Two textures crossfaded in the shader would
+      have doubled the fetches in `samp()`, which the CA and split taps already
+      call several times per pixel, for a state that is only in flight for a
+      quarter of a second.
+
+      At open = 0 uFade is 0, the pass is skipped, and this module issues no GL
+      calls whatsoever — unchanged, and the reason the plate swap is free at
+      rest.
 
    2. uFrame COMES FROM THE HUD ELEMENT'S MEASURED SCREEN RECT, not from
       (box/1920) * canvas. demon.md's canvas WAS the 1920 design frame; this one
@@ -41,9 +55,24 @@ var col = document.getElementById('footCol');
 if (!cv || !hudEl || !col) return;
 
 var NS = 'http://www.w3.org/2000/svg';
-/* the plate's design box inside the 1920x1080 frame — Figma 963:5054, and the
-   same [46,68,1839,976] demon.md's REST plate carries */
-var BOX = [46, 68, 1839, 976];
+/* THE PLATE'S DESIGN BOX inside the 1920x1080 frame.
+
+   [46,68,1839,976] is `hud piece 1` (963:5054), the small centre bracket, and
+   is the same box demon.md's REST plate carries. That is what this lens used to
+   texture, and texturing the artwork the flat SVG already draws is why the
+   handover was invisible - and also why the hover state had the wipe, the
+   flare and the yaw but no instrument to run them on.
+
+   [35.5,63,1849,954] is 455:4528, the FULL cockpit, in the SAME 1920x1080
+   frame. `uFrame` is derived from #footHud's measured screen rect scaled by
+   this box (see the header), so switching plates is switching this constant and
+   nothing else - there is no second registration to keep in step.
+
+   The flat bracket does not need hiding by this file: footer.css already takes
+   `.footer__hud` to opacity 0 on `html.ftr-hud` over .26s, which was written for
+   the invisible handover and serves the visible one unchanged. Without it the
+   bracket would sit under the cockpit's own centre group and double it. */
+var BOX = window.CNVRT_HUD_FULL ? [35.5, 63, 1849, 954] : [46, 68, 1839, 976];
 
 var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 var dirty = true;
@@ -162,6 +191,13 @@ gl.clearColor(0, 0, 0, 0);
    one step that actually throws. `data:` is the one local scheme that counts as
    same-origin. */
 function plateURI() {
+  /* THE FULL COCKPIT WHEN IT IS THERE. ftr-hudfull.js ships 455:4528 already
+     serialised and already outlined - no <text>, so none of the font work
+     below applies to it and there is nothing to clone, style or serialise. The
+     fallback is the live bracket, which keeps this module working on a page
+     that does not load that file. */
+  if (window.CNVRT_HUD_FULL) return window.CNVRT_HUD_FULL;
+
   var svg = hudEl.cloneNode(true);
   svg.removeAttribute('class');
   svg.removeAttribute('id');
@@ -173,14 +209,17 @@ function plateURI() {
 
   var style = document.createElementNS(NS, 'style');
   style.textContent =
-    (window.CNVRT_VCR_B64
-      ? "@font-face{font-family:'VCR OSD Mono';font-style:normal;font-weight:400;" +
-        "src:url(data:font/woff2;base64," + window.CNVRT_VCR_B64 + ") format('woff2');}"
+    (window.CNVRT_MONO_B64
+      ? "@font-face{font-family:'SF Mono';font-style:normal;font-weight:400;" +
+        "src:url(data:font/woff2;base64," + window.CNVRT_MONO_B64 + ") format('woff2');}"
       : '') +
     'path{stroke:#fff;fill:none}' +
     'rect.dot{fill:#D9D9D9;stroke:none}' +
-    "text{fill:#fff;font-family:'VCR OSD Mono',monospace;font-size:8px;" +
-    'font-weight:400;letter-spacing:.72px}';
+    /* text-transform, so the clone matches the .footer__hud text rule it is a
+       copy of rather than diverging from it the first time a label has a
+       letter in it. The shipped labels are `00./` and it changes nothing. */
+    "text{fill:#fff;font-family:'SF Mono',ui-monospace,monospace;font-size:8px;" +
+    'font-weight:400;letter-spacing:.72px;text-transform:uppercase}';
   svg.insertBefore(style, svg.firstChild);
 
   var s = new XMLSerializer().serializeToString(svg);

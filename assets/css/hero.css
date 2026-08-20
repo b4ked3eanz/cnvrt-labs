@@ -293,7 +293,7 @@ img { display: block; border: 0; }
   display: flex;
   align-items: center;
   gap: 3px;
-  font-family: 'VCR OSD Mono', ui-monospace, monospace;
+  font-family: 'SF Mono', ui-monospace, monospace;
   font-size: 14px;
   line-height: 1;
   text-transform: uppercase;
@@ -316,7 +316,7 @@ img { display: block; border: 0; }
 }
 .avail .dot { width: 4px; height: 4px; background: #79b524; }
 .avail span {
-  font-family: 'VCR OSD Mono', ui-monospace, monospace;
+  font-family: 'SF Mono', ui-monospace, monospace;
   font-size: 14px;
   line-height: 14px;
   letter-spacing: .56px;

@@ -32,7 +32,7 @@
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ============================================================ FINHOPEFULLY ==
-     `<html data-fin>` — set by finhopefully.html, absent from index.html, and
+     `<html data-fin>` — set by finhopefully.html, absent from reference.html, and
      read off the document rather than off a global so it is already true before
      the first script byte runs.
 
@@ -94,6 +94,12 @@
      half gone by the bezel and a ghost by the screen. It costs nothing
      readable — the whole pin is at fade 1 and this is only the exit. */
   knob('relFade', 0.55);
+  /* TR: where beat 1's extra change sits inside the release, as fractions of
+     it. It has to END before the release does, because the trigger for beat 2
+     arms at relP 1 and the photograph has to be settled by then — 990:4331
+     zooms out of a CRT that is already showing it. */
+  knob('trIn',  0.08);
+  knob('trOut', 0.72);
   /* 4.50 is demon.md's own ~4.48 — the 180deg turn needed that much scroll to
      read as one continuous rotation. FIN has no turn: the section scrolls away
      and the pricing frame eases in on a clock. What this band has to be is
@@ -516,6 +522,35 @@
     picEl.appendChild(d);
     return d;
   });
+  /* ------------------------------------------------- TR: THE SEVENTH SLIDE ---
+     990:4329: "the work item scroller transition happens one more time, as in
+     same scroller moving up and the item banding and changes, but its a cropped
+     pick of a pic that will be pricings bg later".
+
+     So beat 1 is not a new kind of transition — it is THIS one, run once more,
+     with the photograph where the next case study would be. Built as a slide so
+     it goes through the same `rollPair`/`paintWipe` the other six do and there
+     is no second wipe to keep in step.
+
+     IT IS NOT AN ITEM, and it must not become one. A seventh entry in ITEMS
+     would lengthen the pin by a whole segment, reach `paintFurniture` and the
+     copy, and turn up in the side panel's list — all three read that array. So
+     it lives past the end of `slides` and every consumer is told about it by
+     index rather than by looking it up. `PINE_I` is that index or -1.
+
+     Its background is written by wktrans.js's fitPine(), which owns the
+     photograph's placement for the zoom as well — one definition, so the crop
+     the wipe reveals and the crop the zoom starts from cannot differ. */
+  var PINE_I = -1;
+  if (TR) {
+    var pineSlide = document.createElement('div');
+    pineSlide.className = 'work__slide wkt__slide';
+    pineSlide.style.visibility = 'hidden';
+    picEl.appendChild(pineSlide);
+    PINE_I = slides.length;
+    slides.push(pineSlide);
+  }
+
   ITEMS.forEach(sample);
 
   /* The mark is ONE element that lives above the screen's own bloom (see the
@@ -526,9 +561,13 @@
   function setBase(i) {
     if (i === based) return;
     based = i;
-    for (var k = 0; k < N; k++) slides[k].style.visibility = k === i ? 'visible' : 'hidden';
+    /* slides.length, not N: under TR there is a seventh slide that is not an
+       ITEM (see PINE_I). Looping to N left it visible under everything once it
+       had been shown, because nothing ever hid it again. */
+    for (var k = 0; k < slides.length; k++) slides[k].style.visibility = k === i ? 'visible' : 'hidden';
     if (markEl) {
-      if (ITEMS[i].mark) { markEl.src = ITEMS[i].mark; markEl.style.display = ''; }
+      /* the mark belongs to a case study; the photograph has none */
+      if (ITEMS[i] && ITEMS[i].mark) { markEl.src = ITEMS[i].mark; markEl.style.display = ''; }
       else markEl.style.display = 'none';
     }
   }
@@ -790,6 +829,26 @@
     pairKeyWipe = key;
     var cs = getComputedStyle(slides[to]);
     var img = cs.backgroundImage, colr = cs.backgroundColor;
+    /* THE SEVENTH SLIDE DOES NOT USE THE OTHERS' FRAMING, so the strips cannot
+       assume it. Every case study is a `cover` fill of the screen box and needs
+       no size or x offset — the loop below has always written `0 <y>px` and let
+       the stylesheet supply the size. The photograph is a WINDOW onto a
+       full-bleed image four times wider than the screen (wktrans.js's fitPine
+       sets it), so its size and both offsets have to be carried across or the
+       bands reveal a completely different crop from the one the zoom then
+       starts from — and the join between beat 1 and beat 2 is a jump.
+
+       Read from the destination rather than special-cased, but only WHEN it is
+       the seventh: for the other six `bsize` is '' and both offsets are 0,
+       which is byte-for-byte what this did before. */
+    var isPine = (to === PINE_I);
+    var bsize = isPine ? cs.backgroundSize : '';
+    var bx = 0, by = 0;
+    if (isPine) {
+      var bp = (cs.backgroundPosition || '0px 0px').split(/\s+/);
+      bx = parseFloat(bp[0]) || 0;
+      by = parseFloat(bp[1]) || 0;
+    }
     var wts = [], sum = 0, s, r;
     /* r*r biases the draw toward the short end, so most strips come out modest
        and a few markedly taller, rather than everything landing mid-range. */
@@ -806,7 +865,9 @@
       /* background-size is the whole screen, so each strip slides its copy up
          to expose its own band. Precomputed — a percentage would resolve
          against (image - strip), which is not an offset. */
-      el.style.backgroundPosition = '0 ' + (-SCR_H * (1 - acc - h)).toFixed(3) + 'px';
+      el.style.backgroundSize = bsize;
+      el.style.backgroundPosition =
+        bx.toFixed(3) + 'px ' + (by - SCR_H * (1 - acc - h)).toFixed(3) + 'px';
       el.style.backgroundColor = colr;
       el.style.backgroundImage = img;
       acc += h;
@@ -1009,6 +1070,33 @@
        simply stays at its final value, the same way exitT() clamps for the
        hold. Nothing may re-fire or drift once the front has landed. */
     var ov = over - held;
+    /* ---- TR: THE ENVELOPE WAITS FOR THE POP, AND THEN STARTS FROM ZERO -----
+       990:4335: "from this point on the shader can eat start from the bottom
+       ... and that whole interaction can trigger if i scroll AFTER this point".
+
+       Two things have to be true, and only the first one was.
+
+       It may not open early. The beat is a clock, so a reader scrolling faster
+       than the band is long is past `held` while the cards are still popping.
+       Holding `ov` at 0 rather than only gating setEnv() also keeps the STAGE
+       still: `v` below is derived from ov, so a non-zero ov during the beat
+       would carry studio up behind a pricing frame that has not landed yet.
+
+       And it must start FROM THE BOTTOM. 1400 + 400 + 999 is 2799ms against an
+       exit band of K.exit * vh = 3888px, so past about 1390 px/s the beat
+       outruns the band — and then the frame the pop lands on already has
+       `over - held` of several hundred pixels banked, so the front would appear
+       part-way up the screen instead of rising off the bottom edge. Rebased on
+       the scroll position the pop actually landed at, which wktrans.js records
+       because only it knows when that was. */
+    if (TR && window.WKT) {
+      if (!window.WKT.done()) ov = 0;
+      else {
+        var dOver = window.WKT.doneAt() - pinStart;
+        if (dOver > held) ov = over - dOver;
+        if (ov < 0) ov = 0;
+      }
+    }
     envPx = Math.min(ov, envLen);
     /* TWO RATES, AND THE HAND-OVER IS THE LANDING. Studio rises at K.envRate
        while it is arriving and at LANDED once its top is on the screen top — the
@@ -1944,6 +2032,31 @@
       }
     }
 
+    /* ------------------------------------------------- TR: BEAT 1 -----------
+       990:4329's "one more time". The scheduler has finished — `itemT()` is
+       clamped at pinLen, so idx is the last item and w is 0 for the whole
+       release — and this hands it one more pair to run, into the photograph.
+
+       Expressed as a window inside the release rather than as a clock, so it is
+       scrubbed like every other item change: drag back and it plays backwards,
+       which a timer could not do. It finishes before the release ends, so the
+       CRT is settled on the photograph by the time the trigger at relEnd arms.
+
+       Nothing below needed changing to make this work — idx, nxt and w are the
+       only inputs the wipe has. */
+    if (TR && PINE_I > 0 && rp > 0) {
+      var tw = (rp - K.trIn) / (K.trOut - K.trIn);
+      tw = tw < 0 ? 0 : tw > 1 ? 1 : tw;
+      /* AND IT HANDS OVER WHEN IT LANDS. At tw 1 the strips are fully open and
+         the picture you are looking at is twenty-six elements' worth of
+         background, which is how every transition on this page looks for one
+         frame before `w` returns to 0 and setBase takes it. This one's `w`
+         never returns to 0 on its own — rp is pinned at 1 for the whole exit
+         band — so it is done by hand, or the beat that follows scales a wipe. */
+      if (tw >= 1)     { idx = PINE_I; nxt = PINE_I; w = 0; }
+      else if (tw > 0) { idx = N - 1;  nxt = PINE_I; w = tw; }
+    }
+
     /* The entrance's trigger, read off LIVE geometry rather than off an
        observer entry — see the note above `land()`. */
     /* THE TRIGGER IS THE DEVICE'S TOP EDGE TOUCHING THE BOTTOM OF THE SCREEN —
@@ -1979,7 +2092,7 @@
     /* THREE PATHS, AND THE MIDDLE ONE IS EASY TO MISS. Under data-tr the whole
        work->pricing beat is wktrans.js's (Figma 990:4328) and wkexit.js has
        returned early, so `window.WKEXIT` is absent — but this must NOT then
-       fall through to setExit(), which is index.html's 180deg turn. Falling
+       fall through to setExit(), which is reference.html's 180deg turn. Falling
        through was the first thing this branch did and it played the retired
        rotation underneath the new zoom. setExit() early-returns on FIN as well,
        so the turn cannot come back either way; this is belt and braces on a
@@ -1992,13 +2105,10 @@
        cannot live inside it and needs its own call. Ordered after so that on the
        way back up setExit's hand-back runs first and this one writes over it,
        never the reverse. */
-    /* AND THE ENVELOPE WAITS FOR THE POP UNDER data-tr. 990:4335: "then a 400ms
-       delay and the plus frame and pricing cards pop up ... and then FROM THIS
-       POINT ON the shader can start eating from the bottom". Held at 0 rather
-       than shifted, so the beat still begins where the budget says it does and
-       only its permission is withheld — a delayed START would move envLen and
-       the splice with it, and studio's hand-over is solved off that number. */
-    setEnv(window.WKT && !window.WKT.done() ? 0 : envPx);
+    /* envPx is already 0 until the pop has landed and rebased after it — the
+       gate lives in WORK_PIN, where the stage's own travel is derived from the
+       same number and has to agree with it. */
+    setEnv(envPx);
 
     if (contentEl) {
       contentEl.style.opacity = fade.toFixed(4);
@@ -2014,13 +2124,22 @@
     if (reduced || w === 0) {
       clearWipe();
       setBase(idx);
-      if (shown !== idx) { shown = idx; paintFurniture(ITEMS[idx]); layFlat(idx); }
+      /* ITEMS[idx] guarded: under TR `idx` can be the seventh slide, which is a
+         photograph and has neither furniture nor copy to lay in. */
+      if (shown !== idx) {
+        shown = idx;
+        if (ITEMS[idx]) { paintFurniture(ITEMS[idx]); layFlat(idx); }
+      }
       return;
     }
 
     setBase(idx);                       // the outgoing shot stays beneath
     rollPair(idx, nxt);                 // the strips carry the incoming one
-    linePair(idx, nxt);                 // and both folds of the copy
+    /* THE COPY IS NOT FOLDED INTO THE PHOTOGRAPH. linePair reads ITEMS[b] to
+       build the outgoing and incoming line boxes, and the seventh slide has no
+       entry there — it is a picture, not a case study. It also has nothing to
+       fold TO: 990:4329 has the content leaving over this same stretch. */
+    if (nxt !== PINE_I) linePair(idx, nxt);
     /* The scroller does NOT drift and the copy does, so the crossing test is
        done in one space: the line positions are recorded with the parallax
        added back (see measureLines) and the scroller's own y has it added here.
@@ -2035,7 +2154,8 @@
     /* Halfway through the picture is where the item "becomes" the next one for
        everything that is not text: the glow, the chips, the link. */
     var now = yLift < (SCR_BOT + SCR_TOP) / 2 ? nxt : idx;
-    if (now !== shown) { shown = now; paintFurniture(ITEMS[now]); }
+    /* and the furniture stays on the last real item for the same reason */
+    if (now !== shown && ITEMS[now]) { shown = now; paintFurniture(ITEMS[now]); }
   }
 
   /* ======================================================= THE CONSTRUCTION ==

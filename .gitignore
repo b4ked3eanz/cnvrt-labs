@@ -1,7 +1,10 @@
 # Chrome user-data dirs, created fresh by tools/shot.js and tools/perf.mjs on
 # every run. 335MB of browser cache and nothing that belongs in history.
-tools/cprofile/
-tools/cprofile-perf/
+# `cprofile*` and not two literals: shot.js derives its profile directory from
+# the pid so two runs cannot collide, so the names are cprofile-raster-31120 and
+# so on and there is an unbounded number of them. Fifteen were sitting untracked
+# in the working tree before this pattern existed.
+tools/cprofile*/
 tools/__pycache__/
 __pycache__/
 

@@ -355,6 +355,34 @@
   /* A vertical alpha ramp as a luminance mask — black is transparent, white is
      opaque, so the stop colours ARE the gradient's alpha. One per element,
      because Figma gives the rect and the line different fade-out points. */
+  /* SHED THE WIPES ONCE THEY HAVE WIPED. A reveal mask is a fat stroked copy of
+     its own path, dash-animated to uncover the line under it. At the end of the
+     draw it covers everything it could ever cover, so removing it changes
+     nothing visible — and stops it costing a mask compositing pass per stroke
+     on every frame for the rest of the document.
+
+     Ablated with tools/ablate-gpu.mjs, canary steady: every per-stroke wipe
+     mask on the page is worth -48.6 ms of frame and -52.6 ms of GPU per tick.
+     The FIELD masks on the wrapping groups, measured in the same run, are -1.4
+     — noise. Only the wipes are shed here; anything the layout depends on
+     stays. Safe against rebuilds, which construct these from nothing.
+
+     THIS ONE MAY DELETE THE <mask> NODE OUTRIGHT, and studio.js may not. The
+     difference is that offerings has no reset(): play() is guarded by `playing`
+     and nothing ever puts it back, so this construction draws once for the life
+     of the page. studio rewinds on scroll and its reset() writes dashoffsets
+     onto the REVEAL paths, which live inside the mask nodes — so deleting
+     them there left the second pass already drawn. See the note in studio.js. */
+  var wipes = [];
+  function shedWipes() {
+    for (var i = 0; i < wipes.length; i++) {
+      var el = wipes[i][0], m = wipes[i][1];
+      if (el) el.removeAttribute('mask');
+      if (m && m.parentNode) m.parentNode.removeChild(m);
+    }
+    wipes = [];
+  }
+
   function fadeMask(id, yTransparent, yOpaque) {
     var g = mk('linearGradient', { id: id + 'G', gradientUnits: 'userSpaceOnUse',
                                    x1: 0, y1: yTransparent, x2: 0, y2: yOpaque });
@@ -386,9 +414,13 @@
     m.appendChild(rev);
     defs.appendChild(m);
     var wrap = mk('g', { mask: fade });
-    wrap.appendChild(mk('path', { d: d, mask: 'url(#' + mid + ')',
-                                  'class': 'cons__line ' + lineClass }));
+    var line = mk('path', { d: d, mask: 'url(#' + mid + ')',
+                            'class': 'cons__line ' + lineClass });
+    wrap.appendChild(line);
     geo.appendChild(wrap);
+    /* the REVEAL only. `fade` stays: it is a height gradient the design needs,
+       not a wipe, and it is doing its job at rest. */
+    wipes.push([line, m]);
     return rev;
   }
 
@@ -498,6 +530,7 @@
     settleTimer = setTimeout(function () {
       root.classList.remove('is-drawing');
       root.classList.add('is-settled');
+      shedWipes();
     }, LAST + 60);
 
     /* THE MARK IS BROADCAST. Figma 969:423 is one frame called "offerings +
@@ -509,7 +542,7 @@
 
        Fired unconditionally and listened for by nobody unless the document
        carries `data-fin` — an event with no listener costs one allocation, so
-       index.html is untouched by this line existing. */
+       reference.html is untouched by this line existing. */
     document.dispatchEvent(new CustomEvent('cnvrt:cons'));
   }
 

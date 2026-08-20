@@ -78,6 +78,15 @@
       return new Promise(function (res) {
         requestAnimationFrame(function () {
           try { if (window.WK && window.WK.warm) window.WK.warm(); } catch (e) {}
+          /* THE CARD RIPPLES' PROGRAMS. three does not build a program when a
+             material is made, it builds it on the first render that uses one,
+             and prwave.js only renders while the pricing state is up. Hooking
+             every GL entry point from the first byte measured the result: no GL
+             work at all until 8.5s, then six linkProgram and twelve
+             compileShader in a single burst, four seconds after this loader had
+             closed and with the page mid-scroll. `renderer.compile()` builds
+             them without drawing — see the note in prwave.js's build(). */
+          try { if (window.PW && window.PW.warm) window.PW.warm(); } catch (e) {}
           requestAnimationFrame(res);
         });
       });

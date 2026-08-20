@@ -159,6 +159,43 @@
      down. So the VISIBLE line is authored top-down like the file, and only the
      reveal mask runs bottom-up, which is the half that actually carries the
      animation. */
+  /* SHED THE WIPES ONCE THEY HAVE WIPED — AND ARM THEM AGAIN TO REWIND.
+
+     A reveal mask is a fat stroked copy of its own path, dash-animated to
+     uncover the line under it. At the end of the draw it covers everything it
+     could ever cover, so taking it OFF changes nothing visible — and stops it
+     costing a mask compositing pass per stroke on every frame for the rest of
+     the document. Ablated with tools/ablate-gpu.mjs, canary steady: every
+     per-stroke wipe mask on the page is worth -48.6 ms of frame and -52.6 ms of
+     GPU per tick. The FIELD masks on the wrapping groups, measured in the same
+     run, are -1.4 — noise.
+
+     ONLY THE ATTRIBUTE COMES OFF. THE <mask> STAYS IN <defs>, and that is the
+     whole difference between this and work.js's version, which deletes the node
+     outright. work REBUILDS — every replay there goes through buildCons(),
+     which constructs the masks from nothing — and studio does not. This
+     section rewinds on scroll (see the bottom <= 0 branch below) and reset()
+     rewinds by writing strokeDashoffset back onto the REVEAL paths, which live
+     inside these mask nodes. Deleting them made reset() write to detached
+     elements, so the second pass arrived already drawn: measured with
+     tools/probe-shedreplay.js, masked 3 -> 0 at the settle and 0 through the
+     rewind and the replay, seven lines simply present instead of constructing.
+
+     Keeping the node costs nothing. A <mask> sitting unreferenced in <defs> is
+     never rendered; it is being APPLIED that is expensive, and that is exactly
+     what the attribute controls. The whole saving survives.
+
+     offerings.js may delete outright and does: it has no reset() and play() is
+     guarded, so its construction is drawn once and never rewound. */
+  var wipes = [];
+  function shedWipes() {
+    for (var i = 0; i < wipes.length; i++) wipes[i][0].removeAttribute('mask');
+  }
+  function armWipes() {
+    for (var i = 0; i < wipes.length; i++)
+      wipes[i][0].setAttribute('mask', 'url(#' + wipes[i][1].id + ')');
+  }
+
   function dashedLine(d, dRev, id, cls) {
     var rev = mk('path', { d: dRev || d, 'class': 'stcons__reveal' });
     /* The mask box CLIPS the wipe, so it has to contain the longest path in it.
@@ -169,8 +206,10 @@
                          x: -40, y: -40, width: 2000, height: FIN ? 1900 : 1160 });
     m.appendChild(rev);
     defs.appendChild(m);
-    geo.appendChild(mk('path', { d: d, mask: 'url(#stRev' + id + ')',
-                                 'class': 'stcons__line ' + cls }));
+    var line = mk('path', { d: d, mask: 'url(#stRev' + id + ')',
+                            'class': 'stcons__line ' + cls });
+    geo.appendChild(line);
+    wipes.push([line, m]);
     return rev;
   }
 
@@ -329,6 +368,7 @@
     settleTimer = setTimeout(function () {
       root.classList.remove('is-drawing');
       root.classList.add('is-settled');
+      shedWipes();
     }, LAST + 60);
 
     /* THE MARK IS BROADCAST, exactly as offerings.js publishes `cnvrt:cons` for
@@ -337,7 +377,7 @@
        the two constructions take one moment between them rather than one each.
 
        Fired unconditionally; nothing listens unless the document carries
-       `data-fin`, so index.html is unaffected by this line existing. */
+       `data-fin`, so reference.html is unaffected by this line existing. */
     document.dispatchEvent(new CustomEvent('cnvrt:cons2'));
   }
 
@@ -346,6 +386,11 @@
     playing = false;
     clearTimeout(settleTimer);
     root.classList.remove('is-drawing', 'is-settled', 'is-marked');
+    /* BEFORE the dashoffsets go back, so the lines are masked by a retracted
+       wipe rather than standing fully drawn for a frame. Nothing is on screen
+       when this runs — reset() only fires once the section is wholly past or
+       wholly ahead — but the order is the one that is correct anyway. */
+    armWipes();
     STEPS.forEach(function (s) {
       s.el.style.transition = 'none';
       s.el.style.strokeDashoffset = s.len;

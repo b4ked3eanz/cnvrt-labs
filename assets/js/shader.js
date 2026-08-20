@@ -186,7 +186,7 @@ var DEFAULTS = {
      of it — the fragment shader is enormous and it covers the viewport every
      frame of the beat.
 
-     null = fall back to pxBudget, which is what index.html does. */
+     null = fall back to pxBudget, which is what reference.html does. */
   pxBudgetEnv: null
 };
 
@@ -236,14 +236,14 @@ P.smoothScroll = 1;
    effect is a soft particle shimmer with no hard edge anywhere in it, so a
    bilinear upscale from 2 Mpx is not visible, while the frames it buys are.
 
-   `?px=<n>` overrides it for a sweep; index.html keeps the shipped 6. */
+   `?px=<n>` overrides it for a sweep; reference.html keeps the shipped 6. */
 var _px = /[?&]px=([\d.]+)/.exec(location.search);
 if (_px) P.pxBudget = +_px[1];
 else if (document.documentElement.hasAttribute('data-fin')) P.pxBudget = 2.0;
 
 /* `?pxenv=<n>` sweeps the ENVELOPE alone, the same way `?px=` sweeps the hero.
    0.75 against the hero's 2.0: see the note beside pxBudgetEnv. Left null on
-   index.html, where it falls through to pxBudget and nothing changes. */
+   reference.html, where it falls through to pxBudget and nothing changes. */
 var _pxe = /[?&]pxenv=([\d.]+)/.exec(location.search);
 if (_pxe) P.pxBudgetEnv = +_pxe[1];
 /* LEFT AT null DELIBERATELY. 0.75 was set here off a frame-time sweep of the

@@ -33,10 +33,10 @@
    464.5 is the MONITOR's own centre (-98 + 1125/2). So the whole beat is a
    single scale of 4.36934 about the monitor's middle.
 
-   AND THE PHOTOGRAPH DOES NOT SCALE WITH IT. 990:3187 is the pine at
-   (-231, -76) 2391.6 x 1338.2 — full bleed over the frame — and it is a child
-   of the screen group, which has just been scaled 4.37x. For it to READ as
-   full-bleed after that scale it must be counter-scaled by exactly 1/s.
+   AND THE PHOTOGRAPH DOES NOT SCALE WITH IT. 990:3187 is the pine, full bleed
+   over the frame, and it is a child of the screen group, which has just been
+   scaled 4.37x. For it to READ as full-bleed after that scale it must be
+   counter-scaled by exactly 1/s.
 
    That is what "uncropping" means here, and it is why there is no separate
    crop animation and no second asset: the photograph is full-bleed and STATIC
@@ -57,11 +57,14 @@
 
 /* Everything here is behind data-tr as well as data-fin, so finhopefully.html
    keeps the wkexit.js rig it already has and trans.html gets this instead.
-   Same discipline PICKUP-FIN.md records for data-fin against index.html: the
+   Same discipline PICKUP-FIN.md records for data-fin against reference.html: the
    old path stays runnable and diffable until the new one has earned it. */
 
 /* ---------------------------------------------------------- THE PHOTOGRAPH --
-   990:3187, at (-231, -76) 2391.6 x 1338.2 in the file's 1927 x 1080 frame.
+   2391.6 x 1338.2 at (-232, -61) in the file's 1927 x 1080 frame. The position
+   is the PRICING frames' (990:3222 / 990:3225) and not 990:3187's (-231, -76):
+   the file gives two answers 15px apart, and the one that persists wins. See
+   fitPine() in wktrans.js.
 
    ONE RULE FOR TWO ELEMENTS. The copy inside the CRT and the pricing frame's
    own background are the same photograph in the same place — that is the whole
@@ -93,22 +96,26 @@ html[data-tr] .work__screen .wkt-pine {
   /* hidden until beat 1 hands the screen over to it — see .is-wkt-pine */
   opacity: 0;
 }
-html[data-tr] .work__col.is-wkt-pine .work__screen .wkt-pine { opacity: 1; }
+/* SHOWN FROM THE ZOOM, NOT FROM BEAT 1. Beat 1 is the strip wipe revealing
+   work.js's seventh slide, which carries the same photograph as a background —
+   so at scale 1 the two are the same picture and swapping to this one on the
+   frame the zoom starts cannot be seen. This is the copy that counter-scales;
+   the slide is the copy the wipe can read. */
+html[data-tr] .work__col.is-wkt-zoom .work__screen .wkt-pine,
+html[data-tr] .work__col.is-wkt-priced .work__screen .wkt-pine { opacity: 1; }
 
 /* ------------------------------------------------------------ BEAT 1 --------
    "the content bits move up, and the work item scroller transition happens one
-   more time ... but its a cropped pick of a pic".
+   more time, as in same scroller moving up and the item banding and changes,
+   but its a cropped pick of a pic".
 
-   The banding is the work section's own — `.work__wipe`'s 26 strips are what
-   every other item change uses, and this is deliberately not a new kind of
-   transition. What differs is only what is underneath when they clear.
-
-   The outgoing slide fades under the bands rather than being switched at a
-   frame boundary, because there is no seventh ITEM to switch TO: the pine is a
-   layer of its own, not a case study, and it must not appear in work.js's
-   scheduler or in the side panel's list, both of which read ITEMS. */
-html[data-tr] .work__col.is-wkt-pine .work__pic { opacity: 0; }
-html[data-tr] .work__pic { transition: opacity 420ms linear; }
+   THERE IS ALMOST NOTHING HERE, AND THAT IS THE POINT. This was a
+   `.work__pic { opacity: 0 }` cross-fade — a dissolve standing in for the
+   transition the note actually asks for. It is work.js's own machinery now: a
+   seventh SLIDE (PINE_I there, not a seventh ITEM), the same `#wkScr` scroller
+   travel and the same 26-strip `rollPair` wipe every other item change uses.
+   So it bands like they band, and it scrubs backwards under the wheel like they
+   do, which a timed dissolve could never do. */
 
 /* the CRT furniture goes with the item it belonged to. The mark is that item's
    logo and the grid is the scanline plate; neither has any business over a
@@ -131,6 +138,19 @@ html[data-tr] .work__col.is-wkt-zoom { overflow: visible; }
    photograph, and any pixel the photograph does not reach reads as a black
    border rather than as bleed. */
 html[data-tr] .work__col.is-wkt-zoom .work__screen { background: transparent; }
+
+/* AND THE BLOOM GOES OUT WITH IT. `--wkt-bloom` runs 1 -> 0 on the zoom's own
+   eased progress, written by wktrans.js's zoomTo() — see the long note there
+   for the measurement. In short: these plates are SCREEN and plus-lighter, they
+   are sized to sit around a television, and at 4.37x they are a veil over the
+   whole viewport that lifted every sample +21 to +57 against Figma's own
+   990:3166. The pricing frame has no bloom, so carrying any of it to the switch
+   turns beat 3 from "no visual cuts" into a fifty-level pop. */
+html[data-tr] .work__col.is-wkt-zoom .work__glow,
+html[data-tr] .work__col.is-wkt-zoom .work__sglow,
+html[data-tr] .work__col.is-wkt-zoom .work__monitor--veil {
+  opacity: var(--wkt-bloom, 1);
+}
 
 /* ------------------------------------------------------------ BEAT 3 --------
    "this where the switch happens, no delay, instant".
@@ -161,26 +181,43 @@ html[data-tr] .work__col.is-wkt-priced .wkt__frame { visibility: visible; }
    0,1,0,1 ease 999ms".
 
    cubic-bezier(0,1,0,1) is a near-instant departure with a very long settle —
-   it is at 0.5 by 6% of the duration. Used as a CSS transition here and NOT
-   solved in script, because unlike the zoom there is nothing that has to stay
-   in exact lockstep with it: the two layers are independent and either may
-   land on its own schedule.
+   it is at 0.5 by 6% of the duration.
 
    990:3604 is the plus frame at layerOpacity 0.4; 990:3467 is the card stack at
-   931 x 928, which is the size wkexit.js already had. */
+   931 x 928, which is the size wkexit.js already had.
+
+   "POP UP" IS LITERAL — THEY RISE INTO THE FRAME FROM BELOW IT. This was built
+   as a scale-and-fade first, which is a different motion entirely, and the file
+   is unambiguous. Both layers appear in frames 4 and 5 at:
+
+                        frame 4 (before)   frame 5 (settled)   travel
+       cards  990:3467       y 1132             y   76         1056 up
+       plus   990:3604       y 1219             y  -58         1277 up
+
+   Both start below a 1080 frame. Expressed as percentages of each element's OWN
+   height, because that is what a translate percentage resolves against and it
+   keeps them right at any stage width:
+
+       plus   1277 / 1196 = 106.77%
+       cards  1056 / 1080 =  97.78%
+
+   Kept as CSS transitions rather than solved in script, unlike the zoom: these
+   two are independent of each other, so there is nothing that has to stay in
+   exact lockstep and nothing that a pair of eases can fail to cancel. */
 html[data-tr] .wkt__plus,
 html[data-tr] .wkt__frame .price__stack {
   opacity: 0;
-  transform: scale(.965);
   transition: opacity 999ms cubic-bezier(0, 1, 0, 1) 400ms,
               transform 999ms cubic-bezier(0, 1, 0, 1) 400ms;
 }
+html[data-tr] .wkt__plus                 { transform: translate3d(0, 106.77%, 0); }
+html[data-tr] .wkt__frame .price__stack  { transform: translate3d(0,  97.78%, 0); }
+
 html[data-tr] .work__col.is-wkt-pop .wkt__plus,
 html[data-tr] .work__col.is-wkt-pop .wkt__frame .price__stack {
-  opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0);
 }
-html[data-tr] .wkt__plus { opacity: 0; }
+html[data-tr] .work__col.is-wkt-pop .wkt__frame .price__stack { opacity: 1; }
 html[data-tr] .work__col.is-wkt-pop .wkt__plus { opacity: .4; }   /* 990:3604 */
 
 /* 990:3966 — "the plus frame". 1806 x 1196 at layerOpacity 0.4, bleeding past

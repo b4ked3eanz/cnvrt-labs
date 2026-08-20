@@ -181,8 +181,13 @@
    ref/footer-hud.json, which was extracted from the node rather than typed.
 
    The labels are MDTherm0v3Trial-Medium 8/12 in the file and the site has no
-   MD Therm; VCR OSD Mono is the mono this build already uses for every HUD
-   label and stands in. Recorded in PLAN.md with the other substitutions. */
+   MD Therm; the page's own mono stands in, which is SF Mono Regular since the
+   swap. Recorded in PLAN.md with the other substitutions.
+
+   THIS IS THE ONLY HUD TYPE THE FONT REACHES. The cockpit that replaces this
+   bracket on hover (455:4528, ftr-hudfull.js) has every label OUTLINED, baked
+   in run 3's own mono, so no font declared on this page can touch it. Changing
+   it means re-exporting the node, not editing a rule. */
 .footer__hud {
   position: absolute;
   left: 0; top: 0;
@@ -195,8 +200,9 @@
 .footer__hud rect.dot { fill: #D9D9D9; }
 .footer__hud text {
   fill: #fff; fill-opacity: .70;
-  font: 400 8px/12px 'VCR OSD Mono', monospace;
+  font: 400 8px/12px 'SF Mono', ui-monospace, monospace;
   letter-spacing: .72px;
+  text-transform: uppercase;
 }
 
 /* ---- step 2: the CTA ------------------------------------------------------
@@ -253,8 +259,9 @@
 /* THE LABEL IS 50%, THE CONTENT IS NOT, and it cannot be done with `opacity`
    on the block: a child cannot exceed its parent's composited alpha, so the
    links inside would be capped at 50% too. The 50% goes on the colour. */
-.footer__meta { position: absolute; font: 400 14px/16.8px 'VCR OSD Mono', monospace;
-                letter-spacing: .84px; color: rgba(255,255,255,.50); margin: 0; }
+.footer__meta { position: absolute; font: 400 14px/16.8px 'SF Mono', ui-monospace, monospace;
+                letter-spacing: .84px; color: rgba(255,255,255,.50); margin: 0;
+                text-transform: uppercase; }
 /* THE HEIGHTS ARE LOAD-BEARING, and not for layout. Each of these blocks is a
    TRFB reveal target, and the reveal bakes its mask from the target's own
    box — so an absolutely-positioned child that sticks out below an auto-height
@@ -268,17 +275,27 @@
 .footer__legal { left: 1200px; top: 861px; width: 206px; }
 
 /* the links under each label are full strength, 14/14 and tighter tracked */
+/* NOWRAP, AND IT IS THE FONT SWAP THAT NEEDS IT. One line per link is the
+   design; nothing about that was ever meant to depend on the metrics. SF Mono's
+   advance is 0.61816 em against VCR OSD Mono's 0.58594 - 5.5% wider at the same
+   px - and `[ ]OFFERINGS` is the one string where that matters: the `.bx` box is
+   a fixed 28px and the nine letters after it come to 79.1px with the tracking,
+   so 107.1px against this frame's authored 106. It wrapped, and a fourth line
+   put the block 24px below its own box - which in this footer does not merely
+   overflow, it falls outside the TRFB mask baked from that box and is not drawn
+   at all. See the note on the heights above. Measured back to 3 lines with
+   this, the same count VCR gave. */
 .footer__links { position: absolute; margin: 0; padding: 0; list-style: none;
-                 font: 400 14px/19px 'VCR OSD Mono', monospace; letter-spacing: .14px;
-                 color: #fff; }
+                 font: 400 14px/19px 'SF Mono', ui-monospace, monospace; letter-spacing: .14px;
+                 color: #fff; text-transform: uppercase; white-space: nowrap; }
 .footer__links a { color: inherit; text-decoration: none; }
 .footer__links a:hover .bx { color: #F2EAE4; }
 .footer__links .bx { display: inline-block; width: 28px; }
 .footer__jump .footer__links { left: 0; top: 27px; }
 
 .footer__mail { position: absolute; left: 0; top: 27px;
-                font: 400 14px/14px 'VCR OSD Mono', monospace; letter-spacing: .42px;
-                color: #fff; text-decoration: none; }
+                font: 400 14px/14px 'SF Mono', ui-monospace, monospace; letter-spacing: .42px;
+                color: #fff; text-decoration: none; text-transform: uppercase; }
 .footer__social { position: absolute; left: 1200px; top: 833px;
                   width: 38px; height: 14px; display: block; }
 
@@ -435,7 +452,13 @@ html.ftr-stars .footer__col { background-color: transparent; }
 /* ARMED ON THE LAST BEAT ONLY, so sweeping the cursor through the section on
    the way down cannot fire it half-arrived. footer.js holds the same gate in JS
    (`HUD.live`); this is the half that costs nothing to enforce. */
-.footer__col.is-bar .footer__zone { pointer-events: auto; }
+/* IS-PLANET, NOT IS-BAR, SINCE THE BEATS WERE STAGED. `is-bar` now lands 750ms
+   AFTER the panel does, so gating the hit zone on it left three quarters of a
+   second where the instrument was up, fully formed, and would not answer the
+   pointer. `is-planet` is stamped on the frame the panel lands, which is the
+   same frame `HUD.live` goes true in footer.js — so the two gates agree again,
+   which was the point of having both. */
+.footer__col.is-planet .footer__zone { pointer-events: auto; }
 .footer__zone > * { pointer-events: auto; }
 
 /* ---- the flat HUD hands over to the lens ----------------------------------

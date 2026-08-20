@@ -102,11 +102,29 @@
    444 x 803 at (27, 104) in the 1920 frame. Left-inset rather than centred, so
    it is pinned to the left edge in px and does not need the stage's 1920-wide
    design space — nothing in this panel is laid out against `--content-w`. */
+/* THE WIDTH IS THE FILE'S UNTIL THE REAL NAMES DO NOT FIT, AND THEN IT IS THE
+   REAL NAMES'.
+
+   984:2879 draws a 444 column around a 406 list, and 406 fits every name in the
+   file: Abacor, Bland AI, Nurix, Vartha, Kodeus, Thesys. It does not fit the
+   ones this panel actually shows. `Superreach` sets at 437.9px on its own at
+   OT Marmo 64, and the row also carries a 24 inset, 14 of pill padding a side
+   and the index — so it needs about 510 and was being cut mid-word, with
+   `Higgsfield`'s `001` clipped off the edge entirely.
+
+   That is the same divergence the brief already decided once: the list is
+   work.js's ITEMS and not the six names drawn in the file. Having taken the
+   content from the code, the box has to come from the content — a width solved
+   against names that are no longer there is not fidelity, it is a crop.
+
+   Measured at runtime by sidepanel.js (see fitWidth) rather than typed, so
+   adding a longer case study cannot reintroduce it. The 444/406 below are the
+   file's, and they are what you get until something needs more. */
 .sp__col {
   position: absolute;
   left: 27px;
   top: 104px;
-  width: 444px;
+  width: var(--sp-colw, 444px);
   height: 803px;
 }
 
@@ -183,7 +201,7 @@
   position: absolute;
   left: 0;
   top: 67px;
-  width: 444px;
+  width: var(--sp-colw, 444px);
   height: 736px;
 }
 
@@ -270,7 +288,7 @@
   position: absolute;
   left: 15px;
   top: 0;
-  width: 406px;
+  width: var(--sp-listw, 406px);
   height: 736px;
   overflow: hidden;
 }

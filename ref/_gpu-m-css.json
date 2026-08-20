@@ -1,0 +1,734 @@
+{
+ "band": [
+  3017,
+  9137
+ ],
+ "run": {
+  "ticks": 256,
+  "wallMs": 11779,
+  "y": 9137,
+  "p50": 41.2
+ },
+ "rows": [
+  {
+   "k": "GpuVSyncThread :: RunTask",
+   "ms": 11802,
+   "n": 1700,
+   "perTick": 46.102
+  },
+  {
+   "k": "Compositor :: RunTask",
+   "ms": 6951.7,
+   "n": 4936,
+   "perTick": 27.155
+  },
+  {
+   "k": "CrGpuMain :: RunTask",
+   "ms": 6594,
+   "n": 3011,
+   "perTick": 25.758
+  },
+  {
+   "k": "CrRendererMain :: RunTask",
+   "ms": 4152.2,
+   "n": 2222,
+   "perTick": 16.219
+  },
+  {
+   "k": "VizCompositorThread :: RunTask",
+   "ms": 3710.5,
+   "n": 4304,
+   "perTick": 14.494
+  },
+  {
+   "k": "CrGpuMain :: GPUTask",
+   "ms": 3404.5,
+   "n": 659,
+   "perTick": 13.299
+  },
+  {
+   "k": "CrRendererMain :: FireAnimationFrame",
+   "ms": 2059.8,
+   "n": 1807,
+   "perTick": 8.046
+  },
+  {
+   "k": "CrRendererMain :: FunctionCall",
+   "ms": 1955.1,
+   "n": 3850,
+   "perTick": 7.637
+  },
+  {
+   "k": "CrRendererMain :: UpdateLayoutTree",
+   "ms": 1247,
+   "n": 985,
+   "perTick": 4.871
+  },
+  {
+   "k": "CrRendererMain :: Layerize",
+   "ms": 525.3,
+   "n": 264,
+   "perTick": 2.052
+  },
+  {
+   "k": "CacheThread_BlockFile :: RunTask",
+   "ms": 359.1,
+   "n": 68,
+   "perTick": 1.403
+  },
+  {
+   "k": "CrRendererMain :: Layout",
+   "ms": 331.8,
+   "n": 524,
+   "perTick": 1.296
+  },
+  {
+   "k": "CrRendererMain :: PrePaint",
+   "ms": 296.2,
+   "n": 287,
+   "perTick": 1.157
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: RasterTask",
+   "ms": 249.1,
+   "n": 4372,
+   "perTick": 0.973
+  },
+  {
+   "k": "CrRendererMain :: Paint",
+   "ms": 205.4,
+   "n": 341,
+   "perTick": 0.802
+  },
+  {
+   "k": "CrRendererMain :: EventDispatch",
+   "ms": 202.1,
+   "n": 516,
+   "perTick": 0.789
+  },
+  {
+   "k": "CrRendererMain :: Commit",
+   "ms": 187.1,
+   "n": 264,
+   "perTick": 0.731
+  },
+  {
+   "k": "CrBrowserMain :: RunTask",
+   "ms": 87.9,
+   "n": 1130,
+   "perTick": 0.343
+  },
+  {
+   "k": "CrRendererMain :: TimerFire",
+   "ms": 48,
+   "n": 258,
+   "perTick": 0.187
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_BACKGROUND_MARKING",
+   "ms": 43.4,
+   "n": 14,
+   "perTick": 0.169
+  },
+  {
+   "k": "CrRendererMain :: UpdateLayer",
+   "ms": 32.9,
+   "n": 12179,
+   "perTick": 0.128
+  },
+  {
+   "k": "PerfettoTrace :: RunTask",
+   "ms": 28.1,
+   "n": 199,
+   "perTick": 0.11
+  },
+  {
+   "k": "Chrome_ChildIOThread :: RunTask",
+   "ms": 24.7,
+   "n": 714,
+   "perTick": 0.096
+  },
+  {
+   "k": "CrRendererMain :: MajorGC",
+   "ms": 20.2,
+   "n": 2,
+   "perTick": 0.079
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MARK_COMPACTOR",
+   "ms": 19.9,
+   "n": 2,
+   "perTick": 0.078
+  },
+  {
+   "k": "CrRendererMain :: ScrollLayer",
+   "ms": 19.4,
+   "n": 255,
+   "perTick": 0.076
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_INCREMENTAL",
+   "ms": 18.8,
+   "n": 52,
+   "perTick": 0.074
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+   "ms": 12.7,
+   "n": 52,
+   "perTick": 0.049
+  },
+  {
+   "k": "CrRendererMain :: IntersectionObserverController::computeIntersections",
+   "ms": 12.2,
+   "n": 528,
+   "perTick": 0.048
+  },
+  {
+   "k": "CrRendererMain :: HitTest",
+   "ms": 12,
+   "n": 22,
+   "perTick": 0.047
+  },
+  {
+   "k": "Chrome_IOThread :: RunTask",
+   "ms": 11,
+   "n": 361,
+   "perTick": 0.043
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE",
+   "ms": 9,
+   "n": 4,
+   "perTick": 0.035
+  },
+  {
+   "k": "ThreadPoolServiceThread :: RunTask",
+   "ms": 8.4,
+   "n": 56,
+   "perTick": 0.033
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_BACKGROUND_SWEEPING",
+   "ms": 6.9,
+   "n": 5,
+   "perTick": 0.027
+  },
+  {
+   "k": "CrRendererMain :: PaintImage",
+   "ms": 6.4,
+   "n": 189,
+   "perTick": 0.025
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_COPY",
+   "ms": 5.8,
+   "n": 2,
+   "perTick": 0.023
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_COPY_PARALLEL",
+   "ms": 5.4,
+   "n": 2,
+   "perTick": 0.021
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_UPDATE_POINTERS",
+   "ms": 3,
+   "n": 2,
+   "perTick": 0.012
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_SWEEP",
+   "ms": 2.5,
+   "n": 11,
+   "perTick": 0.01
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: ImageUploadTask",
+   "ms": 2.3,
+   "n": 6,
+   "perTick": 0.009
+  },
+  {
+   "k": "CrRendererMain :: ParseHTML",
+   "ms": 2.3,
+   "n": 30,
+   "perTick": 0.009
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_CLEAR",
+   "ms": 1.6,
+   "n": 2,
+   "perTick": 0.006
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_CLEAR_JOIN_JOB",
+   "ms": 1.6,
+   "n": 2,
+   "perTick": 0.006
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS",
+   "ms": 1.4,
+   "n": 2,
+   "perTick": 0.005
+  },
+  {
+   "k": "MemoryInfra :: RunTask",
+   "ms": 1.3,
+   "n": 23,
+   "perTick": 0.005
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_UPDATE_POINTERS_POINTER_TABLES",
+   "ms": 1.2,
+   "n": 2,
+   "perTick": 0.005
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_MARK",
+   "ms": 1.2,
+   "n": 2,
+   "perTick": 0.005
+  },
+  {
+   "k": "Chrome_DevToolsHandlerThread :: RunTask",
+   "ms": 1.2,
+   "n": 5,
+   "perTick": 0.005
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE",
+   "ms": 1,
+   "n": 2,
+   "perTick": 0.004
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_INCREMENTAL_START",
+   "ms": 0.9,
+   "n": 2,
+   "perTick": 0.004
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL",
+   "ms": 0.9,
+   "n": 2,
+   "perTick": 0.003
+  },
+  {
+   "k": "CrRendererMain :: EvaluateScript",
+   "ms": 0.8,
+   "n": 1,
+   "perTick": 0.003
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE",
+   "ms": 0.7,
+   "n": 2,
+   "perTick": 0.003
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_STRING_TABLE",
+   "ms": 0.6,
+   "n": 12,
+   "perTick": 0.002
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: ConcurrentMarking::RunMajor Preempted",
+   "ms": 0.5,
+   "n": 1,
+   "perTick": 0.002
+  },
+  {
+   "k": "Compositor :: Decode LazyPixelRef",
+   "ms": 0.5,
+   "n": 1,
+   "perTick": 0.002
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_MARK_ROOTS",
+   "ms": 0.5,
+   "n": 6,
+   "perTick": 0.002
+  },
+  {
+   "k": "Compositor :: Decode Image",
+   "ms": 0.4,
+   "n": 1,
+   "perTick": 0.002
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+   "ms": 0.4,
+   "n": 2,
+   "perTick": 0.001
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: ImageDecodeTask",
+   "ms": 0.3,
+   "n": 6,
+   "perTick": 0.001
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS",
+   "ms": 0.3,
+   "n": 5,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_UPDATE_POINTERS_SLOTS_MAIN",
+   "ms": 0.3,
+   "n": 2,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_MARKING",
+   "ms": 0.2,
+   "n": 7,
+   "perTick": 0.001
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+   "ms": 0.2,
+   "n": 1,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+   "ms": 0.2,
+   "n": 1,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_MARK_EMBEDDER_PROLOGUE",
+   "ms": 0.2,
+   "n": 4,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_CLEAR_STRING_TABLE",
+   "ms": 0.2,
+   "n": 4,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+   "ms": 0.2,
+   "n": 1,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_UPDATE_POINTERS_PARALLEL",
+   "ms": 0.2,
+   "n": 2,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_CLEAR_WEAK_COLLECTIONS",
+   "ms": 0.2,
+   "n": 2,
+   "perTick": 0.001
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: Decode LazyPixelRef",
+   "ms": 0.1,
+   "n": 1,
+   "perTick": 0.001
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES",
+   "ms": 0.1,
+   "n": 2,
+   "perTick": 0.001
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+   "ms": 0.1,
+   "n": 1,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_HEAP_EXTERNAL_PROLOGUE",
+   "ms": 0.1,
+   "n": 2,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: Major concurrent marking rescheduled",
+   "ms": 0.1,
+   "n": 42,
+   "perTick": 0.001
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_HEAP_EXTERNAL_EPILOGUE",
+   "ms": 0.1,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE",
+   "ms": 0.1,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_EPILOGUE",
+   "ms": 0.1,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_INCREMENTAL_EXTERNAL_PROLOGUE",
+   "ms": 0.1,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: ConcurrentMarking::RunMajor Finished",
+   "ms": 0.1,
+   "n": 14,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: Decode Image",
+   "ms": 0.1,
+   "n": 1,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_CLEAR_JS_WEAK_REFERENCES",
+   "ms": 0.1,
+   "n": 1,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_PROLOGUE",
+   "ms": 0.1,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_SWEEP_TRUSTED_POINTER_TABLE",
+   "ms": 0.1,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_MARK_EMBEDDER_TRACING",
+   "ms": 0.1,
+   "n": 8,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_FINISH",
+   "ms": 0.1,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: Sweeper::ConcurrentMajorSweeper Finished",
+   "ms": 0.1,
+   "n": 21,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_MAPS",
+   "ms": 0.1,
+   "n": 1,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_BACKGROUND_FULL_ARRAY_BUFFER_SWEEP",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_WEAK_LISTS",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_WEAK_REFERENCES_NON_TRIVIAL",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_INCREMENTAL_EXTERNAL_EPILOGUE",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_PROLOGUE",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS",
+   "ms": 0,
+   "n": 1,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_REBALANCE",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_CLEAR_MAPS",
+   "ms": 0,
+   "n": 1,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_HEAP_EXTERNAL_WEAK_GLOBAL_HANDLES",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_HEAP_EPILOGUE",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: ClearStringTableJob started",
+   "ms": 0,
+   "n": 14,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: Major concurrent marking started",
+   "ms": 0,
+   "n": 3,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_MARK_FULL_CLOSURE_SERIAL",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_COMPLETE_SWEEP_ARRAY_BUFFERS",
+   "ms": 0,
+   "n": 1,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_TIME_TO_SAFEPOINT",
+   "ms": 0,
+   "n": 4,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_SCAVENGER_COMPLETE_SWEEP_ARRAY_BUFFERS",
+   "ms": 0,
+   "n": 1,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_MARK_FINISH_INCREMENTAL",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: PageEvacuationJob started",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_MARK_RETAIN_MAPS",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_SWEEP_START_JOBS",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_COMPLETE_SWEEPING",
+   "ms": 0,
+   "n": 1,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_EVACUATE_CLEAN_UP",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: PointersUpdatingJob started",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_MC_SWEEP_NEW_LO",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "ThreadPoolForegroundWorker :: ArrayBufferSweeper Finished",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  },
+  {
+   "k": "CrRendererMain :: V8.GC_HEAP_PROLOGUE",
+   "ms": 0,
+   "n": 2,
+   "perTick": 0
+  }
+ ]
+}

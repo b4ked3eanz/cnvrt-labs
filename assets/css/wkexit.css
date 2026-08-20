@@ -1,5 +1,5 @@
 /* ============================================================================
-   WORK -> PRICING, per Figma 978:2390. All behind html[data-fin], so index.html
+   WORK -> PRICING, per Figma 978:2390. All behind html[data-fin], so reference.html
    keeps demon.md's 180deg turn untouched as the reference. Companion to
    assets/js/wkexit.js — the storyboard and the probed values are there.
    ========================================================================== */
@@ -14,7 +14,41 @@ html[data-fin] .wkx__rig {
   top: 0;
   width: 100%;
   height: 1720px;
-  z-index: 8;
+  /* NO z-index HERE, AND THAT IS THE POINT.
+
+     This was `z-index: 8` and it put the pricing frame IN FRONT OF THE SHADER.
+
+     `.work__col` carries an explicit instruction not to become a stacking
+     context — work.css, "NO overflow, NO z-index, NO isolation" — so a z-index
+     on a child of it does not resolve inside the column. It resolves against
+     the STAGE, where `i.pxmask` and `canvas#pxenv` are both `z-index: auto`,
+     and any positive integer beats auto. The rig jumped over both of them.
+
+     The old seed could not do this. It lived inside `#wkLens`, which is
+     transformed and therefore a stacking context of its own, so it was sealed
+     under the plate whatever it asked for. Lifting it out of the lens and into
+     the rig took that seal off with it, and the z-index then had nothing left
+     to be contained by.
+
+     What it looked like: the envelope ran its whole 1370px BEHIND an opaque
+     pricing frame, so the front was never seen at all — and then `is-enveloping`
+     came off at raw >= 1, `.work__col.is-exiting`'s overflow:hidden returned,
+     and a frame that was still fully visible was clipped away in ONE frame
+     against a column whose own box had long since left the top of the screen.
+     That is the "sudden jump". Measured at 1440x900: elementFromPoint at
+     (720,120), (720,450) and (720,800) ALL returned `#pxCards` with --px-alpha
+     at 1.0000 and --px-floor at 123.9px — the front standing at the top of the
+     screen, drawing underneath the cards.
+
+     It is also where the lag came from. 1680x1720 of photograph plus a 134px
+     blurred join, re-composited every frame ON TOP of a full-viewport canvas
+     that repaints every frame, is an overlap the compositor cannot fold away.
+     Script was ~2ms in every run either way — this band was never script bound.
+
+     Nothing replaces it: the rig is the LAST child of `#wkCol` and every
+     sibling there is `z-index: auto`, so tree order already paints it over the
+     lens, the copy, the construction and the rule. Verified against reference.html,
+     which is the reference for this beat. */
   pointer-events: none;
   will-change: transform;
 }

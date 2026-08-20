@@ -37,7 +37,7 @@
      the rig, the bridge and the scrub — with a triggered zoom out of the CRT
      into the pricing frame. assets/js/wktrans.js is that; this file is the
      previous reading of the same hand-off and is kept runnable beside it, the
-     way index.html is kept beside finhopefully.html.
+     way reference.html is kept beside the flagged pages.
 
      Returning here rather than not loading the file, so the two paths differ by
      one attribute and nothing else. work.js branches on `window.WKEXIT` being

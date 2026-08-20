@@ -115,6 +115,21 @@ into `resize()`; the bias pass skipped during the dwell.
 
 ## Bugs fixed that will bite again if reintroduced
 
+- **`.wkx__rig` must have NO `z-index`.** It was `8`, and that one declaration is
+  the whole of the "shader is behind the pricing frame" report. `.work__col` is
+  deliberately not a stacking context, so a z-index on a child of it resolves
+  against the STAGE — where `i.pxmask` and `canvas#pxenv` are both `auto`, and
+  any positive integer beats auto. The old seed was immune because it lived
+  inside `#wkLens`, which is transformed and therefore seals its children; the
+  rig took that seal off. Symptoms, all one cause: the envelope ran its whole
+  1370px behind an opaque frame so the front was never seen; then
+  `is-enveloping` released at `raw >= 1`, `.work__col.is-exiting`'s
+  `overflow: hidden` came back, and a still-fully-visible frame was clipped away
+  in ONE frame against a column already off the top — the "sudden jump". It also
+  cost the compositor **88 layers against 59, and 9 stage repaints against 3**
+  (`tools/layers.js`, 1440x900 @ sy 14350). Tree order alone already paints the
+  rig over every sibling in the column; it needs nothing.
+
 - **`.work__col.is-drawing .wcons`** was a full-viewport SVG `drop-shadow` whose
   class comes off on a ~3s **clock**, so it faded out at whatever scroll you had
   reached — different at every scrolling speed. This was the long-standing
@@ -150,6 +165,21 @@ No console errors on either page.
 ---
 
 ## THE NEXT THING
+
+> **SUPERSEDED 2026-08-20 — read `PICKUP-2026-08-20.md` first.**
+>
+> The clip/mask hunt below was chased to the end and **does not pay**. Every
+> family was priced separately and they sum to about −7.7 GPU, while killing all
+> of them at once is −23: the layer holds a render surface open while a single
+> masked element remains, so shedding one family at a time reads as ~0. The
+> remainder includes the four construction field masks, which are real design.
+> The full table is in the new file. The wipe shed already took the win that was
+> actually there.
+>
+> Also superseded: the whole work→pricing transition is being **replaced**
+> (Figma 990:4328), so `wkexit.js`, `wkexit.css` and the envelope's timing come
+> out. Do not optimise them.
+
 
 **work-pin is ~10 fps and is now by far the worst band on the page.** It is
 GPU/raster bound, not script bound: 27.2 ms main against **62.8 ms raster**.

@@ -118,10 +118,24 @@
   height: 1416px;
   overflow: visible;
   pointer-events: none;
-  /* The glow, on while the lines are drawing. Declared here at zero so the
-     property has a matching from-state to interpolate out of — swapping filter
-     in and out of `none` is a hard cut. */
-  filter: drop-shadow(0 0 0px rgba(255, 255, 255, 0));
+  /* NO PERMANENT FILTER, AND THE OLD NOTE HERE WAS WRONG.
+
+     It read: "declared here at zero so the property has a matching from-state
+     to interpolate out of — swapping filter in and out of `none` is a hard
+     cut." It is not. The spec replaces `none` with the same list at initial
+     values for interpolation, and Chrome does exactly that; measured on this
+     page over an 800ms linear ramp, from `none`:
+
+         160ms  drop-shadow(rgba(255,255,255,0.145) 0 0 1.25px)
+         320ms  drop-shadow(rgba(255,255,255,0.2)   0 0 1.72px)
+         480ms  drop-shadow(rgba(255,255,255,0.43)  0 0 3.70px)
+         640ms  drop-shadow(rgba(255,255,255,0.7)   0 0 6px)
+
+     the same ramp the zero-strength base gives. So the base bought nothing and
+     cost a filtered surface permanently — and this file's own sibling rule
+     states the reason that matters: a filter with no strength still forces the
+     whole subtree onto a filtered surface every frame. This is a 1.98 Mpx
+     element that is on screen through the work pin. */
   transition: filter 800ms ease;
 }
 .offerings.is-drawing .cons {

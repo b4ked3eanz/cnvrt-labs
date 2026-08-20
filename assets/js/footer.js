@@ -130,7 +130,22 @@ root.appendChild(hud);
 
    The three state classes are simply stamped on at init. See settle(). */
 var K = window.FOOT_TUNE = window.FOOT_TUNE || {};
-if (K.reveal  == null) K.reveal  = 0.30;   /* how far in the bar's copy reveals */
+/* RETIRED: `reveal` 0.30. The bar's copy used to reveal 30% into the panel's
+   own travel, on the way in. It is chained off the planet now — see land(). */
+if (K.reveal   == null) K.reveal   = 0.30;
+/* ms after the planet is released before the bar comes with it. 750 is the
+   storyboard's own figure — 962:5051 puts the bar 750ms into a 1200ms rise,
+   and that number is already recorded against `.footer__col.is-bar` in
+   footer.css. Kept as a knob because it is the one beat here anybody will
+   want to feel out rather than derive. */
+if (K.barAfter == null) K.barAfter = 750;
+/* the plus field's share of the panel's travel. 0.90 = it runs at nine tenths
+   of everything around it and falls 10% of 1080 behind by the time the panel
+   lands, which is the whole of the parallax: one lattice at a different depth
+   to the plate it sits on. */
+if (K.plusRate == null) K.plusRate = 0.90;
+/* ms of scroll stillness before the HUD will answer a pointer — see bindZone() */
+if (K.hudQuiet == null) K.hudQuiet = 120;
 if (K.fieldTo == null) K.fieldTo = 0.50;   /* how far in the field comes to rest */
 if (K.plusY   == null) K.plusY   = 300;    /* px the field starts below its rest */
 
@@ -229,33 +244,73 @@ function fitSpacer() {
 function field(u) {
   var p = Math.max(0, Math.min(1, u / K.fieldTo));
   var e = p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);
+  /* THE PARALLAX, AND IT COMPOSES WITH THE SETTLE ABOVE RATHER THAN REPLACING
+     IT. The settle is step 1's authored beat — the field arrives fast and
+     slows as the panel lands. This is a depth cue and a different thing: the
+     lattice travels at `plusRate` of the panel's own travel for the whole
+     arrival, so it is always that fraction behind and reads as sitting further
+     back than the plate.
+
+     `u` is the panel's travel over its own 1080, so `(1 - rate) * u * PANEL_H`
+     IS the lag in px: 108 at 0.90 by the time it lands. Positive because
+     `--f-plusy` goes into a translateY and behind means lower.
+
+     It stops growing at u = 1 because u does. That is deliberate: the landed
+     state is the one the HUD hover measures against and it has to be still. */
+  var lag = (1 - K.plusRate) * Math.max(0, Math.min(1, u)) * PANEL_H;
   /* A CUSTOM PROPERTY, NOT `plus.style.transform`. The field also has to leave
      when the HUD arms, and an inline transform beats any selector — so the
      scrub publishes its offset and footer.css composes the two. */
-  plus.style.setProperty('--f-plusy', ((1 - e) * K.plusY).toFixed(1) + 'px');
+  plus.style.setProperty('--f-plusy', ((1 - e) * K.plusY + lag).toFixed(1) + 'px');
 }
 
-/* ---- THERE ARE NO BEATS ANY MORE ------------------------------------------
-   The storyboard `962:5051` laid this out as three timed steps — the headline
-   reveals, then 200px of scroll fires a 600ms swap that takes the headline out
-   and brings the HUD and the CTA in, then the planet rises over 1200ms and the
-   bar's copy reveals 750ms into it. All of that is gone by request: the panel
-   now arrives in its FINAL state, straight out of the faq.
+/* ---- THE BEATS, RE-SEQUENCED ----------------------------------------------
+   The storyboard `962:5051` laid this out as three timed steps. They were built
+   and then removed by request, and the panel arrived in its final state. This
+   is the middle position, asked for since: the panel arrives WEARING the HUD,
+   and the world and the copy wait for it to land.
 
-   So the three state classes are simply on, from the start, and the only thing
-   left that is triggered by scroll is the bar's own text reveal — which is a
-   reveal, not a step, and wants to play as you come to it rather than having
-   already finished off screen.
+     on arrival   `is-swap` only — the HUD piece and the CTA, headline gone
+     on landing   `is-planet` — the world rises, 1200ms, on the file's curve
+     750ms later  `is-bar` + the text reveal, together
+
+   THE LANDING IS `u = 1` AND THAT IS NOT A CHOSEN NUMBER. u is the panel's own
+   travel over its own 1080, so u = 1 is exactly where its BOTTOM EDGE meets the
+   bottom of the screen — at rest `top` is `vh - 1080`. It is the same instant
+   the hover arms, and reusing it is why the two can never disagree about
+   whether this panel has landed.
 
    `is-instant` kills every transition for the first two frames. Without it the
    sky's own 1200ms rise and the swap's 600ms cross both run once at load, 20000
    px away from anything anyone can see. Nothing to look at either way, but a
    1200ms animation on a 2050px plate during first paint is not free. */
 function settle() {
-  root.classList.add('is-instant', 'is-swap', 'is-planet', 'is-bar');
+  root.classList.add('is-instant', 'is-swap');
   requestAnimationFrame(function () {
     requestAnimationFrame(function () { root.classList.remove('is-instant'); });
   });
+}
+
+/* Released on the frame the panel lands and latched, so a wheel that jitters
+   across the boundary cannot re-fire a 1200ms transition. rewind() is the only
+   thing that puts it back, and only once the panel is fully gone. */
+var planeted = false, barT = 0;
+function land() {
+  if (planeted) return;
+  planeted = true;
+  root.classList.add('is-planet');
+  /* THE BAR FOLLOWS THE PLANET, NOT THE SCROLL. It is 750ms into a rise, which
+     is a relationship between two beats and not a position on the page — so it
+     is a timer, and it is the one timer in this file. Scrubbing it would make
+     the copy arrive at whatever moment the wheel happened to reach, which is
+     the thing that made the old blur read as random. */
+  barT = setTimeout(function () {
+    barT = 0;
+    root.classList.add('is-bar');
+    reveal();
+    /* AND ONLY NOW IS THE INSTRUMENT ANSWERABLE. See bindZone(). */
+    READY = true;
+  }, K.barAfter);
 }
 
 function reveal() {
@@ -268,9 +323,16 @@ function reveal() {
    — the same rule sections 4 and 5 follow. The three state classes do NOT come
    off with it: the final state is now the only state. */
 function rewind() {
-  if (!revealed) return;
+  if (!revealed && !planeted) return;
   revealed = false;
   if (window.TRFB && window.TRFB.run) window.TRFB.run(false);
+  /* AND THE TWO STAGED BEATS, so coming down a second time plays the whole
+     sequence again rather than finding the world already up. The timer has to
+     be cleared as well as the classes: leaving it armed lets a bar fire onto a
+     panel that has already left. */
+  if (barT) { clearTimeout(barT); barT = 0; }
+  planeted = false; READY = false;
+  root.classList.remove('is-planet', 'is-bar');
   HUD.live = false;
   setZone(false);
 }
@@ -293,6 +355,13 @@ function rewind() {
    renderers read them and ease their own scalars, because they want different
    taus. */
 var HUD = { zone: false, cta: false, live: false, aimX: 0, aimY: 0 };
+/* set at the end of the arrival chain, cleared by rewind() — see bindZone() */
+var READY = false;
+/* stamped by a listener rather than read off SY, because what matters is when
+   the last scroll EVENT arrived, not where the eased value has got to. */
+var lastScroll = 0;
+addEventListener('scroll', function () { lastScroll = performance.now(); },
+                 { passive: true });
 var zoneEl = document.getElementById('footZone');
 var ctaEl  = document.getElementById('footCta');
 
@@ -319,7 +388,7 @@ function aim(e) {
 }
 
 function setZone(v) {
-  if (!HUD.live) v = false;
+  if (!HUD.live || !READY) v = false;
   if (HUD.zone === v) return;
   HUD.zone = v;
   /* on <html>, not on the panel: the two canvases are SIBLINGS of the panel
@@ -346,7 +415,63 @@ function setCta(v) {
   document.documentElement.classList.toggle('ftr-warp', v);
 }
 
-bindHot(zoneEl, setZone);
+/* ---- ARMING THE ZONE TAKES INTENT ----------------------------------------
+   `pointerenter` is not intent. It fires whenever the pointer and the element
+   stop overlapping or start, and the element moving is enough — so scrolling
+   the footer up under a parked cursor entered the zone and threw the whole
+   instrument open with nobody having done anything. Landing the panel with the
+   mouse anywhere near the middle of the screen did it every time.
+
+   Three conditions, and all of them have to hold:
+
+     READY   the arrival has RUN, not merely landed. `HUD.live` goes true the
+             frame the panel's bottom meets the screen's bottom, which is a
+             third of a second before the world has risen and the copy is in.
+             This is set at the end of land()'s chain instead.
+     quiet   no scroll for K.hudQuiet ms. The page is not moving, so nothing can
+             arrive under the pointer.
+     intent  a pointermove with real displacement while inside. A parked cursor
+             never produces one, however much scrolls past underneath it.
+
+   `pointerenter` now only records that the pointer is inside; it cannot arm.
+   The first genuine move after the page settles is what opens the HUD, which
+   is what a person does anyway and what a scroll can never fake.
+
+   FOCUS STILL ARMS DIRECTLY, once READY. Tabbing onto the CTA IS intent by
+   definition and there is no pointer to move. Capture phase, as before — focus
+   and blur do not bubble. */
+var inZone = false, lastPt = null;
+
+function armable() {
+  return READY && (performance.now() - lastScroll) > K.hudQuiet;
+}
+
+function bindZone(el) {
+  if (!el) return;
+  el.addEventListener('pointerenter', function (e) {
+    inZone = true; lastPt = { x: e.clientX, y: e.clientY };
+  }, { passive: true });
+  el.addEventListener('pointerleave', function () {
+    inZone = false; lastPt = null; setZone(false);
+  }, { passive: true });
+  el.addEventListener('pointermove', function (e) {
+    inZone = true;
+    var p = lastPt; lastPt = { x: e.clientX, y: e.clientY };
+    if (!p) return;
+    /* MANHATTAN, AND A FLOOR OF 2px. A trackpad resting under a finger emits
+       sub-pixel moves; those are not somebody looking at the footer. */
+    if (Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y) < 2) return;
+    if (!armable()) return;
+    setZone(true);
+  }, { passive: true });
+  el.addEventListener('focus', function () { if (READY) setZone(true); }, true);
+  el.addEventListener('blur',  function () { setZone(false); }, true);
+}
+
+bindZone(zoneEl);
+/* The CTA keeps the plain binding: setCta() already refuses unless HUD.zone is
+   open, so it cannot be reached without the zone having been armed on intent
+   first. There is no second hole to close here. */
 bindHot(ctaEl,  setCta);
 
 /* NEAR, with the promotion's own hysteresis. See the block at the bottom of
@@ -368,7 +493,6 @@ function frame() {
   if (want !== near) { near = want; root.classList.toggle('is-near', near); }
 
   field(u);
-  if (u >= K.reveal) reveal();
   if (top >= vh) rewind();
 
   /* THE HOVER ARMS WHEN THE PANEL IS IN, and u is the panel's own travel, so
@@ -376,6 +500,9 @@ function frame() {
      `(vh - top) / 1080` at exactly 1. It used to hang off the `is-bar` beat,
      and that beat no longer exists. */
   var live = u >= 0.999;
+  /* ONE THRESHOLD FOR BOTH. The hover arming and the world's release are the
+     same event described twice, so they read the same number. */
+  if (live) land();
   if (HUD.live !== live) {
     HUD.live = live;
     if (!live) setZone(false);

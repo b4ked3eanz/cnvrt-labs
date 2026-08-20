@@ -20,6 +20,9 @@ try {
   /* shot.js photographs 900ms after this returns, so hand back with that much
      of the beat still to run when a mid-zoom frame is wanted. */
   if (want === 'mid')   await sleep(360);      /* -> ~1260ms into the 1400 */
+  /* the switch is at 1400 and the pop starts 400 after it; shot.js photographs
+     900ms after this returns, so 1000 here lands ~500ms into the 999. */
+  if (want === 'pop')   await sleep(1000);
   if (want === 'final') await sleep(3200);
   out.state = window.WKT.state();
   out.want = want;

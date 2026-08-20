@@ -157,6 +157,35 @@
      The close button would survive being solved here — it is a fixed 28x28 —
      but doing half of them in one place and half in another is how the next
      person concludes the rule is something else. */
+  /* ------------------------------------------------------------- fitWidth ---
+     THE FILE'S 406 IS A CROP ONCE THE LIST IS THE REAL ITEMS.
+
+     984:2879 solves its 444 column and 406 list against the six names drawn in
+     it, none of which is long. The names this panel actually shows come from
+     work.js — that was decided before any of it was built — and `Superreach`
+     alone sets at 437.9px at OT Marmo 64. With the row's 24 inset and the
+     pill's 14 a side it wanted about 510, so it was cut mid-word and
+     `Higgsfield`'s `001` was clipped off the edge.
+
+     Measured rather than typed: a case study with a longer name is one commit
+     away, and a literal here would put the crop straight back. `scrollWidth`
+     rather than `offsetWidth` because the row is already clipped by the list —
+     offsetWidth would report the crop as the answer.
+
+     Never NARROWER than the file, so short lists still get the drawn box. */
+  var RIGHT_PAD = 12;                  /* so the longest name is not flush */
+  function fitWidth() {
+    var wide = 0;
+    for (var m = 0; m < ROWS; m++) {
+      var w = slots[m].scrollWidth;
+      if (w > wide) wide = w;
+    }
+    if (!wide) return;                 /* not laid out yet — see setOpen */
+    var listw = Math.max(406, Math.ceil(24 + wide + RIGHT_PAD));
+    panel.style.setProperty('--sp-listw', listw + 'px');
+    panel.style.setProperty('--sp-colw', (15 + listw) + 'px');
+  }
+
   function solveSquircles() {
     if (!window.CNVRT_SQUIRCLE) return;
     var q = panel.querySelectorAll('[data-squircle]');
@@ -166,7 +195,11 @@
      and therefore every pill's box. squircle.js does this for the document; the
      panel is not in the document's measurable part when it fires. */
   if (document.fonts && document.fonts.ready)
-    document.fonts.ready.then(function () { if (open) solveSquircles(); });
+    document.fonts.ready.then(function () { if (open) { fitWidth(); solveSquircles(); } });
+  /* and on resize, because squircle.js re-solves its own paths there and would
+     otherwise be solving them against a width nothing had re-measured. */
+  addEventListener('resize', function () { if (open) { fitWidth(); solveSquircles(); } },
+                   { passive: true });
 
   /* ------------------------------------------------------------ THE SCROLL --
      `s` is the list's own offset in px, unbounded in both directions. Nothing
@@ -321,9 +354,11 @@
       /* a frame between `hidden` coming off and `is-open` going on, or the
          transition has no start value to run from and the whole thing cuts. */
       requestAnimationFrame(function () {
-        /* the panel is laid out now, so the pills finally have a width to be
-           solved against — see solveSquircles() for why this cannot happen at
-           build time. */
+        /* the panel is laid out now, so the rows finally have a width to be
+           measured and the pills one to be solved against. fitWidth FIRST: it
+           changes the list's box, and a squircle solved against the old one
+           would be re-solved on the next resize and not before. */
+        fitWidth();
         solveSquircles();
         panel.classList.add('is-open');
         /* the stagger is written here rather than in CSS because nth-child
