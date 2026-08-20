@@ -93,9 +93,36 @@
     return [n >> 16 & 255, n >> 8 & 255, n & 255];
   }
 
+  /* EVERY INSTANCE, NOT THE MODULE DEFAULT — and this is the difference
+     between a panel that works and one that looks like it does.
+
+     `paramsFor(host)` in cta-shader.js CLONES P for any element carrying
+     `data-p`, so that a sweep page can put a whole parameter grid on one
+     screen. All three of this page's CTAs carry one — ratios, a phase offset —
+     so all three read a clone, and a slider that wrote only to
+     `CTA_SILK.P` was editing an object nothing on the page had ever looked at.
+     Nothing moved, and nothing said why.
+
+     So every write goes to the module default AND to each live instance. The
+     default matters because "copy P" pastes it back over the shipped block;
+     the instances are what you are actually looking at. */
+  function writeP(k, v) {
+    window.CTA_SILK.P[k] = v;
+    window.CTA_SILK.instances.forEach(function (i) { if (i.P) i.P[k] = v; });
+  }
+  function writeStop(k, c) {
+    window.CTA_SILK.PAL[k] = c;
+    window.CTA_SILK.instances.forEach(function (i) { if (i.setStop) i.setStop(k, c); });
+  }
+
   function boot() {
     if (!window.CTA_SILK) return;
-    var P = window.CTA_SILK.P, PAL = window.CTA_SILK.PAL;
+    /* the panel shows what the FIRST instance is running, for the same reason:
+       the module default may be nothing anybody is looking at */
+    var P = (window.CTA_SILK.instances[0] && window.CTA_SILK.instances[0].P)
+            || window.CTA_SILK.P;
+    var PAL = (window.CTA_SILK.instances[0] && window.CTA_SILK.instances[0].PAL)
+            || window.CTA_SILK.PAL;
 
     var el = document.createElement('div');
     el.className = 'ctuner';
@@ -150,8 +177,9 @@
       var k = s[0];
       var inp = el.querySelector('#t_' + k), out = el.querySelector('#o_' + k);
       inp.addEventListener('input', function () {
-        P[k] = parseFloat(inp.value);
-        out.textContent = P[k];
+        var v = parseFloat(inp.value);
+        writeP(k, v);
+        out.textContent = v;
       });
     });
 
@@ -162,11 +190,8 @@
     STOPS.forEach(function (k) {
       var inp = el.querySelector('#c_' + k), out = el.querySelector('#oc_' + k);
       inp.addEventListener('input', function () {
-        PAL[k] = unhex(inp.value);
+        writeStop(k, unhex(inp.value));
         out.textContent = inp.value.slice(1);
-        window.CTA_SILK.instances.forEach(function (i) {
-          if (i.setStop) i.setStop(k, PAL[k]);
-        });
       });
     });
 
@@ -182,10 +207,11 @@
     });
 
     el.querySelector('#t_copy').addEventListener('click', function () {
+      var CUR = (window.CTA_SILK.instances[0] && window.CTA_SILK.instances[0].P) || P;
       var lines = ['  var P = {'];
       SPEC.forEach(function (s) {
         if (s.length === 1) { lines.push('    /* ' + s[0] + ' */'); return; }
-        lines.push('    ' + s[0] + ': ' + P[s[0]] + ',');
+        lines.push('    ' + s[0] + ': ' + CUR[s[0]] + ',');
       });
       lines.push('  };', '', '  var PAL = {');
       STOPS.forEach(function (k) {

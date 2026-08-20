@@ -29,6 +29,26 @@ not a filter: it stops a 0.2%-of-frame speck of pure red beating a real feature
 of the plate, without letting area decide the way it used to. `--k` clusters are
 found and the top `--n` by that score are kept.
 
+AND THERE IS A HARD FLOOR UNDER IT, because ranking alone is not enough.
+
+Ranked, the hero still gave up `#04345c` at V 0.36 and the footer sky `#0d1f37`
+at V 0.21 — they were the best of what was there, and they are still navy and
+near-black. On a plate whose vibrant parts are a small minority the top five by
+score can include something nobody would call a colour. Asked for as "no black
+or dark shit", which is the right instinct: a CTA is 29px tall and a dark stop
+in it does not read as a shade of the material, it reads as a hole in it.
+
+    --minv   discard any cluster below this V before ranking   (default 0.34)
+    --mins   ...and below this S                               (default 0.22)
+    --floor  then LIFT what survives to at least this V        (default 0.55)
+
+The floor is a lift and not a clamp: V is multiplied so the hue and the
+saturation are untouched, which is the same move `cta button/palette.py` makes
+for its exposure and for the same reason — the hue is what the plate gave us and
+the exposure is a decision. A plate with nothing above the floor at all falls
+back to the best `--n` it has and says so, rather than silently shipping four
+copies of one colour.
+
 THE SHARES STILL SHIP, BUT THEY ARE PULLED PART OF THE WAY TOWARD EVEN.
 
 The README's point stands — reproducing the colours without the proportions
@@ -160,6 +180,9 @@ def main():
                     help="exposure multiplier on V, for a plate that is all shadow")
     ap.add_argument("--mix", type=float, default=0.5,
                     help="0 = the plate's real shares, 1 = an even band each")
+    ap.add_argument("--minv", type=float, default=0.34, help="reject V below this")
+    ap.add_argument("--mins", type=float, default=0.22, help="reject S below this")
+    ap.add_argument("--floor", type=float, default=0.55, help="lift survivors to this V")
     a = ap.parse_args()
 
     p = a.image if os.path.isabs(a.image) else os.path.join(R, a.image)
@@ -179,7 +202,25 @@ def main():
         return s * v * (0.30 + cw[1])
 
     ranked = sorted(stops, key=vib, reverse=True)
-    keep = ranked[:a.n]
+
+    # THE FLOOR, applied before the ranking is spent. Anything too dark or too
+    # grey is not a candidate at all; if that leaves fewer than --n, the best of
+    # the rejects fill in and the run says so rather than shipping duplicates.
+    bright = [cw for cw in ranked
+              if hsv(cw[0])[2] >= a.minv and hsv(cw[0])[1] >= a.mins]
+    rest = [cw for cw in ranked if not any(cw is b for b in bright)]
+    short = max(0, a.n - len(bright))
+    keep = (bright + rest)[:a.n]
+
+    def liftv(c, to):
+        """Multiply V up to `to`, leaving hue and saturation untouched."""
+        h, s, v = hsv(c)
+        c = np.asarray(c, dtype=np.float64)
+        if v >= to or v <= 0:
+            return c
+        return np.clip(c * (to / v), 0, 255)
+
+    keep = [(liftv(c, a.floor), w) for c, w in keep]
 
     if a.lift != 1.0:
         keep = [(np.clip(c * a.lift, 0, 255), w) for c, w in keep]
@@ -193,6 +234,9 @@ def main():
 
     print("image   %s  (%d clusters, keeping the %d most vibrant, mix %.2f)"
           % (a.image, a.k, a.n, a.mix))
+    print("floor   reject V<%.2f S<%.2f, then lift to V>=%.2f%s"
+          % (a.minv, a.mins, a.floor,
+             "   [%d stop(s) had to come from below the floor]" % short if short else ""))
     print("order cost %.3f  — lower means no lit complement sits next to another\n" % cost)
     print("%-4s %-9s %-7s %-7s %-7s %-8s %s" % ("i", "hex", "band", "S", "V", "lum", "vs #fff"))
     for i, ((c, w), sh) in enumerate(zip(keep, share)):

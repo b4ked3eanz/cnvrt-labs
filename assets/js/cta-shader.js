@@ -220,12 +220,66 @@
      photograph values; the ratios are identical either way.
      `python palette.py <x> <y> <w> <h>` re-derives both for any position. */
   var PAL = {
-    c0: [0x04, 0x34, 0x5c],   //  the deep sky
-    c1: [0x0b, 0x48, 0x71],   //  the sky proper
+    c0: [0x06, 0x50, 0x8c],   //  the deep sky
+    c1: [0x0e, 0x59, 0x8c],   //  the sky proper
     c2: [0x9a, 0x6c, 0x37],   //  lit grass
     c3: [0xc1, 0x98, 0x6e],   //  pampas catching the light
-    c4: [0x7c, 0x46, 0x0e]    //  the TV's warm spill
+    c4: [0x8c, 0x4f, 0x10]    //  the TV's warm spill
   };
+
+  /* ================================ THE PALETTE FOLLOWS THE SECTION =========
+     "the cta should draw main vibrant colors from the section its in, no black
+     or dark shit."
+
+     THE PAGE HAS THREE PLATES AND FOUR FLAT SECTIONS. Offerings, studio and the
+     faq are #141414 with white line work on them and the work section is a dark
+     room with a television in it — there is nothing in any of them to sample,
+     and inventing a colour for a section that has none is worse than inheriting
+     one. So the table below has three palettes and the flat sections take
+     whichever plate they sit between:
+
+         hero        assets/img/bg-frame-2291.jpg   blues, and the lit grass
+         offerings   (flat)                          -> the hero's, above it
+         work        (a dark room)                   -> the hero's
+         pricing     assets/img/pricing-bg.webp    the pine, dusk purples
+         studio      (flat)                          -> the pine's, above it
+         faq         (flat)                          -> the pine's
+         footer      assets/img/footer/sky.webp    the sunset, oranges
+
+     EVERY STOP IS ABOVE THE FLOOR. tools/ctapal.py rejects anything under
+     V 0.34 / S 0.22 and then lifts what survives to V >= 0.55, multiplying V so
+     the hue and the saturation are the plate's own. Before that floor the hero
+     gave up #04345c at V 0.36 and the sky #0d1f37 at V 0.21 — the best of what
+     was there, and still navy and near-black. In a 29px button a dark stop does
+     not read as a shade of the material, it reads as a hole in it.
+
+     WHICH CTA FOLLOWS. Only the one that TRAVELS. `.topnav__cta` is fixed and
+     passes over every section, so "the section it is in" is a live question for
+     it and a settled one for the other two — the pill is in offerings and takes
+     the hero's, the footer button is in the footer and takes the sky's, and
+     neither ever needs to change. `data-silk-follow` is the opt-in. */
+  var SECT = {
+    hero:   { c0: [0x06,0x50,0x8c], c1: [0x0e,0x59,0x8c], c2: [0x9a,0x6c,0x37],
+              c3: [0xc1,0x98,0x6e], c4: [0x8c,0x4f,0x10],
+              r: [0.238, 0.499, 0.663, 0.827] },
+    pine:   { c0: [0x36,0x44,0x8c], c1: [0x3a,0x46,0x8c], c2: [0x50,0x52,0x8c],
+              c3: [0x65,0x5e,0x8f], c4: [0x98,0x6c,0x7d],
+              r: [0.183, 0.393, 0.594, 0.801] },
+    sunset: { c0: [0xbe,0x9d,0x63], c1: [0xca,0x74,0x17], c2: [0x91,0x3f,0x12],
+              c3: [0x8c,0x30,0x13], c4: [0x22,0x51,0x8c],
+              r: [0.187, 0.361, 0.548, 0.772] }
+  };
+  /* section id -> plate. In document order; the flat ones inherit by sitting
+     next to the plate they are nearest, which is stated here rather than being
+     a fallback rule nobody can see. */
+  var FOLLOW = [
+    ['hero',      'hero'],
+    ['offerings', 'hero'],
+    ['work',      'hero'],     /* the pricing frame inside it is handled below */
+    ['studio',    'pine'],
+    ['faq',       'pine'],
+    ['footer',    'sunset']
+  ];
 
   /* Straight off the plate, unretouched, by k-means over the visible
      1920x1080 of bg-frame.jpg — hue, saturation AND exposure. An earlier cut
@@ -907,6 +961,122 @@
     return api;
   }
 
+  /* ------------------------------------------------- THE SECTION FOLLOWER --
+     Which plate is behind a travelling CTA right now, and a cross-fade to it.
+
+     CROSS-FADED AND NOT SWITCHED. Five stops changing on one frame is a
+     different button, and at the top of the page where the bar is always in
+     shot that reads as a glitch rather than as a response. 620ms on the site's
+     own settle curve, per channel, in the same linear-ish space the ramp mixes
+     in — this is a lerp between two palettes, not between two rendered images,
+     so nothing here can produce the olive the ordered ramp exists to avoid.
+
+     THE RATIOS TRAVEL WITH THE COLOURS. Each plate's bands are its own (see
+     tools/ctapal.py) and a palette wearing another plate's cuts is a different
+     material — the sunset's five are far more even than the hero's. They lerp
+     on the same clock.
+
+     READ OFF THE SPACERS, NOT OFF THE STAGE. `#hero`, `#offerings`, `#work`,
+     `#studio`, `#faq` and `#footer` are real elements at real document offsets;
+     everything visible is in the position:fixed stage and is placed from SY, so
+     the sections are the only honest answer to "where is the reader". Measured
+     against the top of the viewport plus the bar's own height, which is where
+     this button actually is. */
+  /* READ OFF THE STAGE, NOT OFF THE SECTION SPACERS, and the first version of
+     this got it wrong in a way worth recording.
+
+     `#hero`, `#offerings`, `#work`, `#studio`, `#faq` and `#footer` are real
+     elements at real document offsets, and comparing the scroll against them
+     looks like the obvious answer. It is not: those elements are SPACERS. They
+     carry scroll length and nothing visible, and every panel you can actually
+     see lives in the position:fixed stage and is placed from SY. Measured, the
+     spacers run to 21577 while the document's maximum scroll is 20497 — so
+     `#footer` starts 619px BELOW the furthest anyone can scroll and a test
+     against its offset can never once be true, even though the footer is what
+     fills the screen down there.
+
+     The stage publishes its own translate every frame as `SEC2.y` (offerings.js
+     writes it; work.js, studio.js and faq.js all read it back rather than
+     measuring). A panel pinned at stage offset `o` is therefore at viewport
+     `SEC2.y + o`, which is arithmetic on a number that already exists — no
+     rect reads, no forced layout, and it cannot disagree with where the panel
+     is drawn because it is the same number that drew it. */
+  var STAGE = [
+    [   0, 'hero'   ],   /* offerings — flat, takes the plate above it */
+    [1080, 'hero'   ],   /* work — a dark room; the pine case is below */
+    [2450, 'pine'   ],   /* studio */
+    [3274, 'pine'   ],   /* faq */
+    [4287, 'sunset' ]    /* footer */
+  ];
+  var BAR_Y = 35;        /* where this button actually is, in the viewport */
+
+  function sectionAt() {
+    var sy = (window.SEC2 && window.SEC2.y) || 0;
+    var best = 'hero';                       /* above the stage: the hero plate */
+    for (var i = 0; i < STAGE.length; i++) {
+      if (sy + STAGE[i][0] <= BAR_Y) best = STAGE[i][1];
+    }
+    /* AND THE PRICING FRAME IS INSIDE `#work`. That section's spacer carries
+       the whole work->pricing beat, so the back half of it is a full-bleed
+       photograph and not a dark room. wktrans.js already knows exactly when
+       that is; asking it is cheaper and more honest than a second threshold
+       here that would have to be kept in step with K.exit. */
+    if (best === 'hero' && window.WKT && window.WKT.state) {
+      var p = window.WKT.state().phase;
+      if (p >= 1) best = 'pine';
+    }
+    return best;
+  }
+
+  function Follower(inst) {
+    var cur = null, from = null, to = null, t0 = 0, raf = 0;
+    var MS = 620;
+
+    function lerpPal(a, b, k) {
+      ['c0', 'c1', 'c2', 'c3', 'c4'].forEach(function (s) {
+        inst.setStop(s, [0, 1, 2].map(function (i) {
+          return a[s][i] + (b[s][i] - a[s][i]) * k;
+        }));
+      });
+      /* THE FOLLOWER OWNS THE RATIOS ONLY WHILE IT IS FADING. The tuner writes
+         them too, and a fade that is still running would walk over a slider the
+         moment it was touched — so this stops at k = 1 and never writes again
+         until the next section boundary. Nothing needs a flag: `step` is only
+         scheduled while a fade is in flight. */
+      for (var i = 0; i < 4; i++) {
+        inst.P['r' + i] = a.r[i] + (b.r[i] - a.r[i]) * k;
+      }
+    }
+
+    function step(now) {
+      raf = 0;
+      var k = Math.min(1, (now - t0) / MS);
+      lerpPal(from, to, k * k * (3 - 2 * k));      /* smoothstep */
+      if (k < 1) raf = requestAnimationFrame(step);
+    }
+
+    function snapshot() {
+      var p = { r: [inst.P.r0, inst.P.r1, inst.P.r2, inst.P.r3] };
+      ['c0', 'c1', 'c2', 'c3', 'c4'].forEach(function (s) {
+        p[s] = (inst.PAL[s] || inst.PAL.c3).slice();
+      });
+      return p;
+    }
+
+    return function () {
+      var want = sectionAt();
+      if (want === cur) return;
+      /* FROM WHERE IT IS, not from the palette it was heading to. A reader who
+         turns round mid-fade would otherwise get a jump back to a state that
+         was never on screen. */
+      from = snapshot();
+      to = SECT[want];
+      cur = want;
+      t0 = now();
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+  }
+
   /* --------------------------------------------------------------- boot */
 
   var instances = [];
@@ -921,6 +1091,14 @@
       var inst = Silk(host, cv);
       if (!inst) return;
       instances.push(inst);
+
+      /* only the CTA that travels asks for this — see the note on FOLLOW */
+      if (host.hasAttribute('data-silk-follow')) {
+        var follow = Follower(inst);
+        if (window.SY && window.SY.sub) window.SY.sub(follow);
+        else addEventListener('scroll', follow, { passive: true });
+        follow();
+      }
       /* Reduced motion still gets the material, just frozen: one frame, no
          loop. Hiding it entirely would lose the button's whole identity. */
       if (reduce) { inst.once(); } else { inst.start(); }
