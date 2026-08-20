@@ -110,9 +110,29 @@
     window.CTA_SILK.P[k] = v;
     window.CTA_SILK.instances.forEach(function (i) { if (i.P) i.P[k] = v; });
   }
+  /* COLOUR IS PER-CTA, EVERYTHING ELSE IS SHARED, and that split is the whole
+     shape of this panel.
+
+     The five stops are the one thing that legitimately differs per button —
+     each sits on its own plate, and tools/ctapal.py derives a different set for
+     each. Every float in P is a property of the MATERIAL: warp, spread, the
+     sheen lobe, the hover curve. Tuning those on one button and not the others
+     gives you three different materials wearing three palettes, which is not a
+     design, it is drift. So the sliders go everywhere and the wells go to the
+     selected one only.
+
+     Left/Right selects. Arrows and not a dropdown because the point is to flick
+     between two buttons while looking at one slider, and a select steals focus
+     from the range you are dragging. */
+  var sel = 0;
+  function inst() { return window.CTA_SILK.instances[sel]; }
+  function label(i) {
+    var c = String(i.host.className).split(/\s+/)[0] || i.host.tagName.toLowerCase();
+    return c.replace(/^(topnav|footer|offerings)__/, '$1 ');
+  }
   function writeStop(k, c) {
-    window.CTA_SILK.PAL[k] = c;
-    window.CTA_SILK.instances.forEach(function (i) { if (i.setStop) i.setStop(k, c); });
+    var i = inst();
+    if (i && i.setStop) i.setStop(k, c);
   }
 
   function boot() {
@@ -128,7 +148,7 @@
     el.className = 'ctuner';
     var html = '<h4>cta silk &mdash; shift+w</h4>';
 
-    html += '<div class="grp">palette — the five vibrant stops</div>';
+    html += '<div class="grp">palette — <span id="c_which"></span> &nbsp;←/→</div>';
     STOPS.forEach(function (k) {
       html += '<div class="row">' +
                 '<label for="c_' + k + '">' + k + '</label>' +
@@ -195,6 +215,29 @@
       });
     });
 
+    /* Re-read the wells from whichever CTA is selected. The sliders are NOT
+       re-read: they are the same on every button by construction, so re-reading
+       them would only ever show the same numbers back. */
+    function showSel() {
+      var i = inst();
+      if (!i) return;
+      el.querySelector('#c_which').textContent = label(i) + '  (' + (sel + 1) + '/' +
+        window.CTA_SILK.instances.length + ')';
+      STOPS.forEach(function (k) {
+        var c = i.PAL[k] || i.PAL.c3;
+        el.querySelector('#c_' + k).value = hex(c);
+        el.querySelector('#oc_' + k).textContent = hex(c).slice(1);
+      });
+      /* A SELECTED BUTTON THAT IS OFF SCREEN IS NOT RUNNING. The
+         IntersectionObserver in cta-shader.js stops the loop for anything out
+         of view, which is right for a page and wrong while you are editing its
+         colours — so the selected one draws a frame on every change whether or
+         not anyone can see it. `once()` and not `start()`: leaving a loop
+         running off screen is the thing the observer exists to prevent. */
+      if (i.once) i.once();
+    }
+    showSel();
+
     /* Energy override. -1 hands control back to the pointer; anything >= 0 pins
        it, so the chaos can be held still and looked at while the sliders move. */
     var eInp = el.querySelector('#t_energy'), eOut = el.querySelector('#o_energy');
@@ -213,9 +256,11 @@
         if (s.length === 1) { lines.push('    /* ' + s[0] + ' */'); return; }
         lines.push('    ' + s[0] + ': ' + CUR[s[0]] + ',');
       });
-      lines.push('  };', '', '  var PAL = {');
+      var CPAL = (inst() && inst().PAL) || PAL;
+      lines.push('  };', '', '  /* ' + (inst() ? label(inst()) : '') + ' */',
+                 '  var PAL = {');
       STOPS.forEach(function (k) {
-        var c = PAL[k] || PAL.c3;
+        var c = CPAL[k] || CPAL.c3;
         lines.push('    ' + k + ': [0x' + hex(c).slice(1, 3) + ', 0x' + hex(c).slice(3, 5) +
                    ', 0x' + hex(c).slice(5, 7) + '],');
       });
@@ -232,12 +277,28 @@
        character, so a layout where shift+w is not 'W' would never match. `code`
        is the physical key and is the same on every layout. */
     document.addEventListener('keydown', function (ev) {
-      if (!ev.shiftKey || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      if (ev.code !== 'KeyW') return;
       var a = document.activeElement;
-      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+      var typing = a && /^(TEXTAREA|SELECT)$/.test(a.tagName);
+
+      if (ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.code === 'KeyW') {
+        if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) &&
+            a.type !== 'range' && a.type !== 'color') return;
+        ev.preventDefault();
+        el.classList.toggle('on');
+        if (el.classList.contains('on')) showSel();
+        return;
+      }
+
+      /* ←/→ ONLY WHILE THE PANEL IS OPEN, or the arrow keys stop scrolling the
+         page for everybody. `ArrowLeft`/`ArrowRight` off `code`, so it is the
+         physical key rather than whatever the layout produces. */
+      if (!el.classList.contains('on') || typing) return;
+      if (ev.code !== 'ArrowLeft' && ev.code !== 'ArrowRight') return;
+      var n = window.CTA_SILK.instances.length;
+      if (!n) return;
       ev.preventDefault();
-      el.classList.toggle('on');
+      sel = (sel + (ev.code === 'ArrowRight' ? 1 : n - 1)) % n;
+      showSel();
     });
   }
 

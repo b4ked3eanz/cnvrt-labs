@@ -84,119 +84,58 @@
 
   /* -- tunables. Live-editable via the T panel; these are the shipped values -- */
   var P = {
-    /* field ------------------------------------------------------------- */
-    scale:      1.25,   //     noise units across the button's WIDTH. The
-                        //     reference's spectrum is ~1 lobe (k1=0.90), and
-                        //     2.5 - the obvious reading of "2-3 lobes" - came
-                        //     out as crumpled foil. Grain lives here.
-    speed:      0.150,  //     base drift, noise units/sec. Fitted, not guessed:
-                        //     at 0.15 the field's autocorrelation was still
-                        //     +0.50 at 2s, far too sluggish. At 0.30 it reads
-                        //     +0.74 at 0.5s and +0.57 at 1.0s against the
-                        //     reference's +0.68 and +0.56 — the same curve.
-                        //     See verify.py.
-    phaseOff:   0.000,  //     start offset. Two CTAs on one page with the same
-                        //     offset animate in lockstep, which instantly reads
-                        //     as a loop; give each its own. Also lets a whole
-                        //     time sequence be captured in one render.
-    warp:       0.240,  //     domain-warp amplitude. The silk marbling. Above
-                        //     ~0.4 it folds the space and turns to liquid metal.
-    contrast:   0.450,  //     weight of the field in the ramp driver
-    lift:      -0.550,  //     driver bias. Mostly cancels the sheen's mean,
-                        //     which is not zero-centred the way h is.
-    spread:     2.000,  //     tanh gain that maps the driver to a ~UNIFORM t.
-                        //     Fitted against measured shares, see ratio.py —
-                        //     get this wrong and the ratios below are fiction.
-
-    /* the plate's four, and their shares of it. r* are CUMULATIVE. -------
-       ORDERED AS THE PHOTOGRAPH IS, TOP TO BOTTOM: sky, hills, lit grass,
-       pampas. Not by luminance, which would be the obvious choice and puts the
-       sky in the MIDDLE of the ramp - and a middle stop can only ever be a
-       transition band between its neighbours, never a broad area. Ordered that
-       way the blue showed up as a sliver outlining the black and the button
-       read as copper-on-black, nothing like the plate. At an end of the ramp
-       the sky gets a whole tail of the distribution and reads as sky.
-
-       It also puts the black BETWEEN the blue and the brown, which is the one
-       transition that has to be handled: those two are near-complementary and
-       lerping them directly goes through olive. In the photograph they never
-       touch either — the hills are what separate them. */
-    /* THE BANDS ARE THE PLATE'S SHARES PULLED 75% TOWARD EVEN, and the 75 is
-       not a taste value. `blends()` clamps each crossfade to half the narrower
-       of the two segments it sits between, so a narrow segment is a HARD edge
-       whatever `blend` says — the README's "0.055 is visibly camo". Five stops
-       divide the ramp more finely than four did, and the vibrant bits of a
-       photograph are its small parts by definition: at the raw shares two of
-       these were under 6% and the button rendered as tan blobs on blue.
-       tools/ctapal.py --mix owns the number; see its header. */
-    r0:         0.238,  //     #04345c ends here
-    r1:         0.499,  //     #0b4871 ends here
-    r2:         0.663,  //     #9a6c37 ends here
-    r3:         0.827,  //     #c1986e ends here, rest is #7c460e
-    blend:      0.200,  //     crossfade half-width REQUESTED. The effective
-                        //     one is clamped per boundary — see blends().
-                        //     Fitted: 0.055 posterises into camo bands, 0.34
-                        //     washes the ratios out.
-
-    /* sheen — this is the amber, and the shine --------------------------- */
-    bump:       0.400,  //     normal strength from the height gradient. Broad
-                        //     lobe tolerates a big one; that is the point.
-    lightAng:   2.356,  // rad 135deg = the Figma glass light, up-left
-    lightZ:     0.720,  //     how head-on the light is
-    anisoT:     5.500,  //     >1 stretches the highlight along the fibre
-    sheenPow:   4.000,  //     lobe tightness. LOW = broad satin band.
-    sheenGain:  1.450,  //     weight of the light in the ramp driver — how far
-                        //     being lit pushes a pixel up toward the warms.
-    glintPow:   68.0,   //     tight near-white pinpoint, the "shining points"
-    glintGain:  0.160,
-
-
-    /* legibility — a hard floor, not a taste setting ---------------------- */
-    lumCap:     0.157,  //     max relative luminance under the glyphs. WCAG
-                        //     4.5:1 vs white is exactly L <= 0.183; measured,
-                        //     the unclamped gold hits 0.394 (2.4:1).
-                        //
-                        //     0.165 AND NOT 0.178, WHICH IS WHAT THE LAB SHIPS,
-                        //     because the lab measures the canvas and the page
-                        //     shows what is composited OVER it. On the real
-                        //     buttons the glass rim's hairline and the glint
-                        //     both land on top of the clamped field: with the
-                        //     cap at 0.178 the worst pixel under the type
-                        //     measured 0.187 / 0.191 / 0.194 across the three,
-                        //     i.e. 4.30-4.44:1 against a 4.5:1 requirement.
-                        //     Walked down until every one of the three passes
-                        //     ON THE PAGE rather than in the shader: 0.165 left
-                        //     the offerings pill at 4.48:1, which is a fail by
-                        //     two hundredths and is still a fail. Verified at
-                        //     0.157 with the labels hidden, worst pixel inside
-                        //     each button's own box.
-    lumCapFree: 0.300,  //     ceiling AWAY from the glyphs. Not infinity: the
-                        //     smaller the step across the boundary, the less
-                        //     visible the boundary. 0.30 is still a rich gold.
-    safePad:    7.0,    // px  margin around the label's box
-
-    /* the glass holding it ---------------------------------------------- */
-    edgeW:       5.0,   // px  how far in the "thick" edge band reaches. Also
-                        //     clamped in-shader to a fraction of the element's
-                        //     short side: 13px was authored on the 170px-tall
-                        //     lab swatch and ate 26 of a real button's 48px.
-    edgeFlat:   0.420,  //     field amplitude at the rim (thick, still)
-    edgeDark:   0.560,  //     body brightness at the rim
-    edgeAlpha:  0.300,  //     alpha at the rim, so the refracting bezel shows
-
-    /* hover — all of these are the value AT FULL ENERGY ------------------ */
-    /* Chaos is mostly SPEED and GLINT, only a little extra warp and octave.
-       Pushing warp/bump/octave hard instead turns the field into hard-edged
-       zebra striping - the normals get so steep that the lobe saturates and
-       quantises - which reads as a broken shader, not as an excited one. */
-    hoverWarp:  0.520,  //     warp amplitude when fully chaotic (idle 0.24)
-    hoverSpeed: 3.100,  //     speed multiplier — the main event
-    hoverBump:  1.400,  //     normal multiplier
-    hoverGlint: 3.200,  //     glint multiplier — the shine picks up
-    hoverOct:   0.350,  //     amplitude of the 4th octave (the fine chaos)
-    hoverPull:  0.620,  //     how far the light chases the pointer
-    riseMs:     300,    //     into chaos
-    fallMs:     620     //     back out - eased, so it settles rather than snaps
+    /* THE MATERIAL, AND IT IS SHARED BY EVERY CTA. Tuned in the Shift+W panel
+       and pasted back by "copy P + PAL". Only the PALETTE is per-button — see
+       the note on paletteFor() — because warp, spread, the sheen lobe and the
+       hover curve are properties of the material itself, and three buttons
+       wearing three materials is drift rather than design. */
+    /* field */
+    scale: 0.5,
+    speed: 0.08,
+    phaseOff: 0,
+    warp: 0,
+    contrast: 1.5,
+    lift: -0.73,
+    spread: 2,
+    /* ramp — where each stop ends. SHARED, like the rest of P: these are cuts
+       through the ramp, not colours, so a button that takes a different palette
+       still takes the same bands. */
+    r0: 0.12,
+    r1: 0.48,
+    r2: 0.585,
+    r3: 0.89,
+    blend: 0.3,
+    /* sheen — the light in the ramp */
+    bump: 0.13,
+    lightAng: 3.14,
+    lightZ: 0.92,
+    anisoT: 7.25,
+    sheenPow: 1.8,
+    sheenGain: 1.53,
+    glintPow: 132,
+    glintGain: 0.49,
+    /* legibility — a floor, not a taste. 0.255 is ABOVE the 0.183 that WCAG
+       4.5:1 against white works out to, and it is a deliberate choice made at
+       the panel: measured on the nav button it lands at 3.45:1 rather than the
+       4.8:1 the derived palettes were verified at. Recorded here so it is a
+       decision on the record and not a number nobody noticed. */
+    lumCap: 0.255,
+    lumCapFree: 0.465,
+    safePad: 8.5,
+    /* glass edge */
+    edgeW: 5.5,
+    edgeFlat: 0.9,
+    edgeDark: 0.6,
+    edgeAlpha: 0.24,
+    /* hover — values AT FULL ENERGY */
+    hoverWarp: 0.2,
+    hoverSpeed: 4.6,
+    hoverBump: 1.4,
+    hoverGlint: 5.86,
+    hoverOct: 0.35,
+    hoverPull: 0.8,
+    riseMs: 410,
+    fallMs: 1210
   };
 
   /* The plate's four standouts and their exact shares of it, by k-means over
@@ -692,7 +631,13 @@
       var k = kv.slice(0, i).trim(), c = hex2rgb(kv.slice(i + 1));
       if (Object.prototype.hasOwnProperty.call(pal, k) && c) { pal[k] = c; touched = true; }
     });
-    return touched ? pal : PAL;
+    /* ALWAYS THE CLONE, NEVER THE MODULE OBJECT. This used to hand back `PAL`
+       itself for any element that had not overridden anything, which is a
+       sensible saving right up until something can WRITE to it — and the tuner
+       now can, per CTA. Two buttons sharing the object means editing one edits
+       the other, silently, and only for the pair that happened not to carry a
+       `data-pal`. The clone is five arrays. */
+    return pal;
   }
 
   function Silk(host, canvas) {
@@ -1032,20 +977,20 @@
     var cur = null, from = null, to = null, t0 = 0, raf = 0;
     var MS = 620;
 
+    /* COLOUR ONLY. An earlier cut carried each plate's own r0..r3 across with
+       its stops, on the reasoning that a palette wearing another plate's cuts
+       is a different material. That is true and it is the wrong side of the
+       line drawn everywhere else here: the bands are part of P, P is the shared
+       material, and a follower that rewrote them would mean the one button that
+       travels quietly ran a different material from the other two — and would
+       fight the panel's r sliders every time it crossed a section. The stops
+       travel; nothing else does. */
     function lerpPal(a, b, k) {
       ['c0', 'c1', 'c2', 'c3', 'c4'].forEach(function (s) {
         inst.setStop(s, [0, 1, 2].map(function (i) {
           return a[s][i] + (b[s][i] - a[s][i]) * k;
         }));
       });
-      /* THE FOLLOWER OWNS THE RATIOS ONLY WHILE IT IS FADING. The tuner writes
-         them too, and a fade that is still running would walk over a slider the
-         moment it was touched — so this stops at k = 1 and never writes again
-         until the next section boundary. Nothing needs a flag: `step` is only
-         scheduled while a fade is in flight. */
-      for (var i = 0; i < 4; i++) {
-        inst.P['r' + i] = a.r[i] + (b.r[i] - a.r[i]) * k;
-      }
     }
 
     function step(now) {
@@ -1056,7 +1001,7 @@
     }
 
     function snapshot() {
-      var p = { r: [inst.P.r0, inst.P.r1, inst.P.r2, inst.P.r3] };
+      var p = {};
       ['c0', 'c1', 'c2', 'c3', 'c4'].forEach(function (s) {
         p[s] = (inst.PAL[s] || inst.PAL.c3).slice();
       });
