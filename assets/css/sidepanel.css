@@ -284,6 +284,26 @@
 /* ---- the list viewport, 990:3071 -----------------------------------------
    406 x 736 at x 15, clipping. 15 is the ruler frame's own width, so the list
    starts where the ruler ends with no gap of its own. */
+/* IT FADES OUT AT BOTH ENDS RATHER THAN BEING CUT.
+
+   `overflow: hidden` alone gave the list two hard horizontal edges: a row
+   arriving at the top appeared as a sliced band of type and a row leaving at
+   the bottom was chopped mid-glyph. The depth of field below made it worse
+   rather than better — the row you could see least well was also the one with
+   the cleanest straight cut through it.
+
+   So the whole list is masked to fade at 6% and 94% of its own height, which is
+   44px at either end. Everything inside is faded to nothing before the clip
+   line can reach it, so the clip is still there and can no longer be seen.
+
+   ON THE LIST AND NOT ON `.sp__band`, which carries the OTHER mask. The two do
+   different jobs at different depths: the band's decides where the sharp copy
+   shows through and travels with nothing, and this one decides where the list
+   exists at all — it has to apply to the soft lane too, and the soft lane is
+   not inside the band. Two masks, one each, rather than one trying to be both.
+
+   `touch-action: none`, or a vertical drag on a touch screen is claimed by the
+   browser's own panning before sidepanel.js's pointermove ever sees it. */
 .sp__list {
   position: absolute;
   left: 15px;
@@ -291,6 +311,11 @@
   width: var(--sp-listw, 406px);
   height: 736px;
   overflow: hidden;
+  touch-action: none;
+  -webkit-mask-image: linear-gradient(180deg,
+    transparent 0%, #000 6%, #000 94%, transparent 100%);
+          mask-image: linear-gradient(180deg,
+    transparent 0%, #000 6%, #000 94%, transparent 100%);
 }
 
 /* THE DEPTH OF FIELD.
@@ -308,7 +333,25 @@
    the last `Thesys` soft, everything between them sharp. The nesting is a
    leftover; the render is the design. Built to the render.
 
-   14px, from 990:3071's own LAYER_BLUR. */
+   SEVEN, NOT THE FILE'S FOURTEEN, AND THE BAND IS WIDER THAN IT WAS. Asked for
+   directly: there was too much blur in this panel and most of it was here.
+
+   The file's 990:3071 carries a LAYER_BLUR of 14 and the first build took it
+   literally, over a sharp band of 18%..82% — so at a 108 pitch only about four
+   of the seven rows in view were legible and the other three were a smear.
+   Fourteen pixels of blur on 64px type does not read as a plane of focus, it
+   reads as a fault.
+
+   At 7, over a sharp band of 12%..88%, five rows are crisp and the two at the
+   ends are softened rather than destroyed — and they then dissolve into the
+   list's own edge fade instead of hitting a cut. The intent the render carries
+   is kept; the amount is not the file's any more, and this is the note that
+   says so.
+
+   POINTER-EVENTS OFF ON THE SOFT COPY. It is aria-hidden with every control
+   already disabled, but it also overlaps the sharp lane exactly — leaving it
+   hit-testable means the row under the cursor at the fringe is a coin toss
+   between the two copies, and only one of them is the real button. */
 .sp__lane {
   position: absolute;
   inset: 0;
@@ -317,7 +360,29 @@
   will-change: transform;
 }
 .sp__lane--soft {
-  filter: blur(14px);
+  filter: blur(7px);
+  pointer-events: none;
+  /* THE COMPLEMENT OF `.sp__band`'S MASK, AND WITHOUT IT THERE IS NO CROSSFADE
+     — there is a blurred copy sitting under a sharp one, everywhere, forever.
+
+     This is where most of the blur in this panel actually came from and it is
+     not what the construction above describes. The band masks the SHARP lane
+     so it fades out at the ends; nothing ever masked the soft one, so it stayed
+     at full opacity across the whole box. In the middle of the band you were
+     therefore looking at sharp type composited OVER its own 14px blur, and
+     every glyph's antialiased edge let the blur bleed out around it. Screenshot
+     first, then the rule: five perfectly legible rows each wearing a halo.
+
+     One is 1 - the other at every row, so the pair sums to opaque everywhere
+     and the handover has neither a double-exposure in the middle nor a seam at
+     the crossing. Both ramps are linear over the same two spans, so it is the
+     same number twice and they cannot be edited apart — change one span here
+     and the other has to move with it. The list's own edge fade then multiplies
+     the pair and takes the whole thing to nothing. */
+  -webkit-mask-image: linear-gradient(180deg,
+    #000 0%, transparent 12%, transparent 88%, #000 100%);
+          mask-image: linear-gradient(180deg,
+    #000 0%, transparent 12%, transparent 88%, #000 100%);
 }
 
 /* THE MASK IS ON THIS WRAPPER AND NOT ON THE SHARP LANE, AND THAT IS THE WHOLE
@@ -338,10 +403,12 @@
 .sp__band {
   position: absolute;
   inset: 0;
+  /* 12%..88% of 736 is 88..648 — five of the seven rows in view, against the
+     four the original 18%..82% left. See the note on `.sp__lane--soft`. */
   -webkit-mask-image: linear-gradient(180deg,
-    transparent 0%, #000 18%, #000 82%, transparent 100%);
+    transparent 0%, #000 12%, #000 88%, transparent 100%);
           mask-image: linear-gradient(180deg,
-    transparent 0%, #000 18%, #000 82%, transparent 100%);
+    transparent 0%, #000 12%, #000 88%, transparent 100%);
 }
 
 /* ---- a row ---------------------------------------------------------------
@@ -412,7 +479,10 @@
   white-space: nowrap;
   transition: color 220ms ease;
 }
+/* `.is-hover` as well as `:hover`, so the soft lane's copy lights with the
+   sharp one — see the note on the pill below. */
 .sp__row:hover .sp__name,
+.sp__row.is-hover .sp__name,
 .sp__row:focus-visible .sp__name { color: rgba(255, 241, 233, 1); }
 
 /* ---- the active pill, 990:3073 -------------------------------------------
@@ -466,13 +536,53 @@
   box-shadow: inset 0 0 0 1px rgba(255, 66, 8, .4);
 }
 /* 990:3076 and 990:3078 — the same shape again, twice, both SCREEN. They sit
-   UNDER the pill so the halo spreads outward from behind it. */
-.sp__bloom { z-index: 0; mix-blend-mode: screen; }
-.sp__bloom--a { filter: blur(10px); }
-.sp__bloom--b { filter: blur(30px); }
+   UNDER the pill so the halo spreads outward from behind it.
 
-.sp__row.is-active .sp__pill,
-.sp__row.is-active .sp__bloom { opacity: 1; }
+   THE 30 IS NOW 20 AND THE FAR COPY IS AT HALF STRENGTH, which is part of the
+   same "too much blur" the depth of field was. It is worth being honest about
+   why the file's numbers do not survive here: `screen` needs a backdrop to
+   screen AGAINST, and both copies are inside `.sp__band`, which carries a mask
+   — a mask makes its subtree an isolated group, so the blend composites over
+   transparent black and comes back as the source colour unchanged. The blend
+   mode is therefore already a no-op and what these two actually draw is two
+   flat orange blurs. Thirty pixels of that is a smudge, not a halo.
+
+   The note on `.sp__hit` records that isolating the row was tried and reverted
+   for exactly this reason; the band's mask reintroduces the same isolation one
+   level up and cannot be removed, because the mask is the depth of field. So
+   the honest fix is to draw less of it rather than to keep paying for a blend
+   that has nowhere to land. */
+.sp__bloom { z-index: 0; mix-blend-mode: screen; }
+.sp__bloom--a { filter: blur(8px); }
+.sp__bloom--b { filter: blur(20px); opacity: 0; }
+
+/* ---- WHO WEARS THE ORANGE -------------------------------------------------
+   THE PILL IS A HOVER STATE, NOT THE ACTIVE ONE. Asked for directly: "the
+   orange one is only if i hover".
+
+   It was on `.is-active`, which is the page's own position — the item work.js
+   currently has on the screen — so the orange sat on a row nobody was pointing
+   at and there was no feedback at all for the row you were. With a real scroll
+   in the list (see sidepanel.js) the list became a thing you browse, and the
+   orange is what answers "this is the one under your cursor".
+
+   WHICH LEAVES THE ACTIVE ROW STILL ANSWERABLE, and it has to be, because
+   answering "where am I" is the panel's first job. Three things still say it
+   and none of them is the pill: the name at full strength against the other
+   rows' 0.8, its `001` index, and the orange MARKER out on the ruler, which
+   tracks the active row every frame and is the file's own indicator for it.
+
+   `.is-hover` rather than `:hover`, because the two lanes are separate subtrees
+   and only the sharp one is hit-testable — sidepanel.js writes the class to
+   both copies by slot, exactly as it writes `is-active`. `:focus-visible` is
+   kept beside it so the keyboard sees what the mouse sees. */
+.sp__row.is-hover .sp__pill,
+.sp__row.is-hover .sp__bloom,
+.sp__row:focus-visible .sp__pill,
+.sp__row:focus-visible .sp__bloom { opacity: 1; }
+.sp__row.is-hover .sp__bloom--b,
+.sp__row:focus-visible .sp__bloom--b { opacity: .5; }
+
 .sp__row.is-active .sp__name  { color: #FFF1E9; }
 
 /* The SCREEN copies come off in the soft lane. `filter: blur()` on the lane
@@ -507,6 +617,9 @@
   opacity: 0;
   transition: opacity 260ms ease;
 }
+/* the index rides the ACTIVE row, not the hovered one — it is a position
+   readout ("you are on 006"), and a number that followed the cursor would be
+   answering a question nobody asked. */
 .sp__row.is-active .sp__idx { opacity: .5; }
 
 /* ---- the open stagger ----------------------------------------------------

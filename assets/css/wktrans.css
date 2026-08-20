@@ -220,6 +220,43 @@ html[data-tr] .work__col.is-wkt-pop .wkt__frame .price__stack {
 html[data-tr] .work__col.is-wkt-pop .wkt__frame .price__stack { opacity: 1; }
 html[data-tr] .work__col.is-wkt-pop .wkt__plus { opacity: .4; }   /* 990:3604 */
 
+/* ---------------------------------------------------- THE BEAT, BACKWARDS ---
+   Scrolling up out of the band used to SNAP: wktrans.js's rewind() was a hard
+   reset and said so — cancel the rAF, unzoom, phase 0 — so the pricing frame
+   vanished and a full-size television was suddenly in its place. It now plays
+   the beat in reverse (phases 6 and 7 there), and this is the one thing the
+   reverse cannot borrow from the entry.
+
+   THE ENTRY'S TRANSITION CARRIES A 400ms DELAY. That is 990:4335's "then a
+   400ms delay and the plus frame and pricing cards pop up", and it is correct
+   going forward — it is what lets the switch settle before anything moves. Run
+   backwards the delay lands on the WRONG END: the cards would hold still for
+   400ms after the reader has started scrolling away and only then drop, which
+   reads as the page hanging rather than as a retraction.
+
+   AND THE ENTRY'S CURVE IS WRONG BACKWARDS TOO. cubic-bezier(0,1,0,1) is at 0.5
+   by 6% of its duration and spends the other 94% settling. Reversed that is a
+   very long tail with the cards a few pixels from home, which is the same
+   complaint from the other side. The way out is a short symmetric move on the
+   site's own settle curve instead.
+
+   IT STAYS ON THROUGH AN INTERRUPTION. `.is-wkt-back` is not "phase 6 or 7", it
+   is "this beat has been scrubbed and has not settled at either end since" —
+   so a reader who turns round mid-retract gets the cards travelling back up on
+   this transition rather than picking the delayed one up and hanging for 400ms
+   at the worst possible moment. wktrans.js clears it only on arriving at idle
+   or at done. */
+html[data-tr] .work__col.is-wkt-back .wkt__plus,
+html[data-tr] .work__col.is-wkt-back .wkt__frame .price__stack {
+  transition: opacity   460ms cubic-bezier(.22, 1, .36, 1) 0ms,
+              transform 460ms cubic-bezier(.22, 1, .36, 1) 0ms;
+}
+
+/* The CRT's furniture comes back on the way out, and it must not do it while
+   the photograph is still on the screen — `.is-wkt-pine` is only dropped once
+   the unzoom has landed, so this needs no rule of its own. Recorded because the
+   absence of one looks like an oversight. */
+
 /* 990:3966 — "the plus frame". 1806 x 1196 at layerOpacity 0.4, bleeding past
    the frame's own bottom edge, and it is a LATTICE rather than a picture:
 
@@ -266,6 +303,70 @@ html[data-tr] .wkt__frame .price__cards {
   height: 928px;
   top: 76px;
 }
+
+/* ------------------------------------------------------------ BEAT 6 --------
+   THE ENVELOPE, AND IT LANDS ON THIS FRAME BECAUSE THIS IS THE ONE ON SCREEN.
+
+   "the pricing section will behave like hero, that slow scroll, bg becoming
+   smaller and shader enveloping and the bottom section will adapt to that."
+
+   work.js's setEnv() owns the clock and the three channels; what is here is
+   only where each one lands. It used to land on `.work__seed__img` and
+   `.work__seed__veil`, which are inside `#wkLens` — hidden from the frame of
+   the switch by the rule twenty lines up. Probed through a whole envelope, the
+   seed was `visibility: hidden` for every sample while `.wkt__frame` was
+   visible and carried no transform at all: all three mechanisms were running,
+   correctly, on nothing.
+
+   THE RECEDE. --px-zoom starts at 1.08 and the envelope settles it back to 1,
+   which is the direction that makes an overhang calculation unnecessary: this
+   image is already 2391.6 x 1338.2 against a 1927 x 1080 frame, so at any scale
+   >= 1 there is no value of it that can pull an edge into shot. Same guarantee
+   `.work__seed__img` buys, and the hero buys it the expensive way with 302px of
+   exported overhang.
+
+   About its own centre, NOT the zoom's fixed point. fitPine()'s transform-origin
+   is the beat-2 counter-scale's and belongs to that beat; the two never run at
+   the same time — `.is-wkt-zoom` is gone by the time the envelope opens — but
+   sharing the property would make one of them silently wrong the day that
+   changes. This rule names the origin it wants. */
+html[data-tr] .wkt__frame .wkt-pine {
+  transform: scale(var(--px-zoom, 1.08));
+  transform-origin: 50% 50%;
+}
+
+/* THE VEIL — the part of the frame the black has not reached yet, losing its
+   light as the front rises. 0 to 0.62, the hero's own figure, read off the
+   shader by work.js rather than copied.
+
+   Built by work.js (see trTargets) rather than authored in index.html, because
+   the frame it belongs to is itself built by wktrans.js and a veil in the
+   markup would be a third place the pricing frame is described.
+
+   ABOVE THE PHOTOGRAPH AND BELOW THE PLUS AND THE CARDS, which is where the
+   hero puts its scrim: bg, grid, plus, SCRIM, content. Tree order carries it —
+   no z-index, for the reason `.wkt__frame` states. */
+html[data-tr] .wkt__veil {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #000;
+  opacity: var(--px-dark, 0);
+  pointer-events: none;
+}
+
+/* THE CREEP GOES ON THE FRAME. The stage carries the whole column up at
+   K.envRate through the beat and setEnv gives (envRate - envPar) back here, so
+   the frame's NET travel is envPar — 0.10, almost still while the front eats
+   it. PICKUP-FIN.md 4 records a session lost to a rig that never received this
+   give-back and ended 3847px off the top; under data-tr the same trap was open
+   from the other side, with the visible frame the one not getting it.
+
+   `.wkt__frame` is already `overflow: hidden`, so a transform here changes
+   nothing about what it clips — and it is still the column's LAST child with no
+   z-index, so it still paints over its siblings by tree order. The stacking
+   context a transform creates is the frame's own; `.work__col`'s standing
+   instruction not to become one is untouched. */
 
 /* ---------------------------------------------------------- reduced motion --
    The beats are timed, so under this query they are not played — the state is

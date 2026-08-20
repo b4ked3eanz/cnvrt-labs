@@ -267,7 +267,20 @@ function resize() {
    and studio landed all at the same scroll position. P.fadeLen is not read, for
    the reason shader.js records. */
 function beatAt(y) {
-  var envT = y - B.pinStart - B.held;
+  /* THE ORIGIN IS WORK.JS'S LIVE ONE, NOT `B.held`.
+
+     `held` is where the pin ends at layout time and it used to be where the
+     envelope opened too. It is not any more: under data-tr the beat is a clock
+     and the envelope rebases onto the scroll the pop actually landed at, so the
+     opening moves with the reader's speed. Measuring from `held` here while
+     work.js measured from the pop put the shader and work.js's own black plate
+     on two different clocks — the plate ate from the bottom on a hard straight
+     edge and the shader, whose envT was still 0, drew nothing over it.
+
+     Read per frame rather than cached with B: it is one number and it changes
+     once per beat, at a moment no remeasure() is scheduled for. */
+  var origin = window.WK_ENVAT ? window.WK_ENVAT() : B.held;
+  var envT = y - B.pinStart - origin;
   if (envT < 0) envT = 0;
   if (envT > B.len) envT = B.len;
   var gap    = B.gap;

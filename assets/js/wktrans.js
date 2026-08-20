@@ -62,6 +62,33 @@
   knob('devOriginY', 241.42);     /* work.css:468, the entrance's own */
   knob('zoomMs', 1400);           /* 990:4331 */
   knob('popWait', 400);           /* 990:4335 */
+  /* THE EXIT IS NOT THE ENTRY'S 999 REVERSED. cubic-bezier(0,1,0,1) is at 0.5
+     by 6% of its duration and settles for the rest — played backwards that is a
+     long, near-motionless tail with the cards almost home, which reads as the
+     page hanging rather than as a retraction. The way out is its own short
+     symmetric move, and the same number is what a re-fire mid-reverse uses so
+     both directions of an interrupted scrub run at one speed. */
+  knob('popBackMs', 460);
+  /* BEAT 1B — THE GLOW DIES FIRST, AND IT IS ITS OWN STEP.
+
+     Asked for in exactly those terms: "can we just have another step of the
+     animation where the glow fully fades out, and dies and then the mask and
+     monitor device size increase happens".
+
+     It is the right shape and not just a workaround. The bloom plates are
+     SCREEN and plus-lighter and they are sized to sit around a television; the
+     zoom takes them to 4.37x, where they stop being a halo and become a veil
+     over the whole viewport. Every attempt to cancel that DURING the zoom is a
+     curve fight — the plates' light grows with their area while any ramp tied
+     to the scale comes off in one dimension, and measured, even a 1/s^2 falloff
+     left the top-left corner 11% over its settled value in the middle of the
+     move. Taking the light out BEFORE anything scales removes the fight
+     entirely: at the first frame of the zoom there is no bloom left to grow.
+
+     Its own step also gives the beat a reading. The screen has just changed to
+     the photograph (beat 1); the light in the room dies; then the whole piece
+     opens up. That is a sequence rather than three things happening at once. */
+  knob('glowMs', 420);
   knob('pineAt', 0.55);           /* relP at which beat 1 hands the CRT over */
 
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -236,21 +263,48 @@
        2 ZOOM    beat 2 — 1400ms, script-driven
        3 PRICED  beat 3 — the switch. Instant, on the frame the ease ends
        4 POP     beat 4 — the class is on; CSS owns the 400 + 999
-       5 DONE    beat 5 — the envelope is allowed to open */
-  var phase = 0, t0 = 0, raf = 0;
+       5 DONE    beat 5 — the envelope is allowed to open
+
+     AND TWO MORE FOR THE WAY BACK, because "reversing" is a STATE and not a
+     flag. The beat used to hard-reset on the way up — `rewind()` cancelled the
+     rAF, unzoomed and set phase 0 — so scrolling back up snapped.
+
+       6 UNPOP   the cards and the plus retract. Still priced: the frame is up.
+       7 UNZOOM  the switch has gone back to the device and the zoom runs 4.37 -> 1
+
+     Making them phases rather than a `reversing` boolean is what lets the
+     reverse be interrupted. Scroll back down during 6 and the machine goes to 4
+     with the cards where they are; during 7 and it goes to 2 with the zoom
+     picked up from the scale it had reached. A flag would have needed the
+     forward path to ask "am I already running?" in three places, which is
+     exactly the shape that ends with two sequences in flight at once. */
+  var phase = 0, raf = 0;
   /* the scroll position at which the pop landed. work.js rebases the envelope
      on it so the shader always starts from the bottom — see the note there. */
   var doneY = 0;
+  /* every timer this machine owns, so either direction can cancel the other's */
+  var popTimer = 0, backTimer = 0;
+  /* THE BEAT HAS BEEN SCRUBBED and has not settled at either end since. It is
+     what selects the delay-free transitions in the CSS — see `.is-wkt-back`
+     there. Not simply `phase 6 or 7`: re-firing forward out of 6 has to keep
+     them, or the cards pick the ENTRY transition back up and hang for its 400ms
+     delay before moving. Cleared only on arriving at 0 or 5. */
+  var scrubbed = false;
 
   function setPhase(p) {
     if (p === phase) return;
     phase = p;
-    if (p >= 5 && !doneY) doneY = window.SY ? window.SY.y : window.scrollY;
-    if (p < 5) doneY = 0;
+    /* EXACTLY 5, not `>= 5`. 6 and 7 are the way back, and `done()` is what
+       holds work.js's envelope shut — reading them as done would leave the
+       shader eating while the beat was retracting underneath it. */
+    if (p === 5) { if (!doneY) doneY = window.SY ? window.SY.y : window.scrollY; }
+    else doneY = 0;
+    if (p === 0 || p === 5) scrubbed = false;
     col.classList.toggle('is-wkt-pine',   p >= 1);
-    col.classList.toggle('is-wkt-zoom',   p === 2);
-    col.classList.toggle('is-wkt-priced', p >= 3);
-    col.classList.toggle('is-wkt-pop',    p >= 4);
+    col.classList.toggle('is-wkt-zoom',   p === 2 || p === 7);
+    col.classList.toggle('is-wkt-priced', p >= 3 && p <= 6);
+    col.classList.toggle('is-wkt-pop',    p === 4 || p === 5);
+    col.classList.toggle('is-wkt-back',   scrubbed);
   }
 
   /* THE ZOOM, WRITTEN AS ONE PAIR ON ONE FRAME.
@@ -293,58 +347,218 @@
        it, and "no visual cuts" becomes a visible pop of about fifty levels.
 
        Tied to the ZOOM'S OWN eased progress rather than to a clock, so it is
-       exactly 0 on the frame the ease lands, which is the frame that swaps. */
-    col.style.setProperty('--wkt-bloom', (1 - (s - 1) / (K.zoom - 1)).toFixed(4));
+       exactly 0 on the frame the ease lands, which is the frame that swaps.
+
+       AND IT IS NOT LINEAR IN s, BECAUSE THE LIGHT IS NOT. This was
+       `1 - (s-1)/(S-1)` — the zoom's own progress, straight — and it produced
+       the reported "sudden glow boost and then it comes here". Measured, mean
+       RGB of the top-left 300x190 of the viewport across the beat:
+
+           k     s        old bloom   corner
+           0.02  1.00     1.000        21
+           0.30  1.13     0.961        27
+           0.42  1.37     0.890        69
+           0.48  1.66     0.806       152     <- peak, and 1.9x the end state
+           0.52  2.34     0.604       115
+           0.58  3.83     0.160       100
+           0.98  4.37     0.001        81     <- the pricing frame, settled
+
+       A plate's contribution to a fixed patch of screen is its opacity times
+       the fraction of that patch it covers, and coverage grows as s SQUARED
+       while the old ramp came off as s. At s = 1.66 the plates already spanned
+       2.75x their area at 80% strength, which is the spike: the halo stopped
+       being a bloom around a television and became a veil over the viewport, on
+       the way to being taken off.
+
+       So hold the plate's INTEGRATED light where it started — opacity 1/s^2 —
+       and take that to zero on the zoom's own progress so it still lands
+       exactly on 0 at s = S. At s = 1 it is exactly 1, so the beat opens
+       continuous with the frame before it. */
     OFF = s;
   }
   function unzoom() {
     devEl.style.transform = '';
     screenEl.style.removeProperty('--wkt-unzoom');
+    bloomV = 1;
     col.style.removeProperty('--wkt-bloom');
     OFF = 0;
   }
 
-  function tick(now) {
-    raf = 0;
-    if (phase !== 2) return;
-    var k = (now - t0) / K.zoomMs;
+  /* ------------------------------------------------------- THE ZOOM CLOCK ---
+     ONE DRIVER, TWO DIRECTIONS, AND IT ALWAYS STARTS FROM WHERE THE PIECE IS.
+
+     It used to run 1 -> K.zoom off a fixed t0, which is all a one-way beat
+     needs. Reversing it means the same clock has to be able to start at 2.8 and
+     end at 1, and — because the reader can turn round again mid-flight — to
+     start at 2.8 and end at 4.37.
+
+     THE DURATION IS SCALED BY THE DISTANCE LEFT. A full run is K.zoomMs, the
+     file's 1400; an interruption at 2.8 travelling back to 1 gets the fraction
+     of it that distance is worth. Without that, a reversal one frame after the
+     trigger takes the same 1400ms as the whole move and reads as a stall.
+
+     The EASE is still 990:4331's cubic-bezier(1,0,0,1), applied to the REMAINING
+     span. A run that is never interrupted is therefore the file's curve exactly;
+     an interrupted one is a new ease over what is left, which is what
+     interruptible means. */
+  /* ---------------------------------------------------------- THE GLOW -----
+     Its own clock, its own rAF, and it never overlaps the zoom's — beat 1b runs
+     to completion and only then hands over. `bloomV` is the single owner of
+     --wkt-bloom; zoomTo() used to write it on the scale's progress and no
+     longer touches it, which is the whole point of the step.
+
+     Removed rather than parked at 1 when the beat is idle, so `.work__glow`'s
+     own opacity rule is the resting state and there is no second copy of it
+     here to drift. */
+  var bloomV = 1, gFrom = 1, gTo = 1, gMs = 0, gT0 = 0, gEnd = null, gRaf = 0;
+
+  function setBloom(v) {
+    bloomV = v;
+    if (v >= 1) col.style.removeProperty('--wkt-bloom');
+    else col.style.setProperty('--wkt-bloom', v.toFixed(4));
+  }
+  function gTick(now) {
+    gRaf = 0;
+    var k = gMs > 0 ? (now - gT0) / gMs : 1;
     if (k >= 1) {
-      zoomTo(K.zoom);
-      /* "right after this ease is done, instantly it switches to pricing
-         section, with no visual cuts" — 990:4331. On the SAME frame, so there is
-         never one with the device gone and the frame not yet up, or both. */
-      setPhase(3);
-      /* and the pop's own clock starts from the switch, not from the trigger.
-         The 400 is a delay on the CSS transition, so all that is needed here is
-         the class; putting the wait in a setTimeout as well would double it. */
-      setPhase(4);
-      /* DONE is the end of the 400 + 999, and it is what releases the shader.
-         A timer rather than a transitionend, because two properties on two
-         elements fire it twice and a cancelled transition never fires it. */
-      setTimeout(function () { if (phase >= 4) setPhase(5); },
-                 K.popWait + 999);
+      setBloom(gTo);
+      var f = gEnd; gEnd = null;
+      if (f) f();
       return;
     }
-    zoomTo(1 + (K.zoom - 1) * EASE_ZOOM(k));
-    raf = requestAnimationFrame(tick);
+    /* ease-out: the light leaves quickly and the last of it lingers, which is
+       how a bloom behaves and what stops the step reading as a switch */
+    setBloom(gFrom + (gTo - gFrom) * (1 - Math.pow(1 - k, 3)));
+    gRaf = requestAnimationFrame(gTick);
+  }
+  function glowTo(to, then) {
+    if (gRaf) { cancelAnimationFrame(gRaf); gRaf = 0; }
+    gFrom = bloomV; gTo = to;
+    /* scaled by the distance left, so an interrupted step does not take the
+       full 420ms to travel the little that is left of it */
+    gMs = K.glowMs * Math.abs(to - gFrom);
+    gT0 = performance.now();
+    gEnd = then;
+    if (gMs <= 8) { setBloom(to); if (then) then(); return; }
+    gRaf = requestAnimationFrame(gTick);
   }
 
-  function fire() {
-    if (phase >= 2) return;
-    if (reduced) {                 /* arrive, do not play */
-      zoomTo(K.zoom); setPhase(3); setPhase(4); setPhase(5); return;
-    }
-    setPhase(2);
-    t0 = performance.now();
+  var zFrom = 1, zTo = 1, zMs = 0, zT0 = 0, zEnd = null;
+
+  function runZoom(to, then) {
+    zFrom = OFF || 1;
+    zTo = to;
+    zMs = K.zoomMs * Math.abs(to - zFrom) / (K.zoom - 1);
+    zT0 = performance.now();
+    zEnd = then;
     if (!raf) raf = requestAnimationFrame(tick);
   }
 
-  /* THE WAY BACK. Scrolling up out of the band rewinds the whole thing, and it
-     has to be a hard reset rather than the sequence run backwards: a latched
-     trigger that half-unwinds is how you get two of them running at once. */
+  function tick(now) {
+    raf = 0;
+    if (phase !== 2 && phase !== 7) return;
+    var k = zMs > 0 ? (now - zT0) / zMs : 1;
+    if (k >= 1) {
+      zoomTo(zTo);
+      var f = zEnd; zEnd = null;
+      if (f) f();
+      return;
+    }
+    zoomTo(zFrom + (zTo - zFrom) * EASE_ZOOM(k));
+    raf = requestAnimationFrame(tick);
+  }
+
+  /* THE LANDING OF THE FORWARD ZOOM. Called from the clock rather than written
+     into it, so the reverse can share the driver. */
+  function landForward() {
+    /* "right after this ease is done, instantly it switches to pricing
+       section, with no visual cuts" — 990:4331. On the SAME frame, so there is
+       never one with the device gone and the frame not yet up, or both. */
+    setPhase(3);
+    /* and the pop's own clock starts from the switch, not from the trigger.
+       The 400 is a delay on the CSS transition, so all that is needed here is
+       the class; putting the wait in a setTimeout as well would double it. */
+    setPhase(4);
+    armPop(scrubbed ? K.popBackMs : K.popWait + 999);
+  }
+
+  /* DONE is the end of the pop, and it is what releases the shader. A timer
+     rather than a transitionend, because two properties on two elements fire it
+     twice and a cancelled transition never fires it. */
+  function armPop(ms) {
+    clearTimeout(popTimer);
+    popTimer = setTimeout(function () { if (phase === 4) setPhase(5); }, ms);
+  }
+
+  function fire() {
+    if (phase >= 2 && phase <= 5) return;      /* forward, or already there */
+    clearTimeout(backTimer);
+    if (reduced) {                 /* arrive, do not play */
+      setBloom(0); zoomTo(K.zoom); setPhase(3); setPhase(4); setPhase(5); return;
+    }
+    /* TURNING ROUND MID-REVERSE, and the two states resume differently because
+       they are at different points in the beat. */
+    if (phase === 6) {             /* still priced; the cards are on their way out */
+      setPhase(4);                 /* they turn round from wherever they are */
+      armPop(K.popBackMs);
+      return;
+    }
+    setPhase(2);                   /* from idle, from pine, or out of an unzoom */
+    /* BEAT 1B FIRST. Nothing scales until the bloom is at zero — see glowMs. */
+    glowTo(0, function () {
+      if (phase !== 2) return;     /* turned round while the light was going out */
+      runZoom(K.zoom, landForward);
+    });
+  }
+
+  /* ------------------------------------------------------------ THE WAY BACK
+     PLAYED BACKWARDS, NOT RESET. This was a hard reset — cancel the rAF,
+     unzoom(), setPhase(0) — and scrolling up out of the band snapped: the
+     pricing frame vanished and a full-size television was suddenly there.
+
+     TWO THINGS THE EXIT CANNOT BORROW FROM THE ENTRY.
+
+     The pop is a CSS transition with a 400ms DELAY (990:4335). Reversed, that
+     delay sits on the wrong end and the cards hang for 400ms before they drop,
+     which reads as a freeze rather than a retraction. `.is-wkt-back` gives the
+     exit its own transition, and it stays on through an interruption so a
+     re-fire out of phase 6 cannot pick the delayed one back up.
+
+     And THE SWITCH GOES BACK AT FULL ZOOM. Beat 3 is invisible going forward
+     because both sides are the same photograph in the same place at s = 4.37;
+     coming back it is invisible for exactly the same reason, so the un-switch
+     happens BEFORE the unzoom starts and not after it. */
   function rewind() {
-    if (phase === 0) return;
+    if (phase === 0 || phase >= 6) return;     /* idle, or already going back */
+    if (phase === 1) { setPhase(0); return; }  /* beat 1 is scroll-derived */
+    clearTimeout(popTimer);
+    if (reduced) { hardReset(); return; }
+    scrubbed = true;
+    if (phase === 2) { unpop(); return; }      /* nothing popped yet — straight back */
+    setPhase(6);
+    backTimer = setTimeout(unpop, K.popBackMs);
+  }
+
+  function unpop() {
+    if (!(phase === 2 || phase === 6)) return;
+    if (gRaf) { cancelAnimationFrame(gRaf); gRaf = 0; gEnd = null; }
+    setPhase(7);                               /* device back, frame gone, at 4.37 */
+    /* THE LIGHT COMES BACK LAST, which is beat 1b in reverse: the piece shrinks
+       to its own size with no bloom on it, and only when it is home does the
+       room light up again. Doing it the other way round grows the halo through
+       the scale, which is the fight the step exists to avoid. */
+    runZoom(1, function () {
+      glowTo(1, function () { unzoom(); setPhase(0); });
+    });
+  }
+
+  /* THE ARRIVAL STATE, with no picture. prefers-reduced-motion takes this way
+     out, and so does anything that needs the machine simply put back. */
+  function hardReset() {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (gRaf) { cancelAnimationFrame(gRaf); gRaf = 0; }
+    clearTimeout(popTimer); clearTimeout(backTimer);
+    zEnd = null; gEnd = null; scrubbed = false;
     unzoom();
     setPhase(0);
   }
@@ -391,16 +605,18 @@
     K: K,
     /* work.js reads this to hold the envelope shut. 990:4335: "from this point
        on the shader can start eating from the bottom", and not before. */
-    done: function () { return phase >= 5; },
+    done: function () { return phase === 5; },
     /* WHERE the pop landed, not just that it did. The beat runs on a clock
        while the reader keeps scrolling, so "done" and "the end of the exit
        band" are not the same scroll position — see work.js's rebase. */
     doneAt: function () { return doneY; },
     state: function () {
       return { phase: phase, doneY: Math.round(doneY), zoom: +OFF.toFixed(4),
-               unzoom: OFF ? +(1 / OFF).toFixed(4) : 1,
-               names: ['idle', 'pine', 'zoom', 'priced', 'pop', 'done'][phase] };
+               unzoom: OFF ? +(1 / OFF).toFixed(4) : 1, back: scrubbed,
+               bloom: +bloomV.toFixed(4),
+               names: ['idle', 'pine', 'zoom', 'priced', 'pop', 'done',
+                       'unpop', 'unzoom'][phase] };
     },
-    fire: fire, rewind: rewind
+    fire: fire, rewind: rewind, reset: hardReset
   };
 })();

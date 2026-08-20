@@ -60,6 +60,19 @@
   knob('dead',  70);    /* px either side of centre where nothing moves */
   knob('vmax', 1500);   /* px/s at the very edge of the viewport */
 
+  /* AND A NORMAL SCROLL BESIDE IT. The cursor velocity above is the file's own
+     idea and it is kept, but it was the ONLY way to move the list: the wheel
+     was swallowed whole so the page could not move under the glass, which left
+     a list you could not scroll with the one gesture everybody reaches for
+     first. 1:1 with the wheel, so it feels like every other list on the
+     machine; the velocity still runs underneath it and the two simply add. */
+  knob('wheel', 1);
+  /* px of travel before a pointerdown counts as a drag rather than a click. Any
+     smaller and a hand that moves two pixels on the way to a click loses the
+     jump; any larger and a short flick reads as a click on whatever it landed
+     on. */
+  knob('dragSlop', 6);
+
   knob('stagger', 45);  /* ms between rows on open */
 
   var ITEMS = (window.WK && window.WK.ITEMS) || [];
@@ -289,9 +302,31 @@
      anything — hovering a row is the feedback for that, and clicking one is how
      you change it. Outside the work pin `shown` is already clamped at either
      end by work.js, so there is nothing to clamp here. */
+  var warnedState = false;
   function readActive() {
-    var st = window.WK && window.WK.state && window.WK.state();
-    var n = st && typeof st.shown === 'number' ? st.shown : 0;
+    /* IN A TRY, AND NOT BECAUSE THE THROW IS EXPECTED — it is the consumer half
+       of a fix whose cause is in work.js.
+
+       WK.state() ended on `ITEMS[shown].glow` and `shown` was allowed to become
+       the index of work's seventh SLIDE, which is not an item. So it threw for
+       the whole second half of the release and everywhere past it, and because
+       this is called inside a rAF the throw took the rest of the frame with it
+       — no marker, no pill, nothing in the console, on every frame the panel
+       was open past the work section. work.js keeps `shown` on a real item now
+       (see the note in its release()), so this cannot fire; it is here so that
+       the next module to publish a getter this reads on every frame cannot
+       silently blank the panel again.
+
+       The last known index is kept rather than snapping to 0: a reader whose
+       page is mid-work should not watch the highlight jump to the first case
+       study because one frame's read failed. */
+    var st = null;
+    try { st = window.WK && window.WK.state && window.WK.state(); }
+    catch (e) {
+      if (!warnedState) { warnedState = true; console.warn('[sp] WK.state() threw:', e); }
+    }
+    var n = st && typeof st.shown === 'number' ? st.shown
+          : activeIdx >= 0 ? activeIdx : 0;
     if (n === activeIdx) return;
     activeIdx = n;
     for (var m = 0; m < ROWS; m++) {
@@ -360,6 +395,7 @@
            would be re-solved on the next resize and not before. */
         fitWidth();
         solveSquircles();
+        listBox = null;            /* fitWidth just moved the box this measures */
         panel.classList.add('is-open');
         /* the stagger is written here rather than in CSS because nth-child
            would number the RING — thirteen slots for six names — and the rows
@@ -435,21 +471,117 @@
   /* ---- the pointer ---------------------------------------------------------
      Position, not delta: the velocity is a function of WHERE the cursor is in
      the list box, so it keeps moving while the pointer is held still near an
-     edge. Read in the list's own coordinates. */
+     edge. Read in the list's own coordinates.
+
+     THE RECT IS CACHED, in the shape offerings.js, studio.js and faq.js all
+     use: scroll and resize INVALIDATE it and the read happens on the next
+     move. This was a getBoundingClientRect() per pointermove — a forced layout
+     at trackpad rates, several a frame, for a box that only changes when the
+     panel opens or the window resizes. */
+  var listBox = null;
+  function listTop() {
+    if (!listBox) listBox = listEl.getBoundingClientRect();
+    return listBox.top;
+  }
+  addEventListener('resize', function () { listBox = null; }, { passive: true });
+  addEventListener('scroll', function () { listBox = null; }, { passive: true });
+
+  /* ---- THE DRAG ------------------------------------------------------------
+     Grab the list and move it. Pointer events, so this is the touch gesture as
+     well — there is no separate touch path and no second idea of what a drag is.
+
+     CAPTURED, so a pointer that leaves the list box mid-drag keeps driving it
+     rather than stopping dead at the edge; without the capture the drag ends
+     the moment the cursor crosses onto the scrim, which is where a fast throw
+     usually finishes.
+
+     `dragMoved` is what stops a drag ending in a jump: the rows are real
+     buttons, so a pointerup after 200px of travel would otherwise click
+     whichever one happened to be under the cursor. */
+  var dragId = null, dragY = 0, dragS = 0, dragMoved = 0;
+
+  listEl.addEventListener('pointerdown', function (e) {
+    if (e.button) return;                       /* left / touch / pen only */
+    dragId = e.pointerId; dragY = e.clientY; dragS = s; dragMoved = 0;
+    try { listEl.setPointerCapture(dragId); } catch (err) {}
+  });
+  function dragEnd() {
+    if (dragId == null) return;
+    try { listEl.releasePointerCapture(dragId); } catch (err) {}
+    dragId = null;
+  }
+  listEl.addEventListener('pointerup', dragEnd);
+  listEl.addEventListener('pointercancel', dragEnd);
+
   listEl.addEventListener('pointermove', function (e) {
-    ptrY = e.clientY - listEl.getBoundingClientRect().top;
+    if (dragId != null && e.pointerId === dragId) {
+      var dy = e.clientY - dragY;
+      if (Math.abs(dy) > dragMoved) dragMoved = Math.abs(dy);
+      s = dragS - dy;
+      /* THE CURSOR VELOCITY STANDS DOWN WHILE A DRAG IS RUNNING. The two are
+         both writers of `s` and both are position-derived, so left on they
+         would fight: the drag puts a row under your finger and the velocity
+         immediately carries it out again, because holding the pointer near an
+         edge is exactly what a drag does. */
+      ptrY = null;
+      writeLane(); writeMarker();
+      return;
+    }
+    ptrY = e.clientY - listTop();
   });
   listEl.addEventListener('pointerleave', function () { ptrY = null; });
 
-  /* AND THE PAGE DOES NOT MOVE UNDER IT. preventDefault on the wheel, and NOT
+  /* ---- THE HOVER, MIRRORED ONTO BOTH LANES ---------------------------------
+     `:hover` alone cannot do this. The soft lane is a CLONE — a separate
+     subtree behind the sharp one, taken out of the tab order and out of hit
+     testing — so the pointer only ever reaches the sharp copy and the two
+     lanes would disagree about which row is lit. Every other per-row state on
+     this panel is written to both slots by index (see readActive), and this is
+     the same write. */
+  function hoverSlot(k) {
+    for (var m = 0; m < ROWS; m++) {
+      slots[m].classList.toggle('is-hover', m === k);
+      softSlots[m].classList.toggle('is-hover', m === k);
+    }
+  }
+  laneSharp.addEventListener('pointerover', function (e) {
+    var row = e.target.closest ? e.target.closest('.sp__row') : null;
+    hoverSlot(row ? slots.indexOf(row) : -1);
+  });
+  laneSharp.addEventListener('pointerleave', function () { hoverSlot(-1); });
+
+  /* ---- THE WHEEL, AND IT IS A REAL SCROLL ---------------------------------
+     THE PAGE STILL DOES NOT MOVE UNDER IT. preventDefault, and NOT
      `overflow: hidden` on the document — the stage is position:fixed and every
      driver on this page reads SY, so changing the document's scroll height
      would move the whole page under the glass AND trip nav.js's ResizeObserver
      into remeasuring the bar's travel while the panel is up. passive: false or
-     the preventDefault is ignored. */
-  function eat(e) { if (open) e.preventDefault(); }
-  panel.addEventListener('wheel', eat, { passive: false });
-  panel.addEventListener('touchmove', eat, { passive: false });
+     the preventDefault is ignored.
+
+     What is new is that the delta is not thrown away. It used to be eaten and
+     nothing else, so the list could only be moved by parking the cursor near an
+     edge and waiting — the wheel, the trackpad and a touch flick all did
+     nothing at all.
+
+     deltaMode IS READ, because Firefox and a real mouse wheel report LINES and
+     a page-mode device reports PAGES; taking deltaY raw gives three lines of
+     travel where a hundred pixels were asked for. `s` is unbounded in both
+     directions and the ring wraps, so there is nothing to clamp. */
+  function wheelPx(e) {
+    if (e.deltaMode === 1) return e.deltaY * K.rowH;      /* lines */
+    if (e.deltaMode === 2) return e.deltaY * K.view;      /* pages */
+    return e.deltaY;
+  }
+  panel.addEventListener('wheel', function (e) {
+    if (!open) return;
+    e.preventDefault();
+    s += wheelPx(e) * K.wheel;
+    writeLane(); writeMarker();
+  }, { passive: false });
+  /* touch is the drag above; this is only here to stop the document scrolling
+     behind a gesture that started on the scrim */
+  panel.addEventListener('touchmove', function (e) { if (open) e.preventDefault(); },
+                         { passive: false });
 
   /* ---------------------------------------------------------- THE JUMP -----
      Inverting work.js's scheduler. It reads
@@ -487,6 +619,8 @@
   }
 
   laneSharp.addEventListener('click', function (e) {
+    /* a drag that ends on a row is not a click on it — see dragMoved */
+    if (dragMoved > K.dragSlop) { dragMoved = 0; return; }
     var row = e.target.closest ? e.target.closest('.sp__row') : null;
     if (!row) return;
     jump(+row.getAttribute('data-i') || 0);

@@ -599,8 +599,23 @@
     var v = stageY(), vh = window.innerHeight || 1080;
     var top = v + STAGE_3, bottom = top + PANEL_H;
     var shown = Math.min(bottom, vh) - Math.max(top, 0);
+    /* ONCE PER RELOAD. "make sure the construction animations load only once
+       per reload" — this is the path that replayed them.
+
+       `else if (bottom <= 0 || top >= vh) reset()` rewound whenever the panel
+       was wholly past or wholly ahead, and reset() re-arms the wipes, so every
+       approach from either direction drew the whole 2.8-second construction
+       again. offerings.js has already made this change for its own — its
+       observer disconnects on the first play and there is no rewind path at all
+       — and its note records the same instruction ("that is gone by request").
+
+       reset() is KEPT, because ST.redraw() is the debug hook that wants it and
+       because a function that is only ever called from a place that should not
+       call it is better deleted at the call site. Nothing else rebuilds these
+       strokes: studio's SVG is in user units behind a viewBox, so a resize
+       rescales rather than re-authoring, and there is no rebuild site here that
+       would need the draw re-applied the way work.js's three do. */
     if (shown > PANEL_H * GATE) play();
-    else if (bottom <= 0 || top >= vh) reset();
 
     /* The type reveal rides the same trigger. textreveal.js's own observer
        watches the anchor's rect, and this panel is position:fixed — the same

@@ -392,8 +392,17 @@
     return rgb2hex([0, 1, 2].map(function (i) { return A[i] * (1 - t) + B[i] * t; }));
   }
 
-  /* Precompute both plate colours per item, once. */
-  ITEMS.forEach(function (it) {
+  /* EVERY PLATE COLOUR AN ITEM HAS, DERIVED FROM ITS AVERAGE. Precomputed
+     once, and re-run by sample() when the live average lands.
+
+     A FUNCTION RATHER THAN A LOOP BODY, and the reason is the seventh slide.
+     Under TR the photograph that becomes the pricing background is shown in the
+     CRT like an item but is deliberately NOT one (see PINE_I), so it had no
+     glow of its own and the halo stayed on the last case study's colour for the
+     whole of beat 1 and the zoom — a #F6F6FF bloom of Higgsfield's #6B6B7D
+     around a screen showing a dusky purple photograph. Lifting this out is what
+     lets that slide be given the same treatment without becoming an ITEM. */
+  function look(it) {
     it.glow  = bloom(it.avg);
     it.glow2 = mixHex(it.glow, it.avg, 0.12);   // Ellipse 32's warmer soft-light plate
     if (it.mark) {                              // the state the file draws
@@ -406,7 +415,8 @@
       it.sgB = it.avg;
       it.sgO = 0.38;
     }
-  });
+  }
+  ITEMS.forEach(look);
 
   /* TWO FILES PER SHOT, AND THE DEVICE PICKS.
 
@@ -448,9 +458,14 @@
   }
 
   /* The live refinement. Silent on file:// — a tainted canvas is expected there,
-     not an error, and the baked value is already the right one. */
-  function sample(it) {
-    if (!it.shot) return;
+     not an error, and the baked value is already the right one.
+
+     SPLIT IN TWO so the seventh slide can use it. `sampleSrc` is the whole of
+     the measurement and knows nothing about ITEMS; `sample` is the item-shaped
+     caller. The photograph that becomes pricing is not an item and has no
+     `shot`, but it is averaged by exactly this code — one derivation, so its
+     halo cannot be a different KIND of colour from the six real ones. */
+  function sampleSrc(src, srcset, apply) {
     var img = new Image();
     img.onload = function () {
       var c, x, d, n, lin = [0, 0, 0], i;
@@ -465,18 +480,51 @@
       for (i = 0; i < d.length; i += 4) {
         lin[0] += s2l(d[i]); lin[1] += s2l(d[i + 1]); lin[2] += s2l(d[i + 2]);
       }
-      var avg = rgb2hex([l2s(lin[0] / n), l2s(lin[1] / n), l2s(lin[2] / n)]);
-      if (avg === it.avg) return;
-      it.avg = avg; it.glow = bloom(avg); it.glow2 = mixHex(it.glow, avg, 0.12);
-      if (ITEMS[shown] === it) paintGlow(it);
+      apply(rgb2hex([l2s(lin[0] / n), l2s(lin[1] / n), l2s(lin[2] / n)]));
     };
     /* THE SAME CANDIDATE THE SLIDE DRAWS, not the 2x unconditionally, and not
        a guess at which that is: the srcset makes the browser choose, by the
        same rule it used for the slide's image-set(). This decode exists only to
        average the picture, so landing on the other file would double the cost
        of the thing it is measuring. */
-    img.srcset = shotSrcset(it.shot);
-    img.src = shotFor(it.shot);
+    if (srcset) img.srcset = srcset;
+    img.src = src;
+  }
+  function sample(it) {
+    if (!it.shot) return;
+    sampleSrc(shotFor(it.shot), shotSrcset(it.shot), function (avg) {
+      if (avg === it.avg) return;
+      /* look(), not the three lines this used to write: sgA and sgB are derived
+         from the average too, and refreshing the glow without them left the
+         screen's internal bloom on the BAKED colour while the halo around the
+         television had moved to the measured one. */
+      it.avg = avg; look(it);
+      if (ITEMS[shown] === it) paintGlow(it);
+    });
+  }
+
+  /* ONE ITEM'S LOOK, PART OF THE WAY TO ANOTHER'S.
+
+     Beat 1 hands the screen from the last case study to the photograph over the
+     same 26-strip wipe every other item change uses, and the halo has to cross
+     with it. Every channel here is a colour, so the crossing is a per-channel
+     mix rather than an opacity — two glow plates cross-faded would show the
+     ground between them, and `--wk-sg-o` is a number the plates multiply by
+     rather than something a second element could carry.
+
+     Guarded on the value and not on the frame: the wipe is scrubbed, so this is
+     called on every frame of a drag and most of them ask for the same mix. */
+  var lastMix = -1;
+  function paintMix(a, b, t) {
+    if (!a || !b) return;
+    if (Math.abs(t - lastMix) < 0.002) return;
+    lastMix = t;
+    paintGlow({ avg:   mixHex(a.avg,   b.avg,   t),
+                glow:  mixHex(a.glow,  b.glow,  t),
+                glow2: mixHex(a.glow2, b.glow2, t),
+                sgA:   mixHex(a.sgA,   b.sgA,   t),
+                sgB:   mixHex(a.sgB,   b.sgB,   t),
+                sgO:   a.sgO + (b.sgO - a.sgO) * t });
   }
 
   function paintGlow(it) {
@@ -542,6 +590,21 @@
      photograph's placement for the zoom as well — one definition, so the crop
      the wipe reveals and the crop the zoom starts from cannot differ. */
   var PINE_I = -1;
+  /* AND IT HAS A LOOK, WHICH IS THE ONE THING IT USED TO LACK.
+
+     Not an ITEM — see above — but every plate on this section is filled from
+     the average colour of what the screen is showing, and through beat 1 and
+     the whole zoom the screen shows THIS. Without an entry here the halo stayed
+     Higgsfield's (#6B6B7D bloomed to #F6F6FF) over a photograph that averages
+     #594B70 and blooms to #FFE9FF, so the light around the television was the
+     wrong colour for the last third of the section.
+
+     `avg` is baked the way ITEMS' are and for the same reason — a canvas
+     readback of a local file throws on file:// — and refined by the same
+     sampler where the page is served. tools/logofix.py's header is the standing
+     reminder that a baked number and its source can drift; here they cannot,
+     because the bake is only ever the fallback. */
+  var PINE_LOOK = null;
   if (TR) {
     var pineSlide = document.createElement('div');
     pineSlide.className = 'work__slide wkt__slide';
@@ -549,6 +612,12 @@
     picEl.appendChild(pineSlide);
     PINE_I = slides.length;
     slides.push(pineSlide);
+
+    PINE_LOOK = { avg: '#594B70' };
+    look(PINE_LOOK);
+    sampleSrc('assets/img/pricing-bg.webp', null, function (avg) {
+      PINE_LOOK.avg = avg; look(PINE_LOOK);
+    });
   }
 
   ITEMS.forEach(sample);
@@ -557,7 +626,9 @@
      note in index.html), so it is shown with the base rather than parented to
      it. Only the logo card has one; every other item is a photograph. */
   var markEl = document.getElementById('wkMark');
-  var shown = 0, based = -1;
+  /* `shown` IS ALWAYS A REAL ITEM'S INDEX. The seventh slide is tracked beside
+     it rather than through it — see the note in release(). */
+  var shown = 0, based = -1, onPine = false;
   function setBase(i) {
     if (i === based) return;
     based = i;
@@ -611,6 +682,9 @@
   /* The furniture an item changes that is not text: its shot, its glow, its
      chips, its link. Text is handled separately because text scrambles. */
   function paintFurniture(it) {
+    /* an item of its own cancels any mix in flight, so the next scrub re-writes
+       rather than early-returning on a stale `lastMix` */
+    lastMix = -1;
     paintGlow(it);
     paintTags(it);
     viewEl.href = it.url;
@@ -1008,7 +1082,9 @@
        clamp, so the two cannot drift: the scroll that exists is exactly the
        scroll the pin consumes, plus the runway that carries the stage off the
        top at section 2's landed speed. */
-    sec.style.height = Math.round(pinLen + relLen + exitLen + holdLen + envLen) + 'px';
+    baseH = pinLen + relLen + exitLen + holdLen + envLen;
+    if (!envAtLive) envAtLive = pinLen + relLen + exitLen + holdLen;
+    sizeSection();
     devWindow();
   }
   budget();
@@ -1058,45 +1134,144 @@
      on, so it cannot disagree with the stage about where the beat starts. */
   var envPx = 0;
 
+  /* ======== THE SECTION IS AS LONG AS THE BEAT ACTUALLY TURNED OUT TO BE =====
+
+     THE SCROLL THE ENVELOPE GIVES BACK HAS TO COME OUT OF THE DOCUMENT, and if
+     it does not it simply reappears at the far end.
+
+     Measured, walking to the bottom and recording where `.footer__col` finally
+     comes home. Before the rebase the footer landed at 20442 of a 20497 scroll
+     — 55px of slack, which is footer.css's own height solve working exactly as
+     it says. With the envelope rebased onto the pop and nothing else changed,
+     the footer landed at 16542 and 3955px of document followed it with the
+     panel already home. That is the same dead scroll the rebase was written to
+     remove, moved from the middle of the page to the end of it, and it is the
+     symptom footer.css calls "it keeps scrolling for whatever reason".
+
+     THE CAUSE IS THAT THE BAND IS FIXED AND THE BEAT IS A CLOCK. `held` is
+     solved at layout time; the pop lands wherever 2799ms of clock puts it,
+     which depends entirely on how fast the reader was going. Nothing static can
+     reconcile those, and shortening K.exit does not: the band's length is the
+     buffer that lets the beat finish inside the section at speed, and cutting
+     it makes the FAST case run off the end of the document instead — where the
+     footer can never arrive at all, which is the worse half of the same note.
+
+     So the section is measured to the beat rather than the beat to the section.
+     `envAt - held` is the reclaim, positive when the reader stopped to watch
+     and negative when they outran the clock, and adding it to the height makes
+
+         ov at the section's end  =  total + (envAt - held) - envAt  =  envLen
+
+     — the envelope finishes exactly on the section's last pixel at EVERY
+     reading speed, which is the invariant the fixed band only ever held at one.
+     Everything downstream then sees the stage exactly where it saw it before.
+
+     RESIZING A SPACER MOVES NOTHING. `<section class="work sec3">` carries the
+     scroll length and the #work anchor and draws nothing; every visible thing
+     is in the position:fixed stage and placed from SY. Studio, the faq and the
+     footer are spacers too. So this changes the length of the page and not the
+     position of anything on it — and `pinStart` is measured off offerings,
+     which is ABOVE this and cannot move.
+
+     Written only when the number changes. `doneY` is latched by wktrans.js, so
+     for a beat that is not re-scrubbed that is once. */
+  /* the origin the envelope is CURRENTLY using, in `over` — see WK_ENVAT */
+  var envAtLive = 0;
+  var baseH = 0, lastH = -1;
+  function sizeSection(adjust) {
+    if (!baseH) return;
+    var h = Math.round(baseH + (adjust || 0));
+    if (h === lastH) return;
+    /* NEVER PAST THE READER. Shrinking the document under a scroll position
+       that no longer exists makes the browser clamp, which is a jump.
+
+       AGAINST THE WHOLE DOCUMENT, not against this section's own end. The page
+       carries studio, the faq and the footer after this one, so the reader is
+       always a long way from the bottom at the moment the pop lands — an
+       earlier version of this guard measured `pinStart + h` and left 290px of
+       margin where there is really several thousand, and refused the shrink
+       whenever the reader stopped to watch the beat, which is the one case it
+       exists for. One scrollHeight read per CHANGE of the number, which for a
+       beat that is not re-scrubbed is once. */
+    if (h < lastH && lastH > 0) {
+      /* document.documentElement, not the module's `docEl` — budget() calls
+         this during init, before that var has been assigned. */
+      var newMax = document.documentElement.scrollHeight - (lastH - h) - (innerHeight || 1080);
+      if (SY.y > newMax) return;
+    }
+    lastH = h;
+    sec.style.height = h + 'px';
+  }
+
   window.WORK_PIN = function (v) {
     if (v > -STAGE_2) { pinT = 0; envPx = 0; return v; }
     var over = SY.y - pinStart;
     if (over < 0) over = 0;
     var held = pinLen + relLen + exitLen + holdLen;
-    if (over <= held) { pinT = over; envPx = 0; return -STAGE_2 - K.drift * over; }
+
+    /* ---- TR: THE ENVELOPE OPENS ON THE PIXEL AFTER THE POP -----------------
+       "why is there such a long scroll after i reach pricing, the second the
+       cards come up, a scroll would trigger the shader transition."
+
+       It is measured, and it was nearly the whole band. The beat is
+       1400 + 400 + 999 = 2799ms and the exit band is K.exit * vh = 3888px at
+       1080, so at any ordinary reading speed the pop lands long before `held`
+       and everything after it was dead: probed end to end, doneAt was 8752 past
+       pinStart against a held of 12676 — 3924px, three and a half viewport
+       heights, of scroll with the cards already up and nothing happening.
+
+       The previous pass only rebased when the beat OVERRAN the band, which is
+       the fast-scroll case and the rarer one. This makes the opening position
+       the pop's own scroll wherever it fell, on either side of `held`.
+
+       IT IS A BAND BOUNDARY AND NOT JUST A SUBTRACTION, which is why it is here
+       rather than four lines down. The old code took the `over <= held` branch
+       first, so the pin held for those 3924px no matter what the envelope's
+       clock said; moving the boundary is the only thing that actually gives the
+       scroll back. `pinT` still tops out at `held`, so nothing downstream sees a
+       band it does not have.
+
+       The leftover comes out at the far end, where it is already handled: past
+       envLen the return below carries studio at LANDED, which is its normal
+       rate through its own section. */
+    var envAt = held;
+    if (TR && window.WKT) {
+      if (!window.WKT.done()) envAt = Infinity;   /* nothing opens before the pop */
+      else {
+        var dOver = window.WKT.doneAt() - pinStart;
+        /* EITHER SIDE OF `held`, and the two cases are the two halves of the
+           same requirement. Below it, the band had scroll left over and the
+           envelope would have waited for it — the dead scroll. Above it, the
+           reader outran the beat and has `over - held` already banked, so
+           taking `held` as the origin would put the front part-way up the
+           screen instead of rising off the bottom edge. `dOver` is the answer
+           to both, which is why the guard is only that it exists. */
+        if (dOver > 0) envAt = dOver;
+      }
+    }
+    /* published for pxenv.js, which must measure the front from the same
+       origin — see WK_ENVAT. `held` while the beat is still playing, because
+       nothing may draw until it lands. */
+    envAtLive = isFinite(envAt) ? envAt : held;
+    /* and the document is re-measured to it — see sizeSection() */
+    if (TR) sizeSection(isFinite(envAt) ? envAt - held : 0);
+
+    if (over <= envAt) {
+      pinT = over < held ? over : held;
+      envPx = 0;
+      return -STAGE_2 - K.drift * pinT;
+    }
     pinT = held;
     /* CLAMPED AT envLen. Past the end of the beat the stage carries on — studio's
        own section supplies that scroll — but every channel of the envelope
        simply stays at its final value, the same way exitT() clamps for the
        hold. Nothing may re-fire or drift once the front has landed. */
-    var ov = over - held;
-    /* ---- TR: THE ENVELOPE WAITS FOR THE POP, AND THEN STARTS FROM ZERO -----
-       990:4335: "from this point on the shader can eat start from the bottom
-       ... and that whole interaction can trigger if i scroll AFTER this point".
-
-       Two things have to be true, and only the first one was.
-
-       It may not open early. The beat is a clock, so a reader scrolling faster
-       than the band is long is past `held` while the cards are still popping.
-       Holding `ov` at 0 rather than only gating setEnv() also keeps the STAGE
-       still: `v` below is derived from ov, so a non-zero ov during the beat
-       would carry studio up behind a pricing frame that has not landed yet.
-
-       And it must start FROM THE BOTTOM. 1400 + 400 + 999 is 2799ms against an
-       exit band of K.exit * vh = 3888px, so past about 1390 px/s the beat
-       outruns the band — and then the frame the pop lands on already has
-       `over - held` of several hundred pixels banked, so the front would appear
-       part-way up the screen instead of rising off the bottom edge. Rebased on
-       the scroll position the pop actually landed at, which wktrans.js records
-       because only it knows when that was. */
-    if (TR && window.WKT) {
-      if (!window.WKT.done()) ov = 0;
-      else {
-        var dOver = window.WKT.doneAt() - pinStart;
-        if (dOver > held) ov = over - dOver;
-        if (ov < 0) ov = 0;
-      }
-    }
+    /* 990:4335, and `envAt` above is the whole of it: "from this point on the
+       shader can eat start from the bottom ... and that whole interaction can
+       trigger if i scroll AFTER this point". Not before the pop, and from zero
+       at the pop — one statement, both directions, rather than a gate on
+       setEnv() plus a rebase for the fast-scroll case only. */
+    var ov = over - envAt;
     envPx = Math.min(ov, envLen);
     /* TWO RATES, AND THE HAND-OVER IS THE LANDING. Studio rises at K.envRate
        while it is arriving and at LANDED once its top is on the screen top — the
@@ -1114,9 +1289,27 @@
      is in scroll.js: a value read back off a moving element carries the easing
      lag, and the front would separate from the edge it is welded to by exactly
      that lag on every fast drag. */
+  /* THE ENVELOPE'S ORIGIN, LIVE, AND pxenv.js READS THE SAME ONE.
+
+     `held` is the layout answer and it stopped being the runtime one when the
+     beat began rebasing onto the pop. pxenv.js derives the front from
+     `y - B.pinStart - B.held` and caches B, so the moment work.js opened the
+     envelope at `dOver` the two disagreed: work.js's own plate (--px-floor /
+     --px-alpha on #pxmask) started eating from the bottom while the shader,
+     still measuring from `held`, drew nothing at all. What that looks like is
+     exactly what was reported — a hard straight black edge across the section
+     with no ragged line and no shimmer, because the plate was the only thing
+     drawing.
+
+     A function rather than a field on WK_BEAT(): that object is built fresh per
+     call and pxenv reads this every frame, so returning a number costs nothing
+     and cannot go stale behind a cache. */
+  window.WK_ENVAT = function () { return envAtLive; };
+
   window.WK_BEAT = function () {
     return { pinStart: pinStart,
              held:  pinLen + relLen + exitLen + holdLen,
+             at:    envAtLive,
              len:   envLen,
              open:  envOpen,
              gap:   envGap,
@@ -1579,6 +1772,51 @@
   var docEl = document.documentElement;
   var lastEnv = -1, envOff = false, envCold = false;
 
+  /* ============ TR: THE ENVELOPE HAS TO LAND ON THE FRAME YOU CAN SEE ========
+     "the pricing section will behave like hero, that slow scroll, bg becoming
+     smaller and shader enveloping and the bottom section will adapt to that."
+
+     IT ALREADY DID ALL THREE, TO ELEMENTS NOBODY COULD SEE. `.work__seed__img`
+     and `.work__seed__veil` live inside `#wkSeed`, which lives in `#wkLens` —
+     and wktrans.css hides the whole lens on the frame of the switch
+     (`.is-wkt-priced .work__lens { visibility: hidden }`). From that moment the
+     visible pricing frame is `.wkt__frame`, whose background is `.wkt-pine`.
+
+     Probed through a full envelope, under data-tr:
+
+         lensVis hidden   seedImgVis hidden   seedVeilVis hidden
+         frameVis visible   frameTransform none
+
+     — with --px-zoom running 1.08 -> 1.00, --px-dark running 0 -> 0.62 and the
+     lens translating 0 -> 1233px, all of it on hidden nodes, while the frame
+     that WAS on screen got nothing. So the photograph never receded, never
+     dimmed, and never gave the stage's travel back: studio arrived over a pine
+     at full strength and full bleed.
+
+     Three redirections, one per mechanism, and the veil has to be BUILT because
+     the frame has no equivalent of `.work__seed__veil`. Resolved lazily rather
+     than at module init: wktrans.js creates `.wkt__frame` in its own IIFE and
+     the two scripts' order is not something this should depend on.
+
+     `--px-floor` / `--px-alpha` on #pxmask are untouched — that plate is a
+     sibling of the column and was never seed-relative. */
+  var trFrameEl = null, trPineEl = null, trVeilEl = null;
+  function trTargets() {
+    if (trFrameEl) return true;
+    trFrameEl = document.querySelector('.wkt__frame');
+    if (!trFrameEl) return false;
+    trPineEl = trFrameEl.querySelector('.wkt-pine');
+    trVeilEl = document.createElement('i');
+    trVeilEl.className = 'wkt__veil';
+    trVeilEl.setAttribute('aria-hidden', 'true');
+    /* ABOVE THE PHOTOGRAPH, BELOW THE PLUS LATTICE AND THE CARDS. The same
+       layer order `.work__seed__veil` has and the hero's own: the picture dims
+       and the copy stays legible until the front takes it, rather than fading
+       out from under the reader. */
+    trFrameEl.insertBefore(trVeilEl, trPineEl ? trPineEl.nextSibling : trFrameEl.firstChild);
+    return true;
+  }
+
   function setEnv(e) {
     if (e === lastEnv) return;
     lastEnv = e;
@@ -1589,6 +1827,14 @@
       if (lensElT) lensElT.style.transform = '';
       if (pxImgEl)  pxImgEl.style.removeProperty('--px-zoom');
       if (pxVeilEl) pxVeilEl.style.removeProperty('--px-dark');
+      /* BOTH SETS, unconditionally. Which pair of elements this beat writes to
+         depends on whether wktrans.js had built its frame yet when the envelope
+         first opened, and the hand-back is the one place that must not have to
+         know — leaving the other set written is how a stale --px-dark survives
+         a scroll back up and dims the frame on the way down again. */
+      if (trPineEl)  trPineEl.style.removeProperty('--px-zoom');
+      if (trVeilEl)  trVeilEl.style.removeProperty('--px-dark');
+      if (trFrameEl) trFrameEl.style.transform = '';
       /* ON THE COLUMN TOO, under FIN. `is-cold` is what stops prwave's three
          wave grids, and prwave now reads the COLUMN because wkexit.js took the
          cards out of #wkSeed — so the flag has to live where the reader looks
@@ -1618,10 +1864,22 @@
        eating the frame instead of merely overlapping it. */
     var raw = ENV_START > 0 ? Math.min(1, e * K.envRate / ENV_START) : 0;
 
+    /* WHICH ELEMENTS. Under TR the visible pricing frame is `.wkt__frame` and
+       everything in `#wkLens` is hidden — see the note beside trTargets(). */
+    var onTR   = TR && trTargets();
+    var creepEl = onTR ? trFrameEl : lensElT;
+    var zoomEl  = onTR ? trPineEl  : pxImgEl;
+    var veilEl  = onTR ? trVeilEl  : pxVeilEl;
+
     /* the stage moves the column at envRate through the beat and this gives
-       (envRate - envPar) back, so the frame's NET travel is envPar */
-    if (lensElT)
-      lensElT.style.transform =
+       (envRate - envPar) back, so the frame's NET travel is envPar.
+
+       PICKUP-FIN.md 4 records a whole session lost to a rig that never received
+       this give-back and ended 3847px off the top. Under TR the same trap was
+       open in the other direction: the element that WAS on screen was the one
+       not getting it. */
+    if (creepEl)
+      creepEl.style.transform =
         'translateY(' + ((K.envRate - K.envPar) * e * amt).toFixed(2) + 'px)';
 
     /* THE RECEDE. Starts ABOVE 1 and settles back to it, which is the whole
@@ -1630,13 +1888,13 @@
        can pull an edge into shot. The hero buys the same property with 302px of
        overhang on one side and a shifted transform-origin to pay for the 69 on
        the other. */
-    if (pxImgEl) pxImgEl.style.setProperty('--px-zoom',
+    if (zoomEl) zoomEl.style.setProperty('--px-zoom',
       (K.envZoom - (K.envZoom - 1) * raw * amt).toFixed(5));
     /* THE VEIL — the part of the frame the black has not reached yet, losing its
        light. Below the cards, exactly as the hero's scrim sits below its content
        box: the photograph dims and the type stays legible until the front takes
        it. */
-    if (pxVeilEl) pxVeilEl.style.setProperty('--px-dark', (raw * ENV_DARK * amt).toFixed(4));
+    if (veilEl) veilEl.style.setProperty('--px-dark', (raw * ENV_DARK * amt).toFixed(4));
 
     /* THE COVERAGE. frontY is the front's own row and alpha its fade, both the
        same numbers pxenv derives for the shader — written here as well so the
@@ -2044,16 +2302,25 @@
 
        Nothing below needed changing to make this work — idx, nxt and w are the
        only inputs the wipe has. */
+    onPine = false;
     if (TR && PINE_I > 0 && rp > 0) {
       var tw = (rp - K.trIn) / (K.trOut - K.trIn);
       tw = tw < 0 ? 0 : tw > 1 ? 1 : tw;
+      /* AND THE HALO CROSSES WITH THE PICTURE, on the wipe's own progress.
+
+         Before this the light around the television stayed on the last case
+         study's colour through beat 1, the whole zoom and the switch — the
+         screen changed and the room it was lighting did not. Written on `tw`
+         rather than at the hand-over so it is scrubbed like everything else in
+         this beat: drag back and the halo returns to Higgsfield's. */
+      paintMix(ITEMS[N - 1], PINE_LOOK, tw);
       /* AND IT HANDS OVER WHEN IT LANDS. At tw 1 the strips are fully open and
          the picture you are looking at is twenty-six elements' worth of
          background, which is how every transition on this page looks for one
          frame before `w` returns to 0 and setBase takes it. This one's `w`
          never returns to 0 on its own — rp is pinned at 1 for the whole exit
          band — so it is done by hand, or the beat that follows scales a wipe. */
-      if (tw >= 1)     { idx = PINE_I; nxt = PINE_I; w = 0; }
+      if (tw >= 1)     { idx = PINE_I; nxt = PINE_I; w = 0; onPine = true; }
       else if (tw > 0) { idx = N - 1;  nxt = PINE_I; w = tw; }
     }
 
@@ -2124,11 +2391,29 @@
     if (reduced || w === 0) {
       clearWipe();
       setBase(idx);
-      /* ITEMS[idx] guarded: under TR `idx` can be the seventh slide, which is a
-         photograph and has neither furniture nor copy to lay in. */
-      if (shown !== idx) {
+      /* `shown` NEVER LEAVES THE REAL ITEMS, AND THAT IS THE FIX RATHER THAN A
+         GUARD ON EVERY READER OF IT.
+
+         Under TR `idx` can be PINE_I, the seventh slide, which is a photograph
+         and has neither furniture nor copy to lay in. This used to move `shown`
+         to it and then skip the paint — so `shown` stopped answering the
+         question every other reader asks it, which is "which case study is on
+         screen", and the nearest reader broke first: WK.state() ends on
+         ITEMS[shown].glow and THREW for the whole second half of the release.
+
+         Measured before the fix, across the band: relP 0.71 shown 5, relP 0.74
+         TypeError. It is silent because sidepanel.js's readActive() calls
+         WK.state() inside a rAF — so opening the panel anywhere past work threw
+         once a frame and left no active row, no pill and no marker, with
+         nothing in the console.
+
+         The photograph is tracked in `onPine` instead. `shown` staying on the
+         last item is also the right answer for the side panel: the reader has
+         not left that case study, the section is transitioning out of it. */
+      if (ITEMS[idx] && shown !== idx) {
         shown = idx;
-        if (ITEMS[idx]) { paintFurniture(ITEMS[idx]); layFlat(idx); }
+        paintFurniture(ITEMS[idx]);
+        layFlat(idx);
       }
       return;
     }
@@ -2670,7 +2955,9 @@
                rot: +(180 * EXIT_E(exitP())).toFixed(2),
                devP: +devP.toFixed(4), devStart: Math.round(DEV_START),
                landed: landed, drawn: drawn, revealed: revealed,
-               landLog: LANDLOG, glow: ITEMS[shown].glow };
+               /* `pine` is the seventh slide, which is NOT an item — `shown`
+                  stays on the last real one while it is up. See release(). */
+               landLog: LANDLOG, pine: onPine, glow: ITEMS[shown].glow };
     },
     /* WARM. Everything here is work Chrome would otherwise do the first time
        the user reaches it, mid-scroll, as a stall:

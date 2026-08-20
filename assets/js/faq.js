@@ -283,8 +283,7 @@ function stageY() {
   return (window.SEC2 && window.SEC2.y) || 0;
 }
 /* FIN: studio's mark has been taken and this panel has not yet gone past. See
-   the listener at the bottom of the file for why the flag has to exist. */
-var marked = false;
+   the listener at the bottom of the file. */
 
 function onScroll() {
   var v = stageY(), vh = window.innerHeight || 1080;
@@ -294,25 +293,27 @@ function onScroll() {
      why at length: 25% fired late, 8% fired while the panel was still a sliver
      at the bottom of the screen and the whole draw was over before it was in
      front of anyone. */
+  /* ONCE PER RELOAD, AND THERE IS NO REWIND AT ALL. "make sure the construction
+     animations load only once per reload."
+
+     What was here was a two-part rewind — `bottom <= 0` for the panel having
+     gone past and `top >= vh && !marked` for it not having arrived — and the
+     split existed to stop the second half undoing studio's broadcast on the
+     frame it fired. Both halves are gone with the rewind, and so is `marked`,
+     which had no other reader.
+
+     THE HISTORY IS WORTH KEEPING even though the code is not, because it is
+     what the gate below is shaped by: under FIN studio's mark lands while this
+     panel is still a whole viewport below the fold — measured, its top at 1333
+     against a 900 viewport — so an undivided rewind called reset() on the next
+     SY frame and every frame after, and the construction still first appeared
+     at scroll 16120 against the 16200 it was supposed to. There is nothing left
+     to undo it now, from here or from studio.
+
+     offerings.js made the same change first and its note carries the
+     instruction verbatim; studio.js's onScroll carries it too. Three panels,
+     one rule: the construction draws when the section arrives and stays drawn. */
   if (shown > 1013 * 0.40) play();
-  /* THE TWO HALVES OF THE REWIND ARE NOT THE SAME RULE, and splitting them is
-     what makes studio's mark survive.
-
-       bottom <= 0    the panel has gone PAST, upward. Always rewinds.
-       top >= vh      the panel has not ARRIVED yet. Rewinds only while the
-                      mark has not been taken.
-
-     Under FIN studio's mark lands while this panel is still a whole viewport
-     below the fold — measured, its top is at 1333 against a 900 viewport — so
-     `top >= vh` is true on the very frame the broadcast fires. Undivided, this
-     handler then called reset() on the next SY frame and every frame after,
-     and the draw was silently undone: measured, the faq construction still
-     first appeared at scroll 16120 against 16200 without the change, i.e. the
-     broadcast did nothing at all. */
-  else if (bottom <= 0 || (top >= vh && !marked)) reset();
-  /* Gone past clears it, so a fresh approach from below re-arms the local 40%
-     gate rather than staying latched for the session. */
-  if (bottom <= 0) marked = false;
 }
 /* ONE DRIVER, NOT TWO. SY already runs this every frame while the page is
    moving — a scroll event kicks its loop — so a native scroll listener beside
@@ -336,13 +337,14 @@ onScroll();
              broadcast, and without it this construction would never draw at
              all.
 
-     reset() stays LOCAL. Studio rewinds when studio is fully gone, which is
-             while this panel is centre screen; following studio's reset would
-             rewind a construction you are looking at. It rewinds on its own
-             panel leaving, exactly as before, and studio's next mark redraws
-             it. */
+     NEITHER PANEL REWINDS ANY MORE, which retires the second half of this note
+             rather than contradicting it. It used to read "reset() stays LOCAL"
+             — studio rewinds when studio is fully gone, which is while this
+             panel is centre screen, so following studio's reset would have
+             rewound a construction you were looking at. Both rewinds are gone;
+             the constructions draw once per reload. */
 if (document.documentElement.hasAttribute('data-fin')) {
-  document.addEventListener('cnvrt:cons2', function () { marked = true; play(); });
+  document.addEventListener('cnvrt:cons2', play);
 }
 
 /* ---- the rows ------------------------------------------------------------
